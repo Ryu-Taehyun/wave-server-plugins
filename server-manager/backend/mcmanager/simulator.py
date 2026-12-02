@@ -155,6 +155,8 @@ class Sim:
                 self.maintenance = False
                 return "§a[🟢] 서버 점검 모드를 비활성화했습니다."
             return "§7현재 상태 : " + ("§c점검 중" if self.maintenance else "§a정상 운영 중")
+        if c == "wave" and args[:1] == ["reloadplayer"]:
+            return "§a플레이어 데이터를 파일에서 다시 읽도록 했습니다."
         if c == "wave" and args[:1] == ["reload"]:
             return "§aconfig.yml, private.yml 을 다시 불러왔습니다."
         if c in ("time", "weather", "difficulty", "gamerule", "save-all", "give", "tp", "effect"):

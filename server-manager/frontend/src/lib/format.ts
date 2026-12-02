@@ -59,7 +59,7 @@ export const ACTION_LABEL: Record<string, string> = {
   "sanction.warn": "경고", "sanction.warn_clear": "경고 삭제", "sanction.tempban": "임시 차단", "sanction.ban": "영구 차단", "sanction.unban": "차단 해제",
   "sanction.mute": "채팅 금지", "sanction.unmute": "채팅 금지 해제", "sanction.kick": "강퇴", "report.done": "신고 처리", "report.dismissed": "신고 기각", "report.open": "신고 다시 열기",
   "chat.say": "관리자 채팅", "chat.settings": "금지어 설정", "update.install": "서버 업데이트", "update.rollback": "서버 되돌리기", "update.settings": "업데이트 설정",
-  "user.add": "사용자 추가", "user.role": "권한 변경", "user.delete": "사용자 삭제", "password.change": "비밀번호 변경", "session.revoke": "기기 로그아웃",
+  "economy.settings": "경제 감시 설정", "backup.player": "플레이어 데이터 복구", "user.add": "사용자 추가", "user.role": "권한 변경", "user.delete": "사용자 삭제", "password.change": "비밀번호 변경", "session.revoke": "기기 로그아웃",
 };
 
 export const ROLE_LABEL = { admin: "관리자", operator: "운영자", viewer: "보기 전용" } as const;

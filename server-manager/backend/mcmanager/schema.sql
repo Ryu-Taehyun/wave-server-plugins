@@ -174,3 +174,23 @@ CREATE TABLE IF NOT EXISTS reports (
     note       TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_reports_status ON reports(status, ts);
+
+-- 캐시 이상 변동 (kind: gain 짧은 시간에 많이 늘어남 · loss 많이 줄어듦 · paid 유료 캐시 늘어남 · total 서버 전체가 갑자기 늘어남)
+CREATE TABLE IF NOT EXISTS economy_events (
+    id      INTEGER PRIMARY KEY AUTOINCREMENT,
+    ts      INTEGER NOT NULL,
+    name    TEXT    NOT NULL,
+    kind    TEXT    NOT NULL,
+    delta   INTEGER NOT NULL,
+    balance INTEGER,
+    note    TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_economy_events_ts ON economy_events(ts);
+
+-- 서버 전체 캐시 합계 (5분마다)
+CREATE TABLE IF NOT EXISTS economy_totals (
+    ts      INTEGER PRIMARY KEY,
+    money   INTEGER NOT NULL,
+    paid    INTEGER NOT NULL,
+    players INTEGER NOT NULL
+);

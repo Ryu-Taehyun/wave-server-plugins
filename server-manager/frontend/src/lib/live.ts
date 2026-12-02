@@ -99,7 +99,7 @@ export function useLive(enabled: boolean) {
             if (m.data.done) setTimeout(() => setUpdate(null), 6000);
             break;
           case "alert":
-            pushToast(!["crash", "down", "backup_failed", "login_blocked", "disk", "tps", "chat_flag", "report"].includes(m.data.kind), m.data.title);
+            pushToast(!["crash", "down", "backup_failed", "login_blocked", "disk", "tps", "chat_flag", "report", "economy"].includes(m.data.kind), m.data.title);
             break;
         }
       };

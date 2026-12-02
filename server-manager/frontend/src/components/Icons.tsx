@@ -34,6 +34,7 @@ export const I = {
   xmark: ({ size, ...p }: P) => <svg {...base(size)} {...p}><path d="M6 6l12 12M18 6 6 18" /></svg>,
   cube: ({ size, ...p }: P) => <svg {...base(size)} {...p}><path d="M12 2.8 20 7.2v9.6L12 21.2 4 16.8V7.2L12 2.8Z" /><path d="M4 7.2 12 11.6l8-4.4M12 11.6v9.6" /></svg>,
   megaphone: ({ size, ...p }: P) => <svg {...base(size)} {...p}><path d="M4 10v4a1 1 0 0 0 1 1h2l6 4V5L7 9H5a1 1 0 0 0-1 1Z" /><path d="M17 9a4 4 0 0 1 0 6" /></svg>,
+  coin: ({ size, ...p }: P) => <svg {...base(size)} {...p}><circle cx="12" cy="12" r="8.5" /><path d="M14.8 9.2c-.5-.8-1.5-1.2-2.8-1.2-1.6 0-2.6.8-2.6 1.9 0 2.6 5.4 1.2 5.4 3.9 0 1.2-1.1 2-2.8 2-1.3 0-2.4-.5-3-1.4M12 6.5V8M12 16v1.5" /></svg>,
   chat: ({ size, ...p }: P) => <svg {...base(size)} {...p}><path d="M20.5 11.5c0 4.1-3.8 7.5-8.5 7.5-1.2 0-2.3-.2-3.3-.6L4 19.5l1.2-3.6c-1.1-1.3-1.7-2.8-1.7-4.4 0-4.1 3.8-7.5 8.5-7.5s8.5 3.4 8.5 7.5Z" /></svg>,
   flag: ({ size, ...p }: P) => <svg {...base(size)} {...p}><path d="M5.5 21V4M5.5 4.5c4-2 7 2 11.5 0v9c-4.5 2-7.5-2-11.5 0" /></svg>,
   download: ({ size, ...p }: P) => <svg {...base(size)} {...p}><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14" /></svg>,

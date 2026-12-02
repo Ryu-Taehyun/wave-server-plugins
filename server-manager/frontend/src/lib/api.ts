@@ -86,6 +86,15 @@ export interface UpdateStatus {
   history: AuditRow[];
 }
 
+export interface EconomySettings { enabled: boolean; gain: number; loss: number; window_min: number; paid: number; total_pct: number }
+export interface EconomyEvent { id: number; ts: number; name: string; kind: "gain" | "loss" | "paid" | "total"; delta: number; balance: number | null; note: string | null }
+export interface EconomyOverview { settings: EconomySettings; events: EconomyEvent[]; totals: { ts: number; money: number; paid: number; players: number }[] }
+export interface PlayerPreview {
+  name: string; uuid: string; wave: boolean; vanilla: { path: string; size: number }[]; vanilla_current: string[];
+  fields: { key: string; backup: number | null | undefined; now: number | null | undefined }[]; titles: [number, number];
+}
+export interface PlayerRestoreResult { ok: boolean; uuid: string; restored: string[]; saved_current: string | null; reloaded: boolean; notes: string[] }
+
 export interface MetricPoint {
   t: number; uptime_pct: number; players: number; players_peak: number;
   tps: number | null; latency_ms: number | null; cpu: number | null; mem_mb: number | null;
@@ -163,6 +172,12 @@ export const api = {
   createBackup: (note: string) => req("POST", "/api/backups", { note }),
   restoreBackup: (id: number) => req("POST", `/api/backups/${id}/restore`),
   deleteBackup: (id: number) => req("DELETE", `/api/backups/${id}`),
+  playerPreview: (id: number, name: string) => req<PlayerPreview>("GET", `/api/backups/${id}/player/${encodeURIComponent(name)}`),
+  playerRestore: (id: number, name: string, o: { wave: boolean; vanilla: boolean; kick: boolean }) =>
+    req<PlayerRestoreResult>("POST", `/api/backups/${id}/player/${encodeURIComponent(name)}/restore`, o),
+
+  economy: () => req<EconomyOverview>("GET", "/api/economy"),
+  saveEconomy: (s: Partial<EconomySettings>) => req<EconomySettings>("PUT", "/api/economy/settings", s),
 
   notify: () => req<NotifySettings>("GET", "/api/notify"),
   saveNotify: (s: Partial<NotifySettings> & { discord_webhook?: string }) => req<NotifySettings>("PUT", "/api/notify", s),

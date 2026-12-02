@@ -14,7 +14,9 @@ from pydantic import BaseModel, Field
 from . import __version__, auth, diagnostics, monitor as mon
 from .backup import BackupError, BackupManager
 from .chat import Chat
+from .economy import Economy
 from .moderation import Moderation
+from .playerrestore import PlayerRestore, PlayerRestoreError
 from .updater import UpdateError, Updater
 from .files import FileError, Files
 from .notify import Notifier, Watchdog
@@ -179,6 +181,21 @@ class RollbackIn(BaseModel):
     file: str | None = Field(default=None, max_length=200)
 
 
+class EconomyCfgIn(BaseModel):
+    enabled: bool | None = None
+    gain: int | None = None
+    loss: int | None = None
+    window_min: int | None = None
+    paid: int | None = None
+    total_pct: int | None = None
+
+
+class PlayerRestoreIn(BaseModel):
+    wave: bool = True
+    vanilla: bool = True
+    kick: bool = False
+
+
 class Hub:
     """접속한 화면들에 실시간으로 보냄"""
 
@@ -220,6 +237,8 @@ def create_app(cfg: Config | None = None) -> FastAPI:
     moderation = Moderation(db, wave)
     chat = Chat(db, on_event=lambda k, d: hub.send(k, d), on_alert=notifier.alert, own_domains=[cfg.server.host] if not cfg.server.host[:1].isdigit() else [])
     server.line_hooks.append(chat.feed)
+    prestore = PlayerRestore(cfg, wave, backups, server, rcon)
+    economy = Economy(db, wave, on_alert=notifier.alert, on_event=lambda k, d: hub.send(k, d))
     updater = Updater(cfg, db, server, backups, on_event=lambda k, d: hub.send(k, d), on_alert=notifier.alert)
     monitor.server_dir = cfg.path(cfg.server.dir)
 
@@ -230,7 +249,7 @@ def create_app(cfg: Config | None = None) -> FastAPI:
 
     @contextlib.asynccontextmanager
     async def lifespan(app: FastAPI):
-        tasks = [asyncio.create_task(monitor.run()), asyncio.create_task(scheduler.run()), asyncio.create_task(updater.run())]
+        tasks = [asyncio.create_task(monitor.run()), asyncio.create_task(scheduler.run()), asyncio.create_task(updater.run()), asyncio.create_task(economy.run())]
         await asyncio.to_thread(chat.cleanup)
         server.note(f"관리 도구 {__version__} 시작 (웹 {cfg.web.host}:{cfg.web.port})")
         try:
@@ -243,7 +262,7 @@ def create_app(cfg: Config | None = None) -> FastAPI:
     app = FastAPI(title="MC Server Manager", version=__version__, lifespan=lifespan, docs_url=None, redoc_url=None)
     app.state.cfg, app.state.db, app.state.server, app.state.monitor, app.state.scheduler, app.state.rcon = cfg, db, server, monitor, scheduler, rcon
     app.state.backups, app.state.files, app.state.wave, app.state.notifier = backups, files, wave, notifier
-    app.state.moderation, app.state.chat, app.state.updater = moderation, chat, updater
+    app.state.moderation, app.state.chat, app.state.updater, app.state.economy = moderation, chat, updater, economy
 
     # ---------------- 공통 ----------------
 
@@ -611,6 +630,22 @@ def create_app(cfg: Config | None = None) -> FastAPI:
         asyncio.create_task(run_bg("복원", backups.restore(bid, u["username"])))
         return {"ok": True}
 
+    @app.get("/api/backups/{bid}/player/{name}")
+    async def backup_player(bid: int, name: str, u: dict = Depends(operator)):
+        try:
+            return await asyncio.to_thread(prestore.preview, bid, name)
+        except (PlayerRestoreError, BackupError) as e:
+            raise HTTPException(404, str(e))
+
+    @app.post("/api/backups/{bid}/player/{name}/restore")
+    async def backup_player_restore(bid: int, name: str, body: PlayerRestoreIn, u: dict = Depends(admin)):
+        try:
+            res = await prestore.restore(bid, name, body.wave, body.vanilla, body.kick, u["username"])
+        except (PlayerRestoreError, BackupError) as e:
+            raise HTTPException(400, str(e))
+        audit(u, "backup.player", f"#{bid} {name} " + ", ".join(res["restored"]))
+        return res
+
     @app.delete("/api/backups/{bid}")
     async def backup_delete(bid: int, u: dict = Depends(admin)):
         try:
@@ -961,6 +996,21 @@ def create_app(cfg: Config | None = None) -> FastAPI:
     @app.post("/api/update/rollback")
     async def upd_rollback(body: RollbackIn, u: dict = Depends(admin)):
         return _bg_update(u, "update.rollback", lambda: updater.rollback(body.file, u["username"]))
+
+    # ---------------- 캐시 이상 변동 ----------------
+
+    @app.get("/api/economy")
+    async def economy_get(u: dict = Depends(viewer)):
+        return await asyncio.to_thread(economy.overview)
+
+    @app.put("/api/economy/settings")
+    async def economy_set(body: EconomyCfgIn, u: dict = Depends(admin)):
+        try:
+            out = economy.save_settings(body.model_dump(exclude_none=True))
+        except ValueError as e:
+            raise HTTPException(400, str(e))
+        audit(u, "economy.settings", json.dumps(out))
+        return out
 
     # ---------------- 화면 (빌드된 frontend) ----------------
 

@@ -2,6 +2,7 @@
 import asyncio
 import hashlib
 import json
+import os
 import time
 
 import pytest
@@ -293,3 +294,110 @@ def test_manager_inside_server_dir(cfg, monkeypatch):
     assert not any(e["path"].startswith("server-manager") for e in f.tree())
     with pytest.raises(FileError):
         f.editable("server-manager/backend/manager.toml")
+
+
+# ---------------- 캐시 이상 변동 ----------------
+
+def test_economy_anomaly(cfg):
+    from mcmanager.economy import Economy
+    from mcmanager.rcon import RconClient
+    from mcmanager.wave import Wave
+    base = make_wave(cfg.path(cfg.server.dir))
+    wave = Wave(cfg, RconClient("127.0.0.1", 1, ""))
+    s = Sink()
+    eco = Economy(DB(cfg.path("e.db")), wave, s.alert, s.event)
+    eco.save_settings({"gain": 100_000, "loss": 100_000, "window_min": 10, "paid": 5_000, "total_pct": 50})
+    f = base / "playerdata" / "00000000-0000-0000-0000-000000000000.yml"      # Alpha money 50000, exmoney 100
+
+    def setv(money, paid=100):
+        t = f.read_text(encoding="utf-8").splitlines()
+        f.write_text("\n".join(f"money: {money}" if l.startswith("money: ") else f"exmoney: {paid}" if l.startswith("exmoney: ") else l for l in t) + "\n", encoding="utf-8")
+        os.utime(f, (time.time() + setv.n, time.time() + setv.n))
+        setv.n += 2
+    setv.n = 1
+    t0 = 1_000_000.0
+    run = lambda now: asyncio.run(eco.scan(now))
+    assert run(t0) == [], "처음은 기준만 잡음"
+    setv(90_000)
+    assert run(t0 + 60) == [], "작은 변동은 무시"
+    setv(250_000)                                              # +160,000 (10분 합산 200,000)
+    ev = run(t0 + 120)
+    assert [(e["name"], e["kind"]) for e in ev] == [("Alpha", "gain")] and "200,000" in ev[0]["note"]
+    setv(300_000)
+    assert run(t0 + 180) == [], "같은 사람 같은 종류는 30분에 한 번"
+    ev = run(t0 + 120 + 1900)                                  # 10분 창 밖: 사람별 합산은 0부터, 서버 전체는 처음(5만→30만)보다 크게 늘어 감지
+    assert [e["kind"] for e in ev] == ["total"] and "서버 전체" == ev[0]["name"]
+    setv(100_000)                                              # -200,000
+    assert [e["kind"] for e in run(t0 + 2100)] == ["loss"]
+    setv(100_000, paid=6_000)                                  # 유료 캐시 +5,900
+    assert [e["kind"] for e in run(t0 + 2160)] == ["paid"]
+    assert [a[0] for a in s.alerts] == ["economy"] * 4 and "Alpha" in s.alerts[0][1]
+    assert [e[0] for e in s.events] == ["economy"] * 4
+    eco.save_settings({"enabled": False})
+    setv(9_000_000)
+    assert run(t0 + 2300) == [], "꺼 두면 기록 안 함"
+    ov = eco.overview()
+    assert len(ov["events"]) == 4 and ov["settings"]["enabled"] is False and isinstance(ov["totals"], list)
+    assert eco.save_settings({"gain": -5, "window_min": 9999})["window_min"] == 120
+    with pytest.raises(ValueError):
+        eco.save_settings({"gain": "abc"})
+
+
+# ---------------- 플레이어 한 명만 되돌리기 ----------------
+
+def test_player_restore(cfg, monkeypatch):
+    monkeypatch.setenv("PYTHONPATH", ROOT)
+    sd = cfg.path(cfg.server.dir)
+    base = make_wave(sd)
+    (sd / "world" / "playerdata").mkdir(parents=True)
+    (sd / "world" / "level.dat").write_bytes(b"L")
+    uid = "00000000-0000-0000-0000-000000000000"           # Alpha
+    dat = sd / "world" / "playerdata" / f"{uid}.dat"
+    yml = base / "playerdata" / f"{uid}.yml"
+    dat.write_bytes(b"INV-v1")
+    app = create_app(cfg)
+    auth.create_user(app.state.db, "boss", "boss-pass1", "admin")
+    auth.create_user(app.state.db, "op", "op-pass1234", "operator")
+    with TestClient(app) as c:
+        c.post("/api/auth/login", json={"username": "boss", "password": "boss-pass1"})
+        c.post("/api/server/start", headers=H)
+        wait(lambda: c.get("/api/status").json()["online"])
+        online = wait(lambda: c.get("/api/status").json()["players"])[0]
+        oid = "00000009-0000-0000-0000-000000000009"       # 접속 중인 사람 파일도 만들어 둠
+        (base / "playerdata" / f"{oid}.yml").write_text(f"name: {online}\nmoney: 777\n", encoding="utf-8")
+        assert c.post("/api/backups", json={"note": "되돌리기 시험"}, headers=H).json()["ok"]
+        bid = wait(lambda: [b for b in c.get("/api/backups").json()["items"] if b["ok"]])[0]["id"]
+        original = yml.read_text(encoding="utf-8")
+        yml.write_text(original.replace("money: 50000", "money: 1"), encoding="utf-8")
+        dat.write_bytes(b"BROKEN")
+        pv = c.get(f"/api/backups/{bid}/player/alpha").json()
+        assert pv["uuid"] == uid and pv["wave"] and pv["vanilla"][0]["path"] == f"world/playerdata/{uid}.dat"
+        money = next(f for f in pv["fields"] if f["key"] == "money")
+        assert (money["backup"], money["now"]) == (50000, 1)
+        assert c.get(f"/api/backups/{bid}/player/nobody").status_code == 404
+        assert c.get(f"/api/backups/{bid}/player/bad name").status_code == 404
+        # 한 가지씩: WaveCore 데이터만
+        r = c.post(f"/api/backups/{bid}/player/Alpha/restore", json={"wave": True, "vanilla": False}, headers=H).json()
+        assert r["restored"] == [f"plugins/WaveCore/playerdata/{uid}.yml"] and r["reloaded"] is True
+        assert "money: 50000" in yml.read_text(encoding="utf-8") and dat.read_bytes() == b"BROKEN"
+        assert (cfg.path("data/player-restore") / r["saved_current"].split("player-restore")[-1].strip("/\\") / "plugins" / "WaveCore" / "playerdata" / f"{uid}.yml").read_text(encoding="utf-8").count("money: 1\n") == 1
+        r = c.post(f"/api/backups/{bid}/player/Alpha/restore", json={"wave": False, "vanilla": True}, headers=H).json()
+        assert dat.read_bytes() == b"INV-v1"
+        assert c.post(f"/api/backups/{bid}/player/Alpha/restore", json={"wave": False, "vanilla": False}, headers=H).status_code == 400
+        # 접속 중인 사람: 강퇴 옵션 없이는 거부, 있으면 강퇴 후 되돌림
+        r = c.post(f"/api/backups/{bid}/player/{online}/restore", json={"wave": True, "vanilla": False}, headers=H)
+        assert r.status_code == 400 and "접속 중" in r.json()["detail"]
+        (base / "playerdata" / f"{oid}.yml").write_text(f"name: {online}\nmoney: 5\n", encoding="utf-8")
+        r = c.post(f"/api/backups/{bid}/player/{online}/restore", json={"wave": True, "vanilla": False, "kick": True}, headers=H)
+        assert r.status_code == 200, r.text
+        assert "money: 777" in (base / "playerdata" / f"{oid}.yml").read_text(encoding="utf-8")
+        # 권한: 운영자는 미리보기만
+        c.post("/api/auth/logout", headers=H)
+        c.post("/api/auth/login", json={"username": "op", "password": "op-pass1234"})
+        assert c.get(f"/api/backups/{bid}/player/Alpha").status_code == 200
+        assert c.post(f"/api/backups/{bid}/player/Alpha/restore", json={}, headers=H).status_code == 403
+        c.post("/api/auth/logout", headers=H)
+        c.post("/api/auth/login", json={"username": "boss", "password": "boss-pass1"})
+        assert "backup.player" in {a["action"] for a in c.get("/api/audit").json()}
+        c.post("/api/server/stop", headers=H)
+        wait(lambda: c.get("/api/status").json()["state"] == "stopped", 30)

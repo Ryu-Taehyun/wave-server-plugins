@@ -20,8 +20,9 @@ import { Operations } from "./pages/Operations";
 import { Chat } from "./pages/Chat";
 import { Sanctions } from "./pages/Sanctions";
 import { Update } from "./pages/Update";
+import { Economy } from "./pages/Economy";
 
-type Page = "overview" | "ops" | "console" | "players" | "chat" | "sanctions" | "update" | "backups" | "tasks" | "files" | "activity" | "settings" | "more";
+type Page = "overview" | "ops" | "console" | "players" | "chat" | "sanctions" | "update" | "economy" | "backups" | "tasks" | "files" | "activity" | "settings" | "more";
 const NAV: { id: Page; label: string; icon: (p: { size?: number }) => React.ReactNode; mobile: boolean; desc?: string }[] = [
   { id: "overview", label: "개요", icon: I.home, mobile: true },
   { id: "ops", label: "운영", icon: I.bolt, mobile: true },
@@ -29,6 +30,7 @@ const NAV: { id: Page; label: string; icon: (p: { size?: number }) => React.Reac
   { id: "players", label: "플레이어", icon: I.people, mobile: true },
   { id: "chat", label: "채팅", icon: I.chat, mobile: false, desc: "게임 채팅만 따로 · 관리자 답장 · 금지어 감지" },
   { id: "sanctions", label: "제재", icon: I.flag, mobile: false, desc: "신고 처리 · 경고 · 채팅 금지 · 차단" },
+  { id: "economy", label: "경제", icon: I.coin, mobile: false, desc: "캐시 이상 변동 감시 · 서버 전체 캐시" },
   { id: "backups", label: "백업", icon: I.cube, mobile: false, desc: "월드 · 플러그인 백업과 복원" },
   { id: "tasks", label: "예약", icon: I.clock, mobile: false, desc: "정해진 시간에 재시작 · 공지 · 백업" },
   { id: "files", label: "파일", icon: I.list, mobile: false, desc: "설정 파일 편집 · 플러그인 교체" },
@@ -87,6 +89,7 @@ export default function App() {
       case "players": return <Players me={me} status={live.status} toast={live.pushToast} />;
       case "chat": return <Chat me={me} live={live.chat} online={!!live.status?.online} toast={live.pushToast} />;
       case "sanctions": return <Sanctions me={me} toast={live.pushToast} reportTick={live.reportTick} />;
+      case "economy": return <Economy me={me} toast={live.pushToast} tick={live.auditTick} />;
       case "update": return <Update me={me} progress={live.update} toast={live.pushToast} />;
       case "tasks": return <Tasks me={me} toast={live.pushToast} />;
       case "ops": return <Operations me={me} status={live.status} toast={live.pushToast} />;

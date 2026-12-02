@@ -1,13 +1,69 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
-import { api, canOperate, type BackupInfo, type Me } from "../lib/api";
+import { api, canOperate, type BackupInfo, type Me, type PlayerPreview } from "../lib/api";
 import type { BackupProgress } from "../lib/live";
 import { ago, bytes, clock } from "../lib/format";
 import { Glass, fadeUp } from "../components/Glass";
-import { Button, HoldButton, Sheet } from "../components/Controls";
+import { Button, HoldButton, Sheet, Toggle } from "../components/Controls";
+import { won } from "../lib/format";
 import { I } from "../components/Icons";
 
 const KIND = { auto: { t: "자동", c: "var(--blue)" }, manual: { t: "직접", c: "var(--purple)" }, safety: { t: "복원 전", c: "var(--orange)" } } as const;
+
+const FIELD = { money: "캐시", exmoney: "유료 캐시", level: "레벨", kills: "처치", "attend-total": "출석 일수", "last-seen": "마지막 접속" } as const;
+
+/** 이 백업에서 플레이어 한 명의 데이터만 되돌리기 */
+function PlayerRestore({ bid, admin, toast, onDone }: { bid: number; admin: boolean; toast: (ok: boolean, t: string) => void; onDone: () => void }) {
+  const [name, setName] = useState("");
+  const [pv, setPv] = useState<PlayerPreview | null>(null);
+  const [wave, setWave] = useState(true);
+  const [vanilla, setVanilla] = useState(true);
+  const [kick, setKick] = useState(true);
+  const find = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try { const x = await api.playerPreview(bid, name.trim()); setPv(x); setWave(x.wave); setVanilla(x.vanilla.length > 0); }
+    catch (er) { setPv(null); toast(false, (er as Error).message); }
+  };
+  const fmt = (k: string, v: number | null | undefined) => v == null ? "—" : k === "last-seen" ? new Date(v).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : won(v);
+  return (
+    <div style={{ display: "grid", gap: 12 }}>
+      <div><b>플레이어 한 명만 되돌리기</b><div className="faint" style={{ fontSize: 12.5 }}>"아이템을 잃어버렸어요" 처럼 한 사람의 문제일 때. 서버 전체는 그대로입니다.</div></div>
+      <form className="row" onSubmit={find}>
+        <input className="field" placeholder="닉네임" value={name} onChange={(e) => setName(e.target.value)} maxLength={16} />
+        <Button type="submit" disabled={!name.trim()}>찾기</Button>
+      </form>
+      {pv && (
+        <div style={{ display: "grid", gap: 10 }}>
+          <div className="surface thin" style={{ padding: "6px 12px", borderRadius: 12 }}>
+            <div className="row faint" style={{ fontSize: 12, padding: "4px 0" }}><span className="grow">{pv.name}</span><span style={{ width: 96, textAlign: "right" }}>백업</span><span style={{ width: 96, textAlign: "right" }}>지금</span></div>
+            {pv.fields.map((f) => (
+              <div key={f.key} className="row" style={{ fontSize: 13.5, padding: "3px 0" }}>
+                <span className="grow muted">{FIELD[f.key as keyof typeof FIELD]}</span>
+                <b className="tnum" style={{ width: 96, textAlign: "right" }}>{fmt(f.key, f.backup)}</b>
+                <span className="tnum" style={{ width: 96, textAlign: "right", color: f.backup !== f.now ? "var(--orange)" : undefined }}>{fmt(f.key, f.now)}</span>
+              </div>
+            ))}
+          </div>
+          <div className="row"><div className="grow"><b>WaveCore 데이터</b><div className="faint" style={{ fontSize: 12.5 }}>캐시 · 레벨 · 칭호 · 우편함 · 업적{pv.wave ? "" : " (백업에 없음)"}</div></div>
+            <Toggle on={wave && pv.wave} disabled={!pv.wave} onChange={setWave} /></div>
+          <div className="row"><div className="grow"><b>인벤토리 · 엔더 상자</b><div className="faint" style={{ fontSize: 12.5 }}>{pv.vanilla.length ? `${pv.vanilla.length}개 월드 파일 (${pv.vanilla.map((v) => v.path.split("/")[0]).join(", ")})` : "백업에 없음"}</div></div>
+            <Toggle on={vanilla && pv.vanilla.length > 0} disabled={!pv.vanilla.length} onChange={setVanilla} /></div>
+          <div className="row"><div className="grow"><b>접속 중이면 강퇴하고 진행</b><div className="faint" style={{ fontSize: 12.5 }}>끄면 접속 중인 사람은 되돌리지 않음</div></div>
+            <Toggle on={kick} onChange={setKick} /></div>
+          <div className="faint" style={{ fontSize: 12.5 }}>지금 파일은 <span className="mono">data/player-restore</span> 에 먼저 보관합니다.</div>
+          <HoldButton tint="var(--orange)" ms={1200} disabled={!admin || !((wave && pv.wave) || (vanilla && pv.vanilla.length))} icon={<I.restart size={18} />}
+            onConfirm={async () => {
+              try {
+                const r = await api.playerRestore(bid, pv.name, { wave: wave && pv.wave, vanilla: vanilla && pv.vanilla.length > 0, kick });
+                toast(true, `${pv.name} 님 데이터 ${r.restored.length}개를 되돌렸습니다` + (r.notes.length ? ` · ${r.notes[0]}` : ""));
+                onDone();
+              } catch (e) { toast(false, (e as Error).message); }
+            }}>{admin ? `길게 눌러 ${pv.name} 님만 되돌리기` : "관리자만 되돌릴 수 있습니다"}</HoldButton>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function Backups({ me, progress, tick, toast }: { me: Me; progress: BackupProgress | null; tick: number; toast: (ok: boolean, t: string) => void }) {
   const [info, setInfo] = useState<BackupInfo | null>(null);
@@ -104,6 +160,8 @@ export function Backups({ me, progress, tick, toast }: { me: Me; progress: Backu
             <HoldButton tint="var(--orange)" ms={1400} icon={<I.restart size={18} />} onConfirm={async () => {
               try { await api.restoreBackup(b.id); toast(true, "복원을 시작했습니다"); setSel(null); } catch (e) { toast(false, (e as Error).message); }
             }}>길게 눌러 이 시점으로 복원</HoldButton>
+            <div className="sep" />
+            <PlayerRestore bid={b.id} admin={admin} toast={toast} onDone={() => setSel(null)} />
             <div className="row" style={{ marginTop: 18 }}>
               <a className="btn grow" href={`/api/backups/${b.id}/download`} download style={{ textDecoration: "none" }}>내려받기</a>
               <Button style={{ color: "var(--red)" }} onClick={async () => { if (confirm("이 백업을 지울까요?")) { await api.deleteBackup(b.id); setSel(null); load(); } }}><I.trash size={18} />삭제</Button>
