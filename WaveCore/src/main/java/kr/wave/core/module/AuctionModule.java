@@ -41,6 +41,15 @@ public class AuctionModule extends Module {
         cmd("경매", null, this::auctionCmd, "auction", "ah");
     }
 
+    /** 메시지 안의 %item% 를 마우스를 올리면 정보가 보이는 아이템 이름으로 (이름이 없는 아이템도 클라이언트 언어로 나옴) */
+    private void say(org.bukkit.command.CommandSender to, String s, ItemStack item) {
+        if (to != null) to.sendMessage(Msg.withItem(s, item.displayName()));
+    }
+
+    private void sayAll(String s, ItemStack item) {
+        Bukkit.broadcast(Msg.withItem(s, item.displayName()));
+    }
+
     private boolean enabled() {
         return plugin.getConfig().getBoolean("auction.enabled", true);
     }
@@ -160,13 +169,13 @@ public class AuctionModule extends Module {
             refund(oldBidder, oldBid);
             Player prev = Bukkit.getPlayer(oldBidder);
             if (prev != null && !oldBidder.equals(p.getUniqueId()))
-                Msg.send(prev, TAG + "&c" + Msg.name(a.item) + " &f경매에서 밀렸습니다. 입찰금 &e" + Msg.num(oldBid) + " 캐시&f를 돌려받았습니다. &7(/경매)");
+                say(prev, TAG + "&c%item% &f경매에서 밀렸습니다. 입찰금 &e" + Msg.num(oldBid) + " 캐시&f를 돌려받았습니다. &7(/경매)", a.item);
         }
         plugin.store().saveGlobal();
-        Msg.send(p, TAG + "&a입찰했습니다! &7(" + Msg.name(a.item) + " · " + Msg.num(amount) + " 캐시 · 남은 시간 " + Dur.left(a.endsAt) + ")");
+        say(p, TAG + "&a입찰했습니다! &7(%item% · " + Msg.num(amount) + " 캐시 · 남은 시간 " + Dur.left(a.endsAt) + ")", a.item);
         Msg.sound(p, "entity.experience_orb.pickup", 0.8f, 1.4f);
         Player seller = Bukkit.getPlayer(a.seller);
-        if (seller != null) Msg.send(seller, TAG + "&e" + p.getName() + "&f님이 &6" + Msg.name(a.item) + "&f에 &e" + Msg.num(amount) + " 캐시&f를 불렀습니다.");
+        if (seller != null) say(seller, TAG + "&e" + p.getName() + "&f님이 &6%item%&f에 &e" + Msg.num(amount) + " 캐시&f를 불렀습니다.", a.item);
         return true;
     }
 
@@ -220,11 +229,10 @@ public class AuctionModule extends Module {
         if (done.isEmpty()) return 0;
         global().auctions.removeAll(done);
         for (GlobalData.Auction a : done) {
-            String item = Msg.name(a.item);
             Player seller = Bukkit.getPlayer(a.seller);
             if (a.bidder == null) {
                 plugin.module(MailModule.class).send(a.seller, a.item);
-                if (seller != null) Msg.send(seller, TAG + "&7" + item + " &f경매가 입찰 없이 끝났습니다. 아이템은 우편함으로 돌아갔습니다. &7(/우편함)");
+                if (seller != null) say(seller, TAG + "&7%item% &f경매가 입찰 없이 끝났습니다. 아이템은 우편함으로 돌아갔습니다. &7(/우편함)", a.item);
                 continue;
             }
             long fee = a.bid * feePercent() / 100;
@@ -233,14 +241,14 @@ public class AuctionModule extends Module {
             sd.moneyTotal += a.bid - fee;
             plugin.store().saveAuto(sd);
             boolean direct = giveOrMail(a.bidder, a.item);
-            if (seller != null) Msg.send(seller, TAG + "&a" + item + " &f낙찰! &e" + Msg.num(a.bid - fee) + " 캐시&f를 받았습니다. &7(수수료 " + Msg.num(fee) + ")");
+            if (seller != null) say(seller, TAG + "&a%item% &f낙찰! &e" + Msg.num(a.bid - fee) + " 캐시&f를 받았습니다. &7(수수료 " + Msg.num(fee) + ")", a.item);
             Player winner = Bukkit.getPlayer(a.bidder);
             if (winner != null) {
-                Msg.send(winner, TAG + "&a" + item + " &f낙찰! &7(" + Msg.num(a.bid) + " 캐시)" + (direct ? "" : " &e인벤토리가 가득 차 우편함으로 보냈습니다. &7(/우편함)"));
+                say(winner, TAG + "&a%item% &f낙찰! &7(" + Msg.num(a.bid) + " 캐시)" + (direct ? "" : " &e인벤토리가 가득 차 우편함으로 보냈습니다. &7(/우편함)"), a.item);
                 Msg.sound(winner, "entity.player.levelup", 0.6f, 1.5f);
             }
             if (a.bid >= plugin.getConfig().getLong("auction.broadcast-min", 1_000_000))
-                Msg.broadcast(TAG + "&e" + a.bidderName + "&f님이 &6" + item + "&f을(를) &e" + Msg.num(a.bid) + " 캐시&f에 낙찰받았습니다!");
+                sayAll(TAG + "&e" + a.bidderName + "&f님이 &6%item%&f을(를) &e" + Msg.num(a.bid) + " 캐시&f에 낙찰받았습니다!", a.item);
         }
         plugin.store().saveGlobal();
         return done.size();

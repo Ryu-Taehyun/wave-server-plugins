@@ -4735,4 +4735,55 @@ public class WaveTest {
         assertEquals(4750, plugin.store().get(off).money, "오프라인 판매자도 수수료 뗀 금액을 받음");
         assertTrue(b.getInventory().contains(Material.NETHERITE_INGOT));
     }
+
+    /** 경매 화면 · 메시지 미리보기용 (-Dsnapshot.dir 이 있을 때만 파일을 남김) */
+    @Test
+    void auctionPreview() {
+        PlayerMock seller = server.addPlayer("Rich_01");
+        PlayerMock a = server.addPlayer("Hunter");
+        PlayerMock b = server.addPlayer("Lucky");
+        PlayerMock viewer = server.addPlayer("Neo");
+        server.getScheduler().performTicks(5);
+        plugin.store().get(a).money = 5_000_000;
+        plugin.store().get(b).money = 5_000_000;
+        plugin.store().get(viewer).money = 800_000;
+        var g = plugin.store().global();
+        g.auctions.clear();
+        seller.getInventory().setItemInMainHand(It.of(Material.NETHERITE_SWORD).name("<gradient:#FF6B6B:#B71C1C><b><italic:false>[Chaos] 혼돈의 검</gradient></b>")
+                .ench(org.bukkit.enchantments.Enchantment.SHARPNESS, 5).ench(org.bukkit.enchantments.Enchantment.UNBREAKING, 3).build());
+        seller.performCommand("경매 등록 250000 24");
+        seller.getInventory().setItemInMainHand(new ItemStack(Material.DIAMOND, 32));
+        seller.performCommand("경매 등록 40000 6");
+        seller.getInventory().setItemInMainHand(It.of(Material.ELYTRA).name("&f겉날개").build());
+        seller.performCommand("경매 등록 90000 12");
+        seller.getInventory().setItemInMainHand(new ItemStack(Material.GOLDEN_APPLE, 8));
+        seller.performCommand("경매 등록 12000 2");
+        var sword = g.auctions.get(0);
+        var dia = g.auctions.get(1);
+        a.performCommand("경매 입찰 " + sword.id + " 250000");
+        b.performCommand("경매 입찰 " + sword.id + " 300000");     // Hunter 가 밀림
+        a.performCommand("경매 입찰 " + dia.id + " 40000");
+        sword.endsAt = System.currentTimeMillis() + 3 * 3_600_000L + 25 * 60_000L;
+        dia.endsAt = System.currentTimeMillis() + 5 * 3_600_000L + 40 * 60_000L;
+        g.auctions.get(2).endsAt = System.currentTimeMillis() + 11 * 3_600_000L + 20 * 60_000L;
+        g.auctions.get(3).endsAt = System.currentTimeMillis() + 90 * 60_000L;
+        dumpChat(a, "auction_hunter_1.jsonl");
+        // 화면: 구경하는 사람(Neo) 에게 보이는 목록
+        viewer.performCommand("경매");
+        GuiSnapshot.save(viewer, "auction.json");
+        // 서버 메뉴의 경매 버튼
+        viewer.performCommand("메뉴");
+        GuiSnapshot.save(viewer, "menu_auction.json");
+        dumpChat(viewer, "auction_viewer.jsonl");
+        // 마감: 칼은 Lucky 가 300000 에 낙찰 → 판매자 수수료 5%
+        sword.endsAt = 1;
+        plugin.module(kr.wave.core.module.AuctionModule.class).settle();
+        dumpChat(b, "auction_lucky.jsonl");
+        dumpChat(seller, "auction_seller.jsonl");
+        PlayerMock admin = server.addPlayer("Admin");
+        admin.setOp(true);
+        admin.performCommand("wave reloadplayer " + java.util.UUID.randomUUID());
+        dumpChat(admin, "reloadplayer.jsonl");
+        dumpChat(a, "auction_hunter_2.jsonl");
+    }
 }

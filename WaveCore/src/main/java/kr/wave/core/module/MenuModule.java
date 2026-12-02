@@ -142,7 +142,7 @@ public class MenuModule extends Module {
             g.set(34, hi.build(), e -> run(p, "핫타임"));
         }
         if (plugin.getConfig().getBoolean("auction.enabled", true))
-            g.set(31, It.of(Material.GOLDEN_HELMET).name("<b><gradient:#FFB347:#FFCC33><italic:false>경매</gradient></b>")
+            g.set(30, It.of(Material.GOLDEN_HELMET).name("<b><gradient:#FFB347:#FFCC33><italic:false>경매</gradient></b>")
                     .lore("&8거래%nl%&7기한 안에 가장 높게 부른 사람이 가져갑니다.").build(), e -> run(p, "경매"));
         g.nav(p, null).fill().open(p);
     }
