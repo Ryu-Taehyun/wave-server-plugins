@@ -10,6 +10,7 @@ import { Segmented } from "./components/Controls";
 import { I } from "./components/Icons";
 import { Login } from "./pages/Login";
 import { Overview } from "./pages/Overview";
+import { Dashboard } from "./pages/Dashboard";
 import { Console } from "./pages/Console";
 import { Players } from "./pages/Players";
 import { Tasks } from "./pages/Tasks";
@@ -22,12 +23,13 @@ import { Sanctions } from "./pages/Sanctions";
 import { Update } from "./pages/Update";
 import { Economy } from "./pages/Economy";
 
-type Page = "overview" | "ops" | "console" | "players" | "chat" | "sanctions" | "update" | "economy" | "backups" | "tasks" | "files" | "activity" | "settings" | "more";
+type Page = "overview" | "server" | "ops" | "console" | "players" | "chat" | "sanctions" | "update" | "economy" | "backups" | "tasks" | "files" | "activity" | "settings" | "more";
 const NAV: { id: Page; label: string; icon: (p: { size?: number }) => React.ReactNode; mobile: boolean; desc?: string }[] = [
-  { id: "overview", label: "개요", icon: I.home, mobile: true },
+  { id: "overview", label: "대시보드", icon: I.home, mobile: true },
+  { id: "server", label: "서버", icon: I.cube, mobile: true },
   { id: "ops", label: "운영", icon: I.bolt, mobile: true },
   { id: "console", label: "콘솔", icon: I.terminal, mobile: true },
-  { id: "players", label: "플레이어", icon: I.people, mobile: true },
+  { id: "players", label: "플레이어", icon: I.people, mobile: false, desc: "접속 중 · 최근 접속 · 강퇴 · 제재" },
   { id: "chat", label: "채팅", icon: I.chat, mobile: false, desc: "게임 채팅만 따로 · 관리자 답장 · 금지어 감지" },
   { id: "sanctions", label: "제재", icon: I.flag, mobile: false, desc: "신고 처리 · 경고 · 채팅 금지 · 차단" },
   { id: "economy", label: "경제", icon: I.coin, mobile: false, desc: "캐시 이상 변동 감시 · 서버 전체 캐시" },
@@ -84,7 +86,8 @@ export default function App() {
   const st = live.status?.state ?? "stopped";
   const content = (() => {
     switch (page) {
-      case "overview": return <Overview me={me} status={live.status} setStatus={live.setStatus} toast={live.pushToast} />;
+      case "overview": return <Dashboard status={live.status} admin={me.role === "admin"} tick={live.auditTick} onServer={() => setPage("server")} onActivity={() => setPage("activity")} />;
+      case "server": return <Overview me={me} status={live.status} setStatus={live.setStatus} toast={live.pushToast} />;
       case "console": return <Console me={me} logs={live.logs} toast={live.pushToast} />;
       case "players": return <Players me={me} status={live.status} toast={live.pushToast} />;
       case "chat": return <Chat me={me} live={live.chat} online={!!live.status?.online} toast={live.pushToast} />;

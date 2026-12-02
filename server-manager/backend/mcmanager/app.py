@@ -863,6 +863,11 @@ def create_app(cfg: Config | None = None) -> FastAPI:
             return await wave_cmd(u, "whitelist", f"whitelist {body.action} {body.name}")
         raise HTTPException(400, "잘못된 요청")
 
+    @app.get("/api/host")
+    async def host(response: Response, u: dict = Depends(admin)):
+        response.headers["Cache-Control"] = "no-store"
+        return await asyncio.to_thread(diagnostics.host_info)   # 디스크 조회가 느린 드라이브에서 멈추지 않게
+
     # ---------------- 진단 ----------------
 
     @app.get("/api/diagnostics")

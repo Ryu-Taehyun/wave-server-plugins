@@ -3,8 +3,12 @@
 """
 from __future__ import annotations
 
+import platform
 import re
 import shutil
+import socket
+import subprocess
+import sys
 import time
 from collections import OrderedDict
 from pathlib import Path
@@ -37,6 +41,50 @@ def system(path: Path) -> dict:
     except OSError:
         pass
     return out
+
+
+def cpu_name() -> str:
+    """CPU 제품명 (platform.processor() 는 Windows 에서 'Intel64 Family 6 ...' 같은 코드만 줌)"""
+    try:
+        if sys.platform == "win32":
+            import winreg
+            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"HARDWARE\DESCRIPTION\System\CentralProcessor\0") as key:
+                return winreg.QueryValueEx(key, "ProcessorNameString")[0].strip()
+        if sys.platform == "darwin":
+            return subprocess.run(["sysctl", "-n", "machdep.cpu.brand_string"], capture_output=True, text=True, timeout=3).stdout.strip()
+        with open("/proc/cpuinfo", encoding="utf-8") as f:
+            for line in f:
+                if line.startswith("model name"):
+                    return line.split(":", 1)[1].strip()
+    except (OSError, ImportError, subprocess.SubprocessError):
+        pass
+    return platform.processor() or "알 수 없음"
+
+
+def host_info() -> dict:
+    """서버가 돌아가는 컴퓨터의 사양 (읽기 전용). GPU · 온도는 OS 마다 얻는 방법이 달라 빼 둠"""
+    import psutil
+    gb = lambda n: round(n / 1073741824, 1)
+    vm, swap, freq = psutil.virtual_memory(), psutil.swap_memory(), psutil.cpu_freq()
+    disks = []
+    for part in psutil.disk_partitions(all=False):
+        try:
+            u = psutil.disk_usage(part.mountpoint)
+        except OSError:   # 빈 CD 드라이브 · 끊어진 네트워크 드라이브
+            continue
+        if u.total < 1073741824:   # 1GB 미만은 시스템 가상 마운트로 보고 뺌
+            continue
+        disks.append({"name": part.mountpoint, "fstype": part.fstype, "total_gb": gb(u.total), "used_gb": gb(u.used), "percent": u.percent})
+    nets = [{"name": name, "address": a.address} for name, entries in psutil.net_if_addrs().items() for a in entries
+            if a.family == socket.AF_INET and not a.address.startswith(("127.", "169.254."))]
+    return {
+        "hostname": socket.gethostname(), "os": platform.platform(), "arch": platform.machine(), "python": platform.python_version(),
+        "boot_time": int(psutil.boot_time()),
+        "cpu": {"name": cpu_name(), "cores": psutil.cpu_count(logical=False), "threads": psutil.cpu_count(),
+                "mhz": round(freq.max or freq.current) if freq else None},
+        "memory": {"total_gb": gb(vm.total), "swap_gb": gb(swap.total)},
+        "disks": disks, "networks": nets,
+    }
 
 
 def heatmap(db: DB, days: int = 28) -> list[dict]:

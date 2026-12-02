@@ -401,3 +401,11 @@ def test_player_restore(cfg, monkeypatch):
         assert "backup.player" in {a["action"] for a in c.get("/api/audit").json()}
         c.post("/api/server/stop", headers=H)
         wait(lambda: c.get("/api/status").json()["state"] == "stopped", 30)
+
+
+def test_host_info_and_live_range(cfg):
+    from mcmanager import diagnostics
+    from mcmanager.monitor import RANGES
+    h = diagnostics.host_info()
+    assert h["cpu"]["name"] and h["memory"]["total_gb"] > 0 and h["hostname"]
+    assert "live" in RANGES

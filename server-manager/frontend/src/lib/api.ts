@@ -95,7 +95,16 @@ export interface PlayerPreview {
 }
 export interface PlayerRestoreResult { ok: boolean; uuid: string; restored: string[]; saved_current: string | null; reloaded: boolean; notes: string[] }
 
+export interface HostInfo {
+  hostname: string; os: string; arch: string; python: string; boot_time: number;
+  cpu: { name: string; cores: number | null; threads: number | null; mhz: number | null };
+  memory: { total_gb: number; swap_gb: number };
+  disks: { name: string; fstype: string; total_gb: number; used_gb: number; percent: number }[];
+  networks: { name: string; address: string }[];
+}
+
 export interface MetricPoint {
+  sys_cpu?: number | null; sys_mem?: number | null;
   t: number; uptime_pct: number; players: number; players_peak: number;
   tps: number | null; latency_ms: number | null; cpu: number | null; mem_mb: number | null;
 }
@@ -159,6 +168,7 @@ export const api = {
   playerAction: (name: string, act: "kick" | "ban" | "pardon" | "op" | "deop", reason = "") =>
     req<{ output: string }>("POST", `/api/players/${encodeURIComponent(name)}/${act}`, { reason }),
 
+  hostInfo: () => req<HostInfo>("GET", "/api/host"),
   metrics: (range: string) => req<MetricPoint[]>("GET", `/api/metrics?range=${range}`),
   audit: () => req<AuditRow[]>("GET", "/api/audit?limit=300"),
 
