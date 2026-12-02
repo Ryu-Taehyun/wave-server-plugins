@@ -87,10 +87,11 @@ public class MenuModule extends Module {
         if (blocked(p)) return;
         tutorial(p, "menu");
         PlayerData d = data(p);
-        Gui g = new Gui(5, "&8&l서버 메뉴");
+        Gui g = new Gui(6, "&8&l서버 메뉴");
         // 왼쪽 한 칸에 내 머리, 오른쪽(3~8열)에 나머지 버튼을 차례로 모음. 가운데 2열은 구분선
         g.set(MENU_HEAD, infoHead(p));
-        for (int row = 0; row < 5; row++) g.set(row * 9 + 2, It.of(Material.IRON_BARS).name(" ").build());
+        for (int row = 0; row < 4; row++) g.set(row * 9 + 2, It.of(Material.IRON_BARS).name(" ").build());
+        for (int c = 0; c < 9; c++) g.set(36 + c, It.pane(Gui.FILLER, " "));   // 버튼 줄과 닫기 버튼 사이 유리판 한 줄
         java.util.function.IntSupplier next = new java.util.function.IntSupplier() {
             int i;
             @Override
