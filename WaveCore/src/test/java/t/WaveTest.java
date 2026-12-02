@@ -4610,4 +4610,129 @@ public class WaveTest {
             throw new RuntimeException(ex);
         }
     }
+
+    @Test
+    void reloadPlayerDropsStaleCache() throws Exception {
+        PlayerMock admin = server.addPlayer("RelAdm");
+        admin.setOp(true);
+        java.util.UUID id = java.util.UUID.randomUUID();
+        var d = plugin.store().get(id);
+        d.money = 111;
+        plugin.store().saveAuto(d);
+        plugin.store().flush(5);
+        server.getScheduler().performTicks(2);
+        assertEquals(111, plugin.store().get(id).money);
+        // 관리 도구가 백업에서 파일을 되돌렸다고 치고
+        java.nio.file.Path f = new java.io.File(plugin.store().folder(), id + ".yml").toPath();
+        java.nio.file.Files.writeString(f, java.nio.file.Files.readString(f).replace("money: 111", "money: 999"));
+        assertEquals(111, plugin.store().get(id).money, "캐시는 낡은 값을 들고 있음");
+        assertTrue(admin.performCommand("wave reloadplayer " + id));
+        assertEquals(999, plugin.store().get(id).money, "다시 읽음");
+        // 접속 중이면 거부, 잘못된 값은 사용법
+        var mine = plugin.store().get(admin);
+        assertTrue(admin.performCommand("wave reloadplayer " + admin.getUniqueId()));
+        assertSame(mine, plugin.store().get(admin), "접속 중인 플레이어는 캐시를 그대로 둠");
+        assertTrue(admin.performCommand("wave reloadplayer abc"));
+    }
+
+    @Test
+    void auctionBidRefundSettleAndPersist() {
+        PlayerMock seller = server.addPlayer("AucSeller");
+        PlayerMock a = server.addPlayer("AucA");
+        PlayerMock b = server.addPlayer("AucB");
+        server.getScheduler().performTicks(5);
+        var sd = plugin.store().get(seller);
+        var da = plugin.store().get(a);
+        var db = plugin.store().get(b);
+        sd.money = 0;
+        da.money = 10_000;
+        db.money = 10_000;
+        var g = plugin.store().global();
+        g.auctions.clear();
+        // 등록: 잘못된 값 거부, 손에 든 아이템이 올라감
+        seller.getInventory().setItemInMainHand(new ItemStack(Material.DIAMOND, 3));
+        seller.performCommand("경매 등록 0");
+        seller.performCommand("경매 등록 1000 999");
+        assertTrue(g.auctions.isEmpty());
+        seller.performCommand("경매 등록 1000 1");
+        assertEquals(1, g.auctions.size());
+        assertTrue(It.isAir(seller.getInventory().getItemInMainHand()), "아이템이 경매로 넘어감");
+        var au = g.auctions.get(0);
+        // 내 경매 · 너무 낮은 입찰 · 돈 부족은 거부
+        seller.performCommand("경매 입찰 " + au.id + " 5000");
+        a.performCommand("경매 입찰 " + au.id + " 999");
+        a.performCommand("경매 입찰 " + au.id + " 99999");
+        assertEquals(0, au.bid);
+        assertEquals(10_000, da.money);
+        // 입찰 -> 입찰금을 받아 둠, 더 높게 부르면 바로 돌려줌
+        a.performCommand("경매 입찰 " + au.id + " 1000");
+        assertEquals(1000, au.bid);
+        assertEquals(9_000, da.money);
+        assertEquals(1050, plugin.module(kr.wave.core.module.AuctionModule.class).minNext(au), "최소 5% 위");
+        b.performCommand("경매 입찰 " + au.id + " 1049");
+        assertEquals(1000, au.bid);
+        b.performCommand("경매 입찰 " + au.id + " 2000");
+        assertEquals(10_000, da.money, "밀린 사람은 입찰금을 돌려받음");
+        assertEquals(8_000, db.money);
+        assertEquals(b.getUniqueId(), au.bidder);
+        // 입찰이 있으면 취소 불가
+        seller.performCommand("경매");
+        click(seller, 9, ClickType.RIGHT);
+        assertEquals(1, g.auctions.size());
+        // 마감 직전 입찰은 연장
+        au.endsAt = System.currentTimeMillis() + 10_000;
+        a.performCommand("경매 입찰 " + au.id + " 2100");
+        assertTrue(au.endsAt - System.currentTimeMillis() > 50_000, "마감 직전 입찰은 60초 연장");
+        assertEquals(8_000 + 2_000, db.money);
+        // 마감: 판매자는 수수료 5% 를 뗀 금액, 낙찰자는 아이템
+        au.endsAt = System.currentTimeMillis() - 1;
+        assertEquals(1, plugin.module(kr.wave.core.module.AuctionModule.class).settle());
+        assertTrue(g.auctions.isEmpty());
+        assertEquals(2100 - 105, sd.money);
+        assertTrue(a.getInventory().contains(Material.DIAMOND, 3));
+        assertEquals(10_000 - 2100, da.money);
+        // 입찰 없이 끝나면 판매자 우편함
+        seller.getInventory().setItemInMainHand(new ItemStack(Material.EMERALD, 2));
+        seller.performCommand("경매 등록 500 1");
+        int mail = sd.mailbox.size();
+        g.auctions.get(0).endsAt = 1;
+        plugin.module(kr.wave.core.module.AuctionModule.class).settle();
+        assertEquals(mail + 1, sd.mailbox.size());
+        // 취소: 입찰 없을 때는 아이템을 돌려받음
+        seller.getInventory().setItemInMainHand(new ItemStack(Material.GOLD_INGOT, 4));
+        seller.performCommand("경매 등록 500");
+        seller.performCommand("경매");
+        click(seller, 9, ClickType.RIGHT);
+        assertTrue(g.auctions.isEmpty());
+        assertTrue(seller.getInventory().contains(Material.GOLD_INGOT, 4));
+        // 판매자가 오프라인이어도 정산, 저장했다 다시 읽어도 그대로
+        java.util.UUID off = java.util.UUID.randomUUID();
+        var oa = new kr.wave.core.data.GlobalData.Auction();
+        oa.id = g.nextAuctionId++;
+        oa.seller = off;
+        oa.sellerName = "Gone";
+        oa.item = new ItemStack(Material.NETHERITE_INGOT);
+        oa.start = 100;
+        oa.bid = 5000;
+        oa.bidder = b.getUniqueId();
+        oa.bidderName = "AucB";
+        oa.endsAt = System.currentTimeMillis() + 60_000;
+        g.auctions.add(oa);
+        var copy = new kr.wave.core.data.GlobalData();
+        var y = new org.bukkit.configuration.file.YamlConfiguration();
+        try {
+            y.loadFromString(g.toYaml());
+        } catch (org.bukkit.configuration.InvalidConfigurationException e) {
+            fail(e);
+        }
+        copy.load(y);
+        assertEquals(1, copy.auctions.size());
+        assertEquals(5000, copy.auctions.get(0).bid);
+        assertEquals("AucB", copy.auctions.get(0).bidderName);
+        assertEquals(Material.NETHERITE_INGOT, copy.auctions.get(0).item.getType());
+        oa.endsAt = 1;
+        plugin.module(kr.wave.core.module.AuctionModule.class).settle();
+        assertEquals(4750, plugin.store().get(off).money, "오프라인 판매자도 수수료 뗀 금액을 받음");
+        assertTrue(b.getInventory().contains(Material.NETHERITE_INGOT));
+    }
 }

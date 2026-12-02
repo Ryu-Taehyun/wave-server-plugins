@@ -34,6 +34,19 @@ public class GlobalData {
         public ItemStack item;
     }
 
+    /** 경매: 기한이 있는 입찰 판매. bid 0 이면 아직 입찰 없음 (입찰금은 입찰하는 순간 받아 두었다가 밀리면 돌려줌) */
+    public static class Auction {
+        public int id;
+        public UUID seller;
+        public String sellerName;
+        public ItemStack item;
+        public long start;
+        public long bid;
+        public UUID bidder;
+        public String bidderName;
+        public long endsAt;
+    }
+
     public static class Ban {
         public String reason;
         public String code;
@@ -85,6 +98,8 @@ public class GlobalData {
     public final Map<String, Team> teams = new LinkedHashMap<>();
     public final List<Listing> market = new ArrayList<>();
     public int nextListingId = 1;
+    public final List<Auction> auctions = new ArrayList<>();
+    public int nextAuctionId = 1;
     /** Soul Splitter 고유 번호 -> 킬 수 */
     public final Map<Integer, Integer> swordKills = new HashMap<>();
     public final Map<UUID, Ban> bans = new ConcurrentHashMap<>();
@@ -153,6 +168,25 @@ public class GlobalData {
             l.item = (ItemStack) m.get("item");
             if (l.item != null) market.add(l);
         }
+        nextAuctionId = y.getInt("auction-next-id", 1);
+        List<?> al = y.getList("auctions");
+        if (al != null) for (Object o : al) {
+            if (!(o instanceof Map<?, ?> m)) continue;
+            try {
+                Auction a = new Auction();
+                a.id = ((Number) m.get("id")).intValue();
+                a.seller = UUID.fromString(String.valueOf(m.get("seller")));
+                a.sellerName = String.valueOf(m.get("seller-name"));
+                a.item = (ItemStack) m.get("item");
+                a.start = ((Number) m.get("start")).longValue();
+                a.bid = ((Number) m.get("bid")).longValue();
+                a.bidder = m.get("bidder") == null ? null : UUID.fromString(String.valueOf(m.get("bidder")));
+                a.bidderName = m.get("bidder-name") == null ? null : String.valueOf(m.get("bidder-name"));
+                a.endsAt = ((Number) m.get("ends-at")).longValue();
+                if (a.item != null) auctions.add(a);
+            } catch (RuntimeException ignored) {   // 깨진 항목은 건너뜀
+            }
+        }
         s = y.getConfigurationSection("sword-kills");
         if (s != null) for (String k : s.getKeys(false)) {
             try {
@@ -209,6 +243,24 @@ public class GlobalData {
             ml.add(m);
         }
         y.set("market", ml);
+        y.set("auction-next-id", nextAuctionId);
+        List<Map<String, Object>> al = new ArrayList<>();
+        for (Auction a : auctions) {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("id", a.id);
+            m.put("seller", a.seller.toString());
+            m.put("seller-name", a.sellerName);
+            m.put("item", a.item);
+            m.put("start", a.start);
+            m.put("bid", a.bid);
+            if (a.bidder != null) {
+                m.put("bidder", a.bidder.toString());
+                m.put("bidder-name", a.bidderName);
+            }
+            m.put("ends-at", a.endsAt);
+            al.add(m);
+        }
+        y.set("auctions", al);
         swordKills.forEach((k, v) -> y.set("sword-kills." + k, v));
         bans.forEach((u, b) -> {
             y.set("bans." + u + ".reason", b.reason);

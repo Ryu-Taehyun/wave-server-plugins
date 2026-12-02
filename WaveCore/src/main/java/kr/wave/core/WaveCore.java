@@ -64,6 +64,7 @@ public class WaveCore extends JavaPlugin {
         modules.add(new RankModule(this));          // rank.sk, test.sk
         modules.add(new TeamModule(this));          // team.sk
         modules.add(new MarketModule(this));        // 장터.sk
+        modules.add(new AuctionModule(this));       // 경매 (/경매)
         modules.add(new DuelModule(this));          // 1v1.sk
         modules.add(new CombatTagModule(this));     // CombatLogX.sk
         modules.add(new NewbieModule(this));        // aboulute.sk
@@ -155,6 +156,20 @@ public class WaveCore extends JavaPlugin {
                 applyPrivate();
                 Msg.send(s, "&aconfig.yml, private.yml 을 다시 불러왔습니다.");
             }
+            case "reloadplayer" -> {   // 관리 도구가 플레이어 파일을 백업으로 되돌린 뒤: 낡은 캐시를 버리고 파일에서 다시 읽게 함
+                java.util.UUID id;
+                try {
+                    id = a.length < 2 ? null : java.util.UUID.fromString(a[1]);
+                } catch (IllegalArgumentException e) {
+                    id = null;
+                }
+                if (id == null) {
+                    Msg.send(s, "&c/wave reloadplayer <UUID>");
+                    return;
+                }
+                store.flush(3);
+                Msg.send(s, store.unload(id) ? "&a플레이어 데이터를 파일에서 다시 읽도록 했습니다." : "&c접속 중인 플레이어는 다시 읽을 수 없습니다. 먼저 내보내세요.");
+            }
             case "save" -> {
                 store.saveAll();
                 Msg.send(s, "&a저장했습니다.");
@@ -166,6 +181,7 @@ public class WaveCore extends JavaPlugin {
                 Msg.send(s, "&e/wave delwarp <spawn|protect> &7- 지정 해제 (월드 스폰 사용)");
                 Msg.send(s, "&e/wave boss &7- 보스 '천공의 심판자' 관리");
                 Msg.send(s, "&e/wave reload &7- config.yml 다시 불러오기");
+                Msg.send(s, "&e/wave reloadplayer <UUID> &7- 플레이어 파일을 되돌린 뒤 다시 읽기 (관리 도구가 사용)");
                 Msg.send(s, "&e/wave save &7- 즉시 저장");
             }
         }

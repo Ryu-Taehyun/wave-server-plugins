@@ -165,6 +165,17 @@ gamble:
   daily-bet-limit: 0         # 하루 베팅 총액 한도 (홀짝 + 바카라 합산, 0 = 제한 없음). 매일 0시 초기화
   # 도박은 일반 캐시로만 합니다. 유료 캐시는 사용하지 않습니다.
 
+# 경매 (/경매): 기한 안에 가장 높게 부른 사람이 가져감. 고정 가격 판매는 /장터
+auction:
+  enabled: true
+  default-hours: 12          # /경매 등록 시간을 안 적으면
+  max-hours: 48
+  fee-percent: 5             # 판매자 수수료 % (캐시가 사라지는 곳)
+  min-increase-percent: 5    # 다음 입찰은 현재가보다 최소 이 % 이상
+  anti-snipe-seconds: 60     # 마감 이 시간 안에 입찰이 들어오면 그만큼 연장 (0 = 끔)
+  max-per-player: 5          # 한 사람이 동시에 올릴 수 있는 개수
+  broadcast-min: 1000000     # 이 금액 이상 낙찰되면 전체 알림
+
 # 바카라 (/바카라). 베팅 범위는 위 gamble 값을 같이 씀
 baccarat:
   banker-commission: 0.05   # 뱅커로 이기면 수수료 5% (0.95배)

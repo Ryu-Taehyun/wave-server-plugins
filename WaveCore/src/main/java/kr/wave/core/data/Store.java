@@ -156,6 +156,14 @@ public class Store implements Listener {
         submit(() -> write(f, content));
     }
 
+    /** 캐시에서 내림: 다음에 쓸 때 파일에서 다시 읽음 (관리 도구가 플레이어 파일을 되돌린 뒤). 접속 중이면 하지 않고 false */
+    public boolean unload(UUID id) {
+        if (Bukkit.getPlayer(id) != null) return false;
+        cache.remove(id);
+        preloaded.remove(id);
+        return true;
+    }
+
     /** 오프라인 플레이어 데이터를 수정한 뒤 호출: 저장하고 캐시에서 내림 */
     public void saveRelease(PlayerData d) {
         String content = d.toYaml();
