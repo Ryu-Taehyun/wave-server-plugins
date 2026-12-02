@@ -134,7 +134,7 @@ export function Console({ me, logs, toast }: { me: Me; logs: string[]; toast: (o
                     if (e.key === "ArrowDown") { e.preventDefault(); const n = hi - 1; setHi(n); setCmd(n >= 0 ? hist[n] : ""); }
                   }} />
               </div>
-              <Button tint="var(--blue)" className="icon" type="submit" disabled={busy || !cmd.trim()} aria-label="보내기" style={{ width: 48, height: 48 }}><I.send size={20} /></Button>
+              <Button tint="var(--accent)" className="icon" type="submit" disabled={busy || !cmd.trim()} aria-label="보내기" style={{ width: 48, height: 48 }}><I.send size={20} /></Button>
             </form>
           </div>
         )}

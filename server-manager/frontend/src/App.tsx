@@ -6,6 +6,7 @@ import { STATE_LABEL } from "./lib/format";
 import { Wallpaper } from "./components/Wallpaper";
 import { Island } from "./components/Island";
 import { Glass } from "./components/Glass";
+import { Segmented } from "./components/Controls";
 import { I } from "./components/Icons";
 import { Login } from "./pages/Login";
 import { Overview } from "./pages/Overview";
@@ -54,8 +55,16 @@ export default function App() {
   }, []);
   useEffect(() => { history.replaceState(null, "", `#${page}`); window.scrollTo({ top: 0 }); }, [page]);
   useEffect(() => {
-    if (theme === "auto") document.documentElement.removeAttribute("data-theme");
-    else document.documentElement.setAttribute("data-theme", theme);
+    const system = window.matchMedia("(prefers-color-scheme: dark)");
+    const apply = () => {
+      const resolved = theme === "auto" ? (system.matches ? "dark" : "light") : theme;
+      document.documentElement.dataset.theme = resolved;
+      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", resolved === "dark" ? "#101010" : "#ffffff");
+    };
+    apply();
+    if (theme !== "auto") return;
+    system.addEventListener("change", apply);
+    return () => system.removeEventListener("change", apply);
   }, [theme]);
 
   const setTheme = (t: Theme) => {
@@ -94,7 +103,7 @@ export default function App() {
               {NAV.filter((n) => !n.mobile).map((n) => (
                 <motion.button key={n.id} whileTap={{ scale: 0.98 }} className="list-item" onClick={() => setPage(n.id)}
                   style={{ border: 0, background: "transparent", width: "100%", textAlign: "left", borderTop: "1px solid color-mix(in srgb, var(--stroke) 55%, transparent)" }}>
-                  <div style={{ width: 34, height: 34, borderRadius: 10, display: "grid", placeItems: "center", background: "var(--blue)", color: "#fff", flex: "none" }}><n.icon size={18} /></div>
+                  <div className="dash-icon"><n.icon size={18} /></div>
                   <div className="grow"><div style={{ fontWeight: 600 }}>{n.label}</div><div className="faint" style={{ fontSize: 12.5 }}>{n.desc}</div></div>
                   <span className="faint">›</span>
                 </motion.button>
@@ -112,54 +121,56 @@ export default function App() {
       <Island toasts={live.toasts} connected={live.connected} />
       <div className="shell">
         <aside className="side">
-          <Glass className="side-inner" strong>
-            <div className="row" style={{ padding: "4px 8px 18px", gap: 12 }}>
-              <div style={{ width: 40, height: 40, borderRadius: 12, display: "grid", placeItems: "center", color: "#fff", background: "var(--blue)", boxShadow: "inset 0 1px 0 rgba(255,255,255,.35)" }}><I.cube size={22} /></div>
+          <div className="side-inner">
+            <div className="k-brand">
+              <span className="k-brand-mark"><I.cube size={21} /></span>
               <div>
-                <div style={{ fontWeight: 700, letterSpacing: "-0.02em" }}>서버 관리</div>
-                <div className="row" style={{ gap: 6, fontSize: 12.5 }}><span className="dot" style={{ ["--c" as string]: STATE_LABEL[st].c }} /><span className="muted">{STATE_LABEL[st].text}</span></div>
+                <div className="k-brand-name">서버 관리</div>
+                <div className="row faint" style={{ gap: 6, fontSize: 12 }}><span className="dot" style={{ ["--c" as string]: STATE_LABEL[st].c }} />{STATE_LABEL[st].text}</div>
               </div>
             </div>
-            <LayoutGroup id="side">
-              {NAV.map((n) => (
-                <button key={n.id} onClick={() => setPage(n.id)} className="row"
-                  style={{ position: "relative", height: 44, padding: "0 12px", border: 0, background: "transparent", borderRadius: 14, fontWeight: 600, fontSize: 15, color: page === n.id ? "var(--text)" : "var(--text-2)", gap: 12 }}>
-                  {page === n.id && <motion.span layoutId="side-active" className="glass strong" transition={{ type: "spring", stiffness: 500, damping: 38 }}
-                    style={{ position: "absolute", inset: 0, borderRadius: 14, zIndex: -1, ["--blur" as string]: "12px" }} />}
-                  <n.icon size={20} />{n.label}
-                </button>
-              ))}
-            </LayoutGroup>
-            <div className="grow" />
-            <div className="row" style={{ padding: "8px", gap: 10 }}>
-              <div className="grow" style={{ fontSize: 13 }}><b>{me.username}</b><div className="faint" style={{ fontSize: 12 }}>{live.connected ? "실시간 연결됨" : "연결 중…"}</div></div>
-              <button className="btn icon ghost" onClick={logout} aria-label="로그아웃"><I.logout size={19} /></button>
+            <nav className="dash-sidebar-nav" aria-label="메뉴">
+              {NAV.map((n) => {
+                const active = page === n.id;
+                return <button key={n.id} type="button" className="k-nav-item" data-active={active || undefined} aria-current={active ? "page" : undefined} onClick={() => setPage(n.id)}>
+                  {active && <motion.span layoutId="side-active" className="k-nav-active" transition={{ type: "spring", stiffness: 420, damping: 38 }} />}
+                  <n.icon size={19} />{n.label}
+                </button>;
+              })}
+            </nav>
+            <div className="k-profile">
+              <div className="grow"><b>{me.username}</b><div className="faint" style={{ fontSize: 12 }}>{live.connected ? "실시간 연결됨" : "연결 중…"}</div></div>
+              <button type="button" className="btn icon ghost" onClick={logout} aria-label="로그아웃"><I.logout size={18} /></button>
             </div>
-          </Glass>
+          </div>
         </aside>
 
-        <main className="main">
+        <div className="k-workspace">
+          <header className="k-topbar">
+            <div className="k-topbar-label"><span className="mobile-only">서버 관리 <small className="faint">v{me.version}</small> · </span>{NAV.find((n) => n.id === page)?.label ?? "더보기"}</div>
+            <div className="row dash-header-actions">
+              <Segmented size="sm" value={theme} onChange={setTheme} options={[{ value: "auto", label: "자동" }, { value: "dark", label: "다크" }, { value: "light", label: "라이트" }]} />
+              <button type="button" className="btn icon dash-profile-icon" aria-label="계정 설정 열기" onClick={() => setPage("settings")}>{me.username.slice(0, 1).toUpperCase()}</button>
+            </div>
+          </header>
+          <main className="main">
           <AnimatePresence mode="wait">
             <motion.div key={page} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.22 }}>
               {content}
             </motion.div>
           </AnimatePresence>
-        </main>
+          </main>
+        </div>
       </div>
 
-      <nav className="tabbar glass strong" aria-label="메뉴">
+      <nav className="tabbar" aria-label="모바일 메뉴">
         <LayoutGroup id="tab">
           {[...NAV.filter((n) => n.mobile), MORE_TAB].map((n) => {
-            const on = page === n.id || (n.id === "more" && NAV.some((x) => !x.mobile && x.id === page));
-            return (
-            <motion.button key={n.id} onClick={() => setPage(n.id)} whileTap={{ scale: 0.9 }}
-              style={{ position: "relative", flex: 1, border: 0, background: "transparent", borderRadius: 999, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2,
-                color: on ? "var(--blue)" : "var(--text-2)", fontSize: 10.5, fontWeight: 600 }}>
-              {on && <motion.span layoutId="tab-active" transition={{ type: "spring", stiffness: 500, damping: 36 }}
-                style={{ position: "absolute", inset: 0, borderRadius: 999, zIndex: -1, background: "color-mix(in srgb, var(--glass-strong) 100%, transparent)", boxShadow: "inset 0 1px 0 var(--shine), inset 0 0 0 1px var(--stroke)" }} />}
-              <n.icon size={23} />{n.label}
-            </motion.button>
-            );
+            const active = page === n.id || (n.id === "more" && NAV.some((x) => !x.mobile && x.id === page));
+            return <button key={n.id} type="button" className="k-tab-item" data-active={active || undefined} aria-current={active ? "page" : undefined} onClick={() => setPage(n.id)}>
+              {active && <motion.span layoutId="tab-active" className="k-nav-active" transition={{ type: "spring", stiffness: 420, damping: 38 }} />}
+              <n.icon size={20} />{n.label}
+            </button>;
           })}
         </LayoutGroup>
       </nav>

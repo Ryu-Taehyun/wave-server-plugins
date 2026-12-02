@@ -76,7 +76,7 @@ export function Tasks({ me, toast }: { me: Me; toast: (ok: boolean, t: string) =
           <motion.h1 className="page-title" {...fadeUp}>예약 작업</motion.h1>
           <motion.p className="page-sub" {...fadeUp}>정해진 시간에 재시작 · 공지 · 명령어 실행</motion.p>
         </div>
-        {ops && <Button tint="var(--blue)" onClick={() => setEdit({ t: blank() })}><I.plus size={18} />새 작업</Button>}
+        {ops && <Button tint="var(--accent)" onClick={() => setEdit({ t: blank() })}><I.plus size={18} />새 작업</Button>}
       </div>
 
       <div className="grid cols-2">
@@ -120,7 +120,7 @@ export function Tasks({ me, toast }: { me: Me; toast: (ok: boolean, t: string) =
         footer={t && (
           <div className="row">
             {edit?.id && <Button style={{ color: "var(--red)" }} onClick={async () => { if (!confirm("이 작업을 지울까요?")) return; await api.deleteTask(edit.id!); setEdit(null); load(); }}><I.trash size={18} /></Button>}
-            <Button tint="var(--blue)" className="grow" style={{ height: 50 }} disabled={busy || !t.name.trim()} onClick={save}>저장</Button>
+            <Button tint="var(--accent)" className="grow" style={{ height: 50 }} disabled={busy || !t.name.trim()} onClick={save}>저장</Button>
           </div>
         )}>
         {t && (

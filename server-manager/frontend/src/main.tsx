@@ -1,7 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
-import "./styles/glass.css";
+import "./styles/kokonut.css";
 import { registerServiceWorker } from "./sw-register.js";
 
 createRoot(document.getElementById("root")!).render(

@@ -52,7 +52,7 @@ export function AreaChart({ data, color, height = 150, max, format = (v) => Stri
         {hover != null && <line x1={xs[hover]} x2={xs[hover]} y1="0" y2={height} stroke="currentColor" strokeOpacity=".25" vectorEffect="non-scaling-stroke" />}
       </svg>
       {hp && (
-        <div className="glass strong" style={{ position: "absolute", top: -6, left: `${(xs[hover!] / W) * 100}%`, transform: "translate(-50%, -100%)", padding: "6px 10px", borderRadius: 12, fontSize: 12.5, whiteSpace: "nowrap", pointerEvents: "none" }}>
+        <div className="surface strong" style={{ position: "absolute", top: -6, left: `${(xs[hover!] / W) * 100}%`, transform: "translate(-50%, -100%)", padding: "6px 10px", borderRadius: 12, fontSize: 12.5, whiteSpace: "nowrap", pointerEvents: "none" }}>
           <b className="tnum">{format(hp.v)}</b> <span className="muted">{label}</span>
           <div className="faint tnum">{new Date(hp.t * 1000).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })}</div>
         </div>

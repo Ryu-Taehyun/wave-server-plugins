@@ -128,7 +128,7 @@ export function Settings({ me, onLogout, toast, theme, setTheme }: {
       </div>
 
       <Sheet open={pwOpen} onClose={() => setPwOpen(false)} title="비밀번호 변경"
-        footer={<Button tint="var(--blue)" style={{ width: "100%", height: 50 }} onClick={changePw} disabled={!pw.cur || !pw.n1}>바꾸기</Button>}>
+        footer={<Button tint="var(--accent)" style={{ width: "100%", height: 50 }} onClick={changePw} disabled={!pw.cur || !pw.n1}>바꾸기</Button>}>
         <div style={{ display: "grid", gap: 10 }}>
           <input className="field" type="password" placeholder="지금 비밀번호" autoComplete="current-password" value={pw.cur} onChange={(e) => setPw({ ...pw, cur: e.target.value })} />
           <input className="field" type="password" placeholder="새 비밀번호 (8자 이상, 글자 + 숫자)" autoComplete="new-password" value={pw.n1} onChange={(e) => setPw({ ...pw, n1: e.target.value })} />
@@ -137,7 +137,7 @@ export function Settings({ me, onLogout, toast, theme, setTheme }: {
       </Sheet>
 
       <Sheet open={!!nu} onClose={() => setNu(null)} title="사용자 추가"
-        footer={nu && <Button tint="var(--blue)" style={{ width: "100%", height: 50 }} disabled={!nu.username || !nu.password}
+        footer={nu && <Button tint="var(--accent)" style={{ width: "100%", height: 50 }} disabled={!nu.username || !nu.password}
           onClick={async () => { try { await api.addUser(nu.username, nu.password, nu.role); toast(true, "추가했습니다"); setNu(null); load(); } catch (e) { toast(false, (e as Error).message); } }}>추가</Button>}>
         {nu && (
           <div style={{ display: "grid", gap: 10 }}>

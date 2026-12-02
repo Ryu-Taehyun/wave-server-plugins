@@ -115,7 +115,7 @@ export function Operations({ me, status, toast }: { me: Me; status: Status | nul
           <div className="card-t" style={{ marginBottom: 10 }}>전체 공지</div>
           <form className="row" onSubmit={(e) => { e.preventDefault(); if (msg.trim()) { run(api.broadcast(msg.trim()), "공지했습니다"); setMsg(""); } }}>
             <input className="field" placeholder="게임 안 모두에게 보낼 말" value={msg} onChange={(e) => setMsg(e.target.value)} maxLength={300} disabled={!ops} />
-            <Button tint="var(--blue)" type="submit" disabled={!ops || !online || !msg.trim()}><I.megaphone size={18} /></Button>
+            <Button tint="var(--accent)" type="submit" disabled={!ops || !online || !msg.trim()}><I.megaphone size={18} /></Button>
           </form>
         </Glass>
 
@@ -156,7 +156,7 @@ export function Operations({ me, status, toast }: { me: Me; status: Status | nul
             </div>
             <div className="grid cols-3" style={{ gap: 8 }}>
               {[["레벨", player.level], ["캐시", won(player.money)], ["유료 캐시", won(player.exmoney)], ["처치", player.kills], ["출석", `${player["attend-total"] ?? 0}일 (연속 ${player["attend-streak"] ?? 0})`], ["업적 보상", player.achievements]].map(([l, v]) => (
-                <div key={String(l)} className="glass thin" style={{ padding: "10px 12px", borderRadius: 14 }}>
+                <div key={String(l)} className="surface thin" style={{ padding: "10px 12px", borderRadius: 14 }}>
                   <div className="faint" style={{ fontSize: 12 }}>{l}</div><b className="tnum">{v ?? "—"}</b>
                 </div>
               ))}

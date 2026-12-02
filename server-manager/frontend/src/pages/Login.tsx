@@ -27,24 +27,20 @@ export function Login({ onLogin }: { onLogin: (me: Me) => void }) {
   };
 
   return (
-    <div style={{ minHeight: "100%", display: "grid", placeItems: "center", padding: 20 }}>
-      <motion.div animate={shake} style={{ width: "min(400px, 100%)" }}>
-        <Glass strong initial={{ opacity: 0, y: 24, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: "spring", stiffness: 220, damping: 26 }}
-          style={{ padding: "34px 28px 28px", ["--blur" as string]: "40px" }}>
-          <motion.div initial={{ scale: 0.6, rotate: -12, opacity: 0 }} animate={{ scale: 1, rotate: 0, opacity: 1 }} transition={{ type: "spring", stiffness: 260, damping: 16, delay: 0.1 }}
-            style={{ width: 76, height: 76, borderRadius: 22, margin: "0 auto 18px", display: "grid", placeItems: "center", color: "#fff",
-              background: "var(--blue)", boxShadow: "inset 0 1px 0 rgba(255,255,255,.35), 0 10px 24px -10px var(--blue)" }}>
-            <I.cube size={38} />
-          </motion.div>
-          <h1 style={{ textAlign: "center", fontSize: 26, fontWeight: 700, letterSpacing: "-0.03em", margin: "0 0 4px" }}>서버 관리</h1>
-          <p className="muted" style={{ textAlign: "center", margin: "0 0 26px" }}>마인크래프트 서버에 로그인하세요</p>
+    <div className="k-auth-frame">
+      <motion.div animate={shake} className="k-auth-panel">
+        <Glass className="card" strong initial={{ opacity: 0, y: 24, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: "spring", stiffness: 220, damping: 26 }}
+          style={{ padding: "34px 28px 28px" }}>
+          <div className="k-brand-mark k-auth-icon"><I.cube size={27} /></div>
+          <h1 className="page-title" style={{ fontSize: 28 }}>서버 관리</h1>
+          <div className="page-sub">마인크래프트 서버에 로그인하세요</div>
           <form onSubmit={submit} style={{ display: "grid", gap: 12 }}>
-            <input className="field" placeholder="아이디" autoComplete="username" autoCapitalize="none" value={u} onChange={(e) => setU(e.target.value)} required />
-            <input className="field" placeholder="비밀번호" type="password" autoComplete="current-password" value={p} onChange={(e) => setP(e.target.value)} required />
+            <input className="field" aria-label="아이디" placeholder="아이디" autoComplete="username" autoCapitalize="none" value={u} onChange={(e) => setU(e.target.value)} required />
+            <input className="field" aria-label="비밀번호" placeholder="비밀번호" type="password" autoComplete="current-password" value={p} onChange={(e) => setP(e.target.value)} required />
             <motion.div initial={false} animate={{ height: err ? "auto" : 0, opacity: err ? 1 : 0 }} style={{ overflow: "hidden", color: "var(--red)", fontSize: 13.5, textAlign: "center" }}>
               {err}
             </motion.div>
-            <Button tint="var(--blue)" type="submit" disabled={busy || !u || !p} style={{ height: 50, marginTop: 6, fontSize: 16 }}>
+            <Button tint="var(--accent)" type="submit" disabled={busy || !u || !p} style={{ height: 50, marginTop: 6, fontSize: 16 }}>
               {busy ? "확인 중…" : "로그인"}
             </Button>
           </form>

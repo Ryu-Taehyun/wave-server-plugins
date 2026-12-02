@@ -1,32 +1,16 @@
-// 유리 카드: 커서(손가락)를 따라 반사광이 움직임
+// 면(패널): 단색 표면 + 1px 테두리 (Opium Tasker 와 같은 모양). 예전 이름 Glass 를 그대로 씀
 import { motion, type HTMLMotionProps } from "motion/react";
-import { forwardRef, type PointerEvent } from "react";
+import { forwardRef } from "react";
 
 type Props = HTMLMotionProps<"div"> & { strong?: boolean; interactive?: boolean };
 
-function track(e: PointerEvent<HTMLDivElement>) {
-  const el = e.currentTarget;
-  const r = el.getBoundingClientRect();
-  el.style.setProperty("--mx", `${((e.clientX - r.left) / r.width) * 100}%`);
-  el.style.setProperty("--my", `${((e.clientY - r.top) / r.height) * 100}%`);
-}
-
-export const Glass = forwardRef<HTMLDivElement, Props>(function Glass({ strong, interactive, className = "", onPointerMove, ...rest }, ref) {
-  return (
-    <motion.div
-      ref={ref}
-      className={`glass ${strong ? "strong" : ""} ${className}`}
-      onPointerMove={(e) => { track(e); onPointerMove?.(e); }}
-      whileHover={interactive ? { y: -2 } : undefined}
-      whileTap={interactive ? { scale: 0.985 } : undefined}
-      transition={{ type: "spring", stiffness: 420, damping: 30 }}
-      {...rest}
-    />
-  );
+export const Glass = forwardRef<HTMLDivElement, Props>(function Glass({ strong, interactive, className = "", ...props }, ref) {
+  return <motion.div ref={ref} className={`surface ${strong ? "strong" : ""} ${className}`}
+    whileHover={interactive ? { y: -2 } : undefined} whileTap={interactive ? { scale: 0.985 } : undefined} {...props} />;
 });
 
 export const fadeUp = {
-  initial: { opacity: 0, y: 14, filter: "blur(6px)" },
-  animate: { opacity: 1, y: 0, filter: "blur(0px)" },
-  transition: { type: "spring" as const, stiffness: 260, damping: 28 },
+  initial: { opacity: 0, y: 8 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.22, ease: "easeOut" as const },
 };

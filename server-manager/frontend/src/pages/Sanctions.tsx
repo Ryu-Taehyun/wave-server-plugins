@@ -179,7 +179,7 @@ export function Sanctions({ me, toast, reportTick }: { me: Me; toast: (ok: boole
       <Sheet open={!!sel} onClose={() => setSel(null)} title={sel ? `${sel.name} 제재` : ""}>
         {sel && (
           <div style={{ display: "grid", gap: 16 }}>
-            {sel.report && <div className="glass thin" style={{ padding: "10px 12px", borderRadius: 14, fontSize: 13.5 }}><b>{sel.report.reporter}</b> 님의 신고: {sel.report.reason || "사유 없음"}</div>}
+            {sel.report && <div className="surface thin" style={{ padding: "10px 12px", borderRadius: 14, fontSize: 13.5 }}><b>{sel.report.reporter}</b> 님의 신고: {sel.report.reason || "사유 없음"}</div>}
             <SanctionForm name={sel.name} initialReason={sel.reason} toast={toast} onDone={() => {
               if (sel.report) setReport(sel.report, "done", "제재함");
               setSel(null);

@@ -133,7 +133,7 @@ export function Chat({ me, live, online, toast }: { me: Me; live: ChatRow[]; onl
           <form onSubmit={send} className="row" style={{ padding: 12, gap: 8, borderTop: "1px solid color-mix(in srgb, var(--stroke) 55%, transparent)" }}>
             <input className="field" style={{ width: 110, flex: "none" }} placeholder="받는 사람" value={to} onChange={(e) => setTo(e.target.value)} aria-label="귓속말 받는 사람 (비우면 전체)" />
             <input className="field grow" placeholder={to ? `${to} 님에게 귓속말` : `[관리자] ${me.username} 로 전체 채팅`} value={msg} onChange={(e) => setMsg(e.target.value)} maxLength={256} disabled={!online} />
-            <Button type="submit" tint="var(--blue)" disabled={!online || !msg.trim()} aria-label="보내기"><I.send size={18} /></Button>
+            <Button type="submit" tint="var(--accent)" disabled={!online || !msg.trim()} aria-label="보내기"><I.send size={18} /></Button>
           </form>
         )}
       </Glass>
@@ -170,7 +170,7 @@ function ChatSettingsSheet({ open, onClose, toast }: { open: boolean; onClose: (
     } catch (e) { toast(false, (e as Error).message); }
   };
   return (
-    <Sheet open={open} onClose={onClose} title="채팅 감지 설정" footer={<Button tint="var(--blue)" style={{ width: "100%", height: 48 }} onClick={save}>저장</Button>}>
+    <Sheet open={open} onClose={onClose} title="채팅 감지 설정" footer={<Button tint="var(--accent)" style={{ width: "100%", height: 48 }} onClick={save}>저장</Button>}>
       {s && (
         <div style={{ display: "grid", gap: 14 }}>
           <div>

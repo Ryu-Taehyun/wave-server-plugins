@@ -69,7 +69,7 @@ function Editor({ path, toast, onBack }: { path: string; toast: (ok: boolean, t:
         <div className="grow mono" style={{ fontSize: 13.5, fontWeight: 600, wordBreak: "break-all" }}>{path}{dirty && <span style={{ color: "var(--orange)" }}> ●</span>}</div>
         {hist.length > 0 && <span className="faint" style={{ fontSize: 12.5 }}>저장 기록 {hist.length}</span>}
         <Button className="sm" disabled={!dirty} onClick={() => setDiff(true)}>바뀐 곳</Button>
-        <Button className="sm" tint="var(--blue)" disabled={!dirty || busy || !!problem} onClick={() => save()}>저장</Button>
+        <Button className="sm" tint="var(--accent)" disabled={!dirty || busy || !!problem} onClick={() => save()}>저장</Button>
       </div>
       <AnimatePresence>
         {problem && (
@@ -100,7 +100,7 @@ function Editor({ path, toast, onBack }: { path: string; toast: (ok: boolean, t:
           </div>
         </div>
       )}
-      <Sheet open={diff} onClose={() => setDiff(false)} title="바뀐 곳" footer={<Button tint="var(--blue)" style={{ width: "100%", height: 50 }} disabled={busy || !!problem} onClick={() => save()}>저장</Button>}>
+      <Sheet open={diff} onClose={() => setDiff(false)} title="바뀐 곳" footer={<Button tint="var(--accent)" style={{ width: "100%", height: 50 }} disabled={busy || !!problem} onClick={() => save()}>저장</Button>}>
         {doc && <Diff a={doc.text} b={text} />}
       </Sheet>
       <Sheet open={!!old} onClose={() => setOld(null)} title={old ? `${clock(old.ts)} 저장본과 비교` : ""}
@@ -138,7 +138,7 @@ function Plugins({ toast }: { toast: (ok: boolean, t: string) => void }) {
         onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); upload(e.dataTransfer.files); }}>
         <div className="card-h">
           <div><div className="card-t">플러그인 올리기</div><div className="faint" style={{ fontSize: 12.5 }}>jar 를 끌어다 놓거나 고르세요 · 같은 플러그인의 예전 버전은 자동으로 교체</div></div>
-          <Button tint="var(--blue)" disabled={busy} onClick={() => input.current?.click()}><I.plus size={18} />jar 고르기</Button>
+          <Button tint="var(--accent)" disabled={busy} onClick={() => input.current?.click()}><I.plus size={18} />jar 고르기</Button>
           <input ref={input} type="file" accept=".jar" multiple hidden onChange={(e) => upload(e.target.files)} />
         </div>
         <AnimatePresence>
@@ -154,7 +154,7 @@ function Plugins({ toast }: { toast: (ok: boolean, t: string) => void }) {
                 </div>
               ))}
               <div style={{ marginTop: 10 }}>
-                <HoldButton tint="var(--blue)" icon={<I.restart size={18} />} onConfirm={async () => { try { await api.applyPlugins(); toast(true, "적용 중: 서버를 끄고 바꾼 뒤 다시 켭니다"); setTimeout(load, 4000); } catch (e) { toast(false, (e as Error).message); } }}>
+                <HoldButton tint="var(--accent)" icon={<I.restart size={18} />} onConfirm={async () => { try { await api.applyPlugins(); toast(true, "적용 중: 서버를 끄고 바꾼 뒤 다시 켭니다"); setTimeout(load, 4000); } catch (e) { toast(false, (e as Error).message); } }}>
                   길게 눌러 적용 (서버 재시작)
                 </HoldButton>
               </div>

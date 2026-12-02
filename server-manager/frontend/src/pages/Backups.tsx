@@ -51,7 +51,7 @@ export function Backups({ me, progress, tick, toast }: { me: Me; progress: Backu
             ) : (
               <motion.div key="idle" className="row" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
                 <input className="field grow" placeholder="메모 (선택, 예: 업데이트 전)" value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} disabled={!ops} />
-                <Button tint="var(--blue)" disabled={!ops} onClick={async () => { try { await api.createBackup(note); setNote(""); } catch (e) { toast(false, (e as Error).message); } }}>
+                <Button tint="var(--accent)" disabled={!ops} onClick={async () => { try { await api.createBackup(note); setNote(""); } catch (e) { toast(false, (e as Error).message); } }}>
                   <I.plus size={18} />백업
                 </Button>
               </motion.div>
@@ -97,7 +97,7 @@ export function Backups({ me, progress, tick, toast }: { me: Me; progress: Backu
         {b && (
           <div style={{ display: "grid", gap: 14 }}>
             <div className="muted">{bytes(b.size)} · {b.note}</div>
-            <div className="glass thin" style={{ padding: 14, borderRadius: 16, fontSize: 13.5, lineHeight: 1.6 }}>
+            <div className="surface thin" style={{ padding: 14, borderRadius: 16, fontSize: 13.5, lineHeight: 1.6 }}>
               <b>복원하면</b><br />① 서버를 끄고 ② <b>지금 상태를 먼저 백업</b>한 뒤 ③ 백업에 들어 있는 폴더 · 파일만 그 시점으로 되돌리고 ④ 켜져 있었다면 다시 켭니다.<br />
               <span className="faint">되돌린 뒤 문제가 있으면 '복원 전' 백업으로 다시 복원하면 됩니다.</span>
             </div>

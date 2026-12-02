@@ -91,7 +91,7 @@ export function Update({ me, progress, toast }: { me: Me; progress: UpdateProgre
           <div className="faint" style={{ fontSize: 12.5, marginBottom: 12 }}>
             순서: {st?.settings.backup_first ? "월드 백업 → " : ""}내려받기 · {latest.algo.toUpperCase()} 확인 → 서버 끄기 → jar 교체 (옛 jar 보관) → 다시 켜기. 접속 중인 플레이어는 잠시 끊깁니다.
           </div>
-          <HoldButton tint="var(--blue)" disabled={!admin || busy} icon={<I.download size={19} />} ms={1100}
+          <HoldButton tint="var(--accent)" disabled={!admin || busy} icon={<I.download size={19} />} ms={1100}
             onConfirm={() => run(api.installUpdate(), "업데이트를 시작했습니다")}>
             {admin ? `길게 눌러 #${latest.build} 로 업데이트` : "관리자만 업데이트할 수 있습니다"}
           </HoldButton>

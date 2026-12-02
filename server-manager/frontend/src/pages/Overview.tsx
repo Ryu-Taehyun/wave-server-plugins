@@ -11,23 +11,18 @@ function Orb({ state }: { state: Status["state"] }) {
   const c = STATE_LABEL[state]?.c ?? "var(--text-3)";
   const busy = state === "starting" || state === "stopping";
   return (
-    <div style={{ position: "relative", width: 64, height: 64, flex: "none" }}>
-      <motion.div animate={{ scale: state === "running" ? [1, 1.25, 1] : busy ? [1, 1.4, 1] : 1, opacity: state === "stopped" ? 0.15 : [0.5, 0.15, 0.5] }}
-        transition={{ duration: busy ? 1.1 : 2.6, repeat: Infinity, ease: "easeInOut" }}
-        style={{ position: "absolute", inset: 8, borderRadius: "50%", background: c, filter: "blur(12px)", opacity: 0.5 }} />
-      <div style={{ position: "absolute", inset: 10, borderRadius: "50%", background: `radial-gradient(circle at 35% 30%, #fff9, ${c} 45%, color-mix(in srgb, ${c} 55%, #000))`,
-        boxShadow: `inset 0 -4px 10px rgba(0,0,0,.35), 0 0 22px ${c}` }} />
-      {busy && <motion.div animate={{ rotate: 360 }} transition={{ duration: 1.2, repeat: Infinity, ease: "linear" }}
-        style={{ position: "absolute", inset: 4, borderRadius: "50%", border: "2px solid transparent", borderTopColor: c }} />}
+    <div aria-hidden="true" className="k-status-mark" style={{ ["--c" as string]: c }}>
+      {busy ? <I.restart size={24} /> : <I.cube size={24} />}
+      <span className="dot" />
     </div>
   );
 }
 
-function Stat({ icon, label, children, sub, c }: { icon: React.ReactNode; label: string; children: React.ReactNode; sub?: React.ReactNode; c: string }) {
+function Stat({ icon, label, children, sub }: { icon: React.ReactNode; label: string; children: React.ReactNode; sub?: React.ReactNode; c?: string }) {
   return (
     <Glass className="card" interactive {...fadeUp}>
-      <div className="row" style={{ gap: 8, color: c, marginBottom: 10 }}>
-        <div style={{ width: 30, height: 30, borderRadius: 10, display: "grid", placeItems: "center", background: `color-mix(in srgb, ${c} 18%, transparent)` }}>{icon}</div>
+      <div className="row" style={{ gap: 8, color: "var(--text-2)", marginBottom: 10, fontWeight: 650, fontSize: 13 }}>
+        <div className="dash-icon">{icon}</div>
         <span className="muted" style={{ fontSize: 13.5, fontWeight: 600 }}>{label}</span>
       </div>
       <div style={{ fontSize: 30, fontWeight: 700, letterSpacing: "-0.03em", lineHeight: 1.1 }}>{children}</div>
@@ -221,7 +216,7 @@ export function Overview({ me, status, setStatus, toast }: { me: Me; status: Sta
             <AnimatePresence>
               {s.players.map((n) => (
                 <motion.div key={n} layout initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.8 }}
-                  className="glass thin" style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 12px 6px 6px", borderRadius: 999 }}>
+                  className="surface thin" style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 12px 6px 6px", borderRadius: 999 }}>
                   <Avatar name={n} size={26} /><span style={{ fontWeight: 600, fontSize: 14 }}>{n}</span>
                 </motion.div>
               ))}
