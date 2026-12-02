@@ -79,34 +79,47 @@ public class MenuModule extends Module {
                         + "%nl%&7보유 중인 캐시 : &e" + Msg.num(d.money) + "원%nl%&7보유 중인 유료 캐시 : &6" + Msg.num(d.exMoney) + "원").build();
     }
 
+    /** 서버 메뉴: 내 머리 칸 · 오른쪽 버튼들이 차례로 놓이는 칸 (3줄 x 6칸) */
+    static final int MENU_HEAD = 19;
+    static final int[] MENU_RIGHT = {12, 13, 14, 15, 16, 17, 21, 22, 23, 24, 25, 26, 30, 31, 32, 33, 34, 35};
+
     public void menu(Player p) {
         if (blocked(p)) return;
         tutorial(p, "menu");
         PlayerData d = data(p);
-        Gui g = new Gui(4, "&8&l서버 메뉴");
-        g.set(4, infoHead(p));
+        Gui g = new Gui(5, "&8&l서버 메뉴");
+        // 왼쪽 한 칸에 내 머리, 오른쪽(3~8열)에 나머지 버튼을 차례로 모음. 가운데 2열은 구분선
+        g.set(MENU_HEAD, infoHead(p));
+        for (int row = 0; row < 5; row++) g.set(row * 9 + 2, It.of(Material.IRON_BARS).name(" ").build());
+        java.util.function.IntSupplier next = new java.util.function.IntSupplier() {
+            int i;
+            @Override
+            public int getAsInt() {
+                return MENU_RIGHT[i++];
+            }
+        };
         // 1줄: 보관/이동/거래
-        g.set(10, It.of(Material.BELL).name("&e&l우편함").lore(d.mailbox.isEmpty()
+        g.set(next.getAsInt(), It.of(Material.BELL).name("&e&l우편함").lore(d.mailbox.isEmpty()
                 ? "&8아이템 저장%nl%&c&l발송된 우편이 없습니다." : "&8아이템 저장%nl%&a&l확인하지 않은 우편이 있습니다! &7(" + d.mailbox.size() + "개)").build(), e -> run(p, "우편함"));
-        g.set(11, It.of(Material.COMPASS).name("&a&l이동 메뉴 열기").lore("&8차원 이동%nl%&7클릭하면 워프 메뉴가 열립니다.").build(), e -> later(1, () -> warp(p)));
-        g.set(12, It.of(Material.IRON_INGOT).name("&a&l상점 메뉴 열기").lore("&8거래%nl%&7다양한 아이템을 구매할 수 있습니다.").build(), e -> run(p, "상점"));
-        g.set(13, It.of(Material.GOLD_INGOT).name("&d&l유료 캐시 상점").lore("&8거래%nl%&7유료 캐시로 아이템을 구매할 수 있습니다").build(), e -> run(p, "yurocash"));
-        g.set(14, It.of(Material.ENDER_EYE).name("<b><gradient:#99E982:#ACFDCD><b><italic:false>아이템 뽑기</b></gradient></b>").lore("&8상점%nl%&7아이템 뽑기를 할 수 있습니다.").build(), e -> {
+        g.set(next.getAsInt(), It.of(Material.COMPASS).name("&a&l이동 메뉴 열기").lore("&8차원 이동%nl%&7클릭하면 워프 메뉴가 열립니다.").build(), e -> later(1, () -> warp(p)));
+        g.set(next.getAsInt(), It.of(Material.IRON_INGOT).name("&a&l상점 메뉴 열기").lore("&8거래%nl%&7다양한 아이템을 구매할 수 있습니다.").build(), e -> run(p, "상점"));
+        g.set(next.getAsInt(), It.of(Material.GOLD_INGOT).name("&d&l유료 캐시 상점").lore("&8거래%nl%&7유료 캐시로 아이템을 구매할 수 있습니다").build(), e -> run(p, "yurocash"));
+        g.set(next.getAsInt(), It.of(Material.ENDER_EYE).name("<b><gradient:#99E982:#ACFDCD><b><italic:false>아이템 뽑기</b></gradient></b>").lore("&8상점%nl%&7아이템 뽑기를 할 수 있습니다.").build(), e -> {
             CrateModule cm = plugin.module(CrateModule.class);
             if (!blocked(p) && cm != null) later(1, () -> cm.openMenu(p));
         });
-        g.set(15, It.of(Material.EMERALD).name("&6&l유저 장터").lore("&8거래%nl%&7유저들끼리 아이템을 사고 팔 수 있습니다.").build(), e -> run(p, "장터"));
-        g.set(16, It.of(Material.CHEST).name("&a&l배낭 열기").lore("&8아이템 저장%nl%&7개인 배낭을 오픈합니다.").build(), e -> run(p, "backpack"));
+        g.set(next.getAsInt(), It.of(Material.EMERALD).name("&6&l유저 장터").lore("&8거래%nl%&7유저들끼리 아이템을 사고 팔 수 있습니다.").build(), e -> run(p, "장터"));
+        g.set(next.getAsInt(), It.of(Material.CHEST).name("&a&l배낭 열기").lore("&8아이템 저장%nl%&7개인 배낭을 오픈합니다.").build(), e -> run(p, "backpack"));
         // 2줄: 나 / 콘텐츠
-        g.set(19, It.of(Material.NAME_TAG).name("&a&l프로필 설정").lore("&8개인 설정%nl%&7치장품, 레벨 등등을 확인할 수 있습니다.").build(), e -> later(1, () -> profile(p)));
-        g.set(20, It.of(Material.BOOK).name("&c&l플레이어 레벨").lore("&8도전 과제%nl%&7플레이어 레벨을 확인합니다.").build(), e -> run(p, "levelstats"));
-        g.set(21, It.of(Material.NETHER_STAR).name("&d&l컬렉션").lore("&8도전 과제%nl%&7수집 진행 상황을 확인할 수 있습니다.").build(), e -> run(p, "컬렉션"));
-        g.set(22, It.of(Material.EXPERIENCE_BOTTLE).name("<b><gradient:#FFD84D:#FF9F1C><italic:false>프리미엄 패스</gradient></b>").lore("&8시즌%nl%&7레벨 보상, 일일/시즌 퀘스트, 교환 상점을 확인합니다.").build(), e -> {
+        g.set(next.getAsInt(), It.of(Material.NAME_TAG).name("&a&l프로필 설정").lore("&8개인 설정%nl%&7치장품, 레벨 등등을 확인할 수 있습니다.").build(), e -> later(1, () -> profile(p)));
+        g.set(next.getAsInt(), It.of(Material.BOOK).name("&c&l플레이어 레벨").lore("&8도전 과제%nl%&7플레이어 레벨을 확인합니다.").build(), e -> run(p, "levelstats"));
+        g.set(next.getAsInt(), It.of(Material.NETHER_STAR).name("&d&l컬렉션").lore("&8도전 과제%nl%&7수집 진행 상황을 확인할 수 있습니다.").build(), e -> run(p, "컬렉션"));
+        g.set(next.getAsInt(), It.of(Material.EXPERIENCE_BOTTLE).name("<b><gradient:#FFD84D:#FF9F1C><italic:false>프리미엄 패스</gradient></b>").lore("&8시즌%nl%&7레벨 보상, 일일/시즌 퀘스트, 교환 상점을 확인합니다.").build(), e -> {
             tutorial(p, "pass");
             run(p, "pass");
         });
         boolean dailyShop = Bukkit.getPluginManager().isPluginEnabled("DailyShop");
-        g.set(23, It.of(Material.GOLD_NUGGET).name("&e&l일일 상점").lore("&8거래%nl%&7매일 바뀌는 특가 상품을 구매합니다." + (dailyShop ? "" : "%nl%&c현재 이용할 수 없습니다.")).build(), e -> {
+        g.set(next.getAsInt(), It.of(Material.GOLD_NUGGET).name("&e&l일일 상점").lore("&8거래%nl%&7매일 바뀌는 특가 상품을 구매합니다." + (dailyShop ? "" : "%nl%&c현재 이용할 수 없습니다.")).build(), e -> {
             if (dailyShop) run(p, "dailyshop");
             else Msg.sound(p, "entity.villager.no", 0.8f, 1f);
         });
@@ -114,14 +127,10 @@ public class MenuModule extends Module {
         It altar = It.of(Material.END_CRYSTAL).name("<b><gradient:#FFF200:#F6E47C:#FFFCD4><italic:false>천공의 제단</gradient></b>")
                 .lore("&8보스%nl%&7천공의 심판자 정보와 입장 메뉴입니다.%nl%%nl%" + (boss == null ? "" : boss.statusLine()));
         if (boss != null && boss.descended()) altar.ench(org.bukkit.enchantments.Enchantment.INFINITY, 1);
-        g.set(24, altar.build(), e -> {
+        g.set(next.getAsInt(), altar.build(), e -> {
             if (boss != null) later(1, () -> boss.openAltar(p, () -> menu(p)));
         });
-        if (!d.tutorialFinished) {
-            g.set(35, It.of(Material.WRITABLE_BOOK).name("<gradient:#A1FF52:#45FFF6><b>튜토리얼</b></gradient>").lore("&7서버 기능을 따라 해 보고", "&7보상을 받으세요.", "", "&e클릭하여 열기").build(),
-                    e -> later(1, () -> plugin.module(TutorialModule.class).open(p)));
-        }
-        g.set(25, It.of(Material.IRON_HELMET).name("<b><gradient:#C0FEC4:#79AB96><italic:false>TEAM SYSTEM</gradient></b>").lore("&8전투%nl%&7팀을 만들고 가입할 수 있습니다.").build(), e -> run(p, "팀"));
+        g.set(next.getAsInt(), It.of(Material.IRON_HELMET).name("<b><gradient:#C0FEC4:#79AB96><italic:false>TEAM SYSTEM</gradient></b>").lore("&8전투%nl%&7팀을 만들고 가입할 수 있습니다.").build(), e -> run(p, "팀"));
         // 3줄: 업적 · 핫타임
         AchievementModule ach = plugin.module(AchievementModule.class);
         if (ach != null && plugin.getConfig().getBoolean("achievements.enabled", true)) {
@@ -129,7 +138,7 @@ public class MenuModule extends Module {
             It ai = It.of(Material.KNOWLEDGE_BOOK).name("<b><gradient:#FFE259:#FFA751><italic:false>업적</gradient></b>")
                     .lore("&8도전 과제%nl%&7기록을 쌓아 보상과 업적 칭호를 받습니다." + (ready > 0 ? "%nl%%nl%&e&l받을 보상 " + ready + "개!" : ""));
             if (ready > 0) ai.ench(org.bukkit.enchantments.Enchantment.UNBREAKING, 1).hide();
-            g.set(28, ai.build(), e -> later(1, () -> {
+            g.set(next.getAsInt(), ai.build(), e -> later(1, () -> {
                 ach.check(p, true);
                 ach.open(p, () -> menu(p));
             }));
@@ -139,11 +148,15 @@ public class MenuModule extends Module {
             It hi = It.of(hot.active() ? Material.BLAZE_POWDER : Material.FIRE_CHARGE).name("<b><gradient:#FF9A3C:#FF3D3D><italic:false>핫타임</gradient></b>")
                     .lore("&8이벤트%nl%&7정해진 시간에 경험치 · 판매가 등 보상이 늘어납니다.%nl%%nl%" + hot.statusLine());
             if (hot.active()) hi.ench(org.bukkit.enchantments.Enchantment.UNBREAKING, 1).hide();
-            g.set(34, hi.build(), e -> run(p, "핫타임"));
+            g.set(next.getAsInt(), hi.build(), e -> run(p, "핫타임"));
         }
         if (plugin.getConfig().getBoolean("auction.enabled", true))
-            g.set(30, It.of(Material.GOLDEN_HELMET).name("<b><gradient:#FFB347:#FFCC33><italic:false>경매</gradient></b>")
+            g.set(next.getAsInt(), It.of(Material.GOLDEN_HELMET).name("<b><gradient:#FFB347:#FFCC33><italic:false>경매</gradient></b>")
                     .lore("&8거래%nl%&7기한 안에 가장 높게 부른 사람이 가져갑니다.").build(), e -> run(p, "경매"));
+        if (!d.tutorialFinished) {
+            g.set(next.getAsInt(), It.of(Material.WRITABLE_BOOK).name("<gradient:#A1FF52:#45FFF6><b>튜토리얼</b></gradient>").lore("&7서버 기능을 따라 해 보고", "&7보상을 받으세요.", "", "&e클릭하여 열기").build(),
+                    e -> later(1, () -> plugin.module(TutorialModule.class).open(p)));
+        }
         g.nav(p, null).fill().open(p);
     }
 

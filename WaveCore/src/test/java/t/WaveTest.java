@@ -313,7 +313,7 @@ public class WaveTest {
         // 프로필 -> 칭호 -> 뒤로 -> 프로필
         p.performCommand("메뉴");
         Gui menu = (Gui) p.getOpenInventory().getTopInventory().getHolder();
-        click(p, 19, ClickType.LEFT);
+        click(p, 22, ClickType.LEFT);
         server.getScheduler().performTicks(2);
         assertEquals("프로필", title(p));
         click(p, 10, ClickType.LEFT);
@@ -577,7 +577,7 @@ public class WaveTest {
         k.setSneaking(true);
         server.getPluginManager().callEvent(new org.bukkit.event.player.PlayerSwapHandItemsEvent(k, new ItemStack(Material.AIR), new ItemStack(Material.AIR)));
         assertTrue(guiOpen(k));
-        ItemStack pass = k.getOpenInventory().getTopInventory().getItem(22);
+        ItemStack pass = k.getOpenInventory().getTopInventory().getItem(25);
         assertEquals(Material.EXPERIENCE_BOTTLE, pass.getType());
         assertTrue(Msg.name(pass).contains("프리미엄 패스"));
     }
@@ -838,12 +838,12 @@ public class WaveTest {
         admin.setSneaking(true);
         server.getPluginManager().callEvent(new org.bukkit.event.player.PlayerSwapHandItemsEvent(admin, new ItemStack(Material.AIR), new ItemStack(Material.AIR)));
         var inv = admin.getOpenInventory().getTopInventory();
-        assertEquals(Material.GOLD_NUGGET, inv.getItem(23).getType());
-        assertTrue(Msg.name(inv.getItem(23)).contains("일일 상점"));
-        assertEquals(Material.END_CRYSTAL, inv.getItem(24).getType());
+        assertEquals(Material.GOLD_NUGGET, inv.getItem(26).getType());
+        assertTrue(Msg.name(inv.getItem(26)).contains("일일 상점"));
+        assertEquals(Material.END_CRYSTAL, inv.getItem(30).getType());
         assertTrue(allText(inv).contains("다음 강림까지"), allText(inv));
         // 천공의 제단 -> 뒤로 가기 -> 서버 메뉴
-        click(admin, 24, ClickType.LEFT);
+        click(admin, 30, ClickType.LEFT);
         server.getScheduler().performTicks(2);
         assertEquals("천공의 제단", title(admin));
         var ai = admin.getOpenInventory().getTopInventory();
@@ -1512,7 +1512,7 @@ public class WaveTest {
         assertEquals(1, crates().virtualKeys(p, crates().crate("combat")));
         // 서버 메뉴의 아이템 뽑기 -> 새 상자 메뉴
         p.performCommand("메뉴");
-        click(p, 14, ClickType.LEFT);
+        click(p, 16, ClickType.LEFT);
         server.getScheduler().performTicks(2);
         assertEquals("아이템 뽑기", title(p));
     }
@@ -1609,7 +1609,7 @@ public class WaveTest {
         PlayerData d = plugin.store().get(p);
         d.ranks.add("supreme");
         assertTrue(p.performCommand("메뉴"));
-        click(p, 19, ClickType.LEFT);   // 프로필
+        click(p, 22, ClickType.LEFT);   // 프로필
         server.getScheduler().performTicks(2);
         assertEquals("프로필", title(p));
         assertFalse(allText(p.getOpenInventory().getTopInventory()).contains("크라운 처치 알림 표식 ["), "프로필에는 크라운 버튼 없음");
@@ -1640,7 +1640,7 @@ public class WaveTest {
         server.getPluginManager().callEvent(new org.bukkit.event.player.PlayerInteractEvent(p, org.bukkit.event.block.Action.RIGHT_CLICK_AIR, p.getInventory().getItemInMainHand(), null, org.bukkit.block.BlockFace.UP, org.bukkit.inventory.EquipmentSlot.HAND));
         assertTrue(d.crownOwned && d.crownKill);
         p.performCommand("메뉴");
-        click(p, 19, ClickType.LEFT);
+        click(p, 22, ClickType.LEFT);
         server.getScheduler().performTicks(2);
         click(p, 14, ClickType.LEFT);
         server.getScheduler().performTicks(2);
@@ -1706,7 +1706,7 @@ public class WaveTest {
         // 닉네임 색상: 적용 -> 다시 클릭하면 해제
         kd.nickPapers.add("red");
         k.performCommand("메뉴");
-        click(k, 19, ClickType.LEFT);
+        click(k, 22, ClickType.LEFT);
         server.getScheduler().performTicks(2);
         click(k, 12, ClickType.LEFT);   // 닉네임 색상 설정
         server.getScheduler().performTicks(2);
@@ -1732,7 +1732,7 @@ public class WaveTest {
         PlayerData d = plugin.store().get(p);
         d.titles.add("ace");
         p.performCommand("메뉴");
-        click(p, 19, ClickType.LEFT);
+        click(p, 22, ClickType.LEFT);
         server.getScheduler().performTicks(2);
         click(p, 10, ClickType.LEFT);   // 칭호 설정
         server.getScheduler().performTicks(2);
@@ -1755,7 +1755,7 @@ public class WaveTest {
         d.titles.add("peerless");
         p.closeInventory();
         p.performCommand("메뉴");
-        click(p, 19, ClickType.LEFT);
+        click(p, 22, ClickType.LEFT);
         server.getScheduler().performTicks(2);
         click(p, 10, ClickType.LEFT);
         server.getScheduler().performTicks(2);
@@ -1782,7 +1782,7 @@ public class WaveTest {
         assertEquals(6, kd.nickColor);
         // 메뉴: 6개 색상, 그라데이션 미리보기
         k.performCommand("메뉴");
-        click(k, 19, ClickType.LEFT);
+        click(k, 22, ClickType.LEFT);
         server.getScheduler().performTicks(2);
         click(k, 12, ClickType.LEFT);
         server.getScheduler().performTicks(2);
@@ -2009,7 +2009,7 @@ public class WaveTest {
         assertFalse(obfuscatedText(je.joinMessage(), "Lord", false), "이름이 깨지지 않음");
         // 랭크 메뉴에 오버 로드 버튼
         p.performCommand("메뉴");
-        click(p, 19, ClickType.LEFT);
+        click(p, 22, ClickType.LEFT);
         server.getScheduler().performTicks(2);
         click(p, 16, ClickType.LEFT);   // 랭크 확인
         server.getScheduler().performTicks(2);
@@ -2214,7 +2214,7 @@ public class WaveTest {
         long money = d.money;
         p.setSneaking(true);
         server.getPluginManager().callEvent(new org.bukkit.event.player.PlayerSwapHandItemsEvent(p, new ItemStack(Material.AIR), new ItemStack(Material.AIR)));
-        click(p, 11, ClickType.LEFT);   // 이동 메뉴
+        click(p, 13, ClickType.LEFT);   // 이동 메뉴
         server.getScheduler().performTicks(2);
         p.performCommand("상점");
         p.performCommand("배낭");
@@ -3797,7 +3797,7 @@ public class WaveTest {
         server.getScheduler().performTicks(5);
         PlayerData da = plugin.store().get(a);
         assertTrue(a.performCommand("메뉴"));
-        click(a, 19, ClickType.LEFT);
+        click(a, 22, ClickType.LEFT);
         server.getScheduler().performTicks(2);
         assertEquals("프로필", title(a));
         String all = allText(a.getOpenInventory().getTopInventory());
@@ -3819,7 +3819,7 @@ public class WaveTest {
         // 무기 타격 파티클: 가진 무기(클레이모어)만 설정 가능
         a.getInventory().addItem(Items.claymoreSd());
         assertTrue(a.performCommand("메뉴"));
-        click(a, 19, ClickType.LEFT);
+        click(a, 22, ClickType.LEFT);
         server.getScheduler().performTicks(2);
         click(a, 30, ClickType.LEFT);
         server.getScheduler().performTicks(2);
@@ -3876,7 +3876,7 @@ public class WaveTest {
         da.hideFx.add("frost");
         a.closeInventory();
         assertTrue(a.performCommand("메뉴"));
-        click(a, 19, ClickType.LEFT);
+        click(a, 22, ClickType.LEFT);
         server.getScheduler().performTicks(2);
         click(a, 30, ClickType.LEFT);
         server.getScheduler().performTicks(2);
@@ -3935,7 +3935,7 @@ public class WaveTest {
         d.overlordClaimed.add(7);   // OVER LORD 입장 메시지 보유
         d.money = 5_000_000;        // 돈 1위
         assertTrue(lord.performCommand("메뉴"));
-        click(lord, 19, ClickType.LEFT);
+        click(lord, 22, ClickType.LEFT);
         server.getScheduler().performTicks(2);
         assertTrue(allText(lord.getOpenInventory().getTopInventory()).contains("입장 메시지"));
         click(lord, 32, ClickType.LEFT);
@@ -3968,7 +3968,7 @@ public class WaveTest {
         PlayerMock plain = joinFrom("Plain", "10.2.0.3");
         server.getScheduler().performTicks(5);
         assertTrue(plain.performCommand("메뉴"));
-        click(plain, 19, ClickType.LEFT);
+        click(plain, 22, ClickType.LEFT);
         server.getScheduler().performTicks(2);
         click(plain, 32, ClickType.LEFT);
         server.getScheduler().performTicks(2);
@@ -4145,7 +4145,7 @@ public class WaveTest {
         top.titles.add(kr.wave.core.module.RankingModule.titleKey("S10", kr.wave.core.module.RankingModule.Cat.MONEY, 5));
         champ.closeInventory();
         assertTrue(champ.performCommand("메뉴"));
-        click(champ, 19, ClickType.LEFT);
+        click(champ, 22, ClickType.LEFT);
         server.getScheduler().performTicks(2);
         click(champ, 10, ClickType.LEFT);
         server.getScheduler().performTicks(2);
