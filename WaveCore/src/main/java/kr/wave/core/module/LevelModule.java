@@ -6,6 +6,7 @@ import kr.wave.core.data.PlayerData;
 import kr.wave.core.util.Cmd;
 import kr.wave.core.util.Gui;
 import kr.wave.core.util.It;
+import kr.wave.core.util.Fanfare;
 import kr.wave.core.util.Msg;
 import org.bukkit.Material;
 import org.bukkit.entity.Enemy;
@@ -67,12 +68,7 @@ public class LevelModule extends Module {
             if (d.exp < need) return;
             d.exp -= need;
             d.level++;
-            Msg.send(p, "");
-            Msg.send(p, "");
-            Msg.send(p, "<gradient:#BEFA4F:#FFEAEA><bold:true>[Level UP]</gradient>%nl%<gradient:#00C8FF:#FFFFFF>축하합니다! 레벨 " + d.level + "이(가) 되었습니다.</gradient></reset>%nl%&7우편함으로 레벨업 보상이 지급되었습니다");
-            Msg.send(p, "");
-            Msg.send(p, "");
-            Msg.sound(p, "entity.player.levelup", 1, 1);
+            Fanfare.tell(p, "#BEFA4F:#00C8FF", "LEVEL UP", "&f레벨 &e" + d.level, "&f축하합니다! 레벨 &e" + d.level + "&f 이(가) 되었습니다.", "&7우편함으로 레벨업 보상이 지급되었습니다.");
             ItemStack reward = reward(d.level, true);
             if (reward != null) plugin.module(MailModule.class).send(p.getUniqueId(), reward);
         }

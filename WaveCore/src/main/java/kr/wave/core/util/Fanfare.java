@@ -3,6 +3,7 @@ package kr.wave.core.util;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Particle;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
@@ -46,5 +47,44 @@ public final class Fanfare {
         Msg.broadcast(line);
         Msg.broadcast(" ");
         for (Player o : Bukkit.getOnlinePlayers()) Msg.sound(o, "ui.toast.challenge_complete", 0.6f, 1.2f);
+    }
+
+    private static final String BAR = "                                                            ";
+
+    /** 같은 틀 (선 · ✦ 제목 ✦ · 문장 · 선) 을 한 사람에게 보냄. extra 는 문장 아래에 붙일 줄 (없으면 null) */
+    private static void frame(CommandSender to, String colors, String title, Component extra, String[] lines) {
+        String line = "<gradient:" + colors + "><st>" + BAR + "</st></gradient>";
+        Msg.send(to, " ");
+        Msg.send(to, line);
+        Msg.send(to, " ");
+        Msg.send(to, "            <b><gradient:" + colors + ">✦ " + title + " ✦</gradient></b>");
+        Msg.send(to, " ");
+        for (String l : lines) Msg.send(to, "  " + l);
+        if (extra != null) to.sendMessage(extra);
+        Msg.send(to, " ");
+        Msg.send(to, line);
+        Msg.send(to, " ");
+    }
+
+    /** 아이템 없는 전체 공지 (레벨 · 랭크 · 첫 접속 …). extra: 보는 사람마다 붙일 줄 (null 이면 없음) */
+    public static void announce(String colors, String title, java.util.function.Function<CommandSender, Component> extra, String... lines) {
+        java.util.List<CommandSender> to = new java.util.ArrayList<>(Bukkit.getOnlinePlayers());
+        to.add(Bukkit.getConsoleSender());
+        for (CommandSender v : to) frame(v, colors, title, extra == null ? null : extra.apply(v), lines);
+    }
+
+    /** 한 사람에게만 (레벨업처럼 개인 알림) + 화면 가운데 제목 · 효과음 */
+    public static void tell(Player p, String colors, String title, String subtitle, String... lines) {
+        frame(p, colors, title, null, lines);
+        Msg.title(p, "<gradient:" + colors + "><b>" + title + "</b></gradient>", subtitle, 10, 50, 15);
+        Msg.sound(p, "ui.toast.challenge_complete", 0.8f, 1.2f);
+    }
+
+    /** 얻은 사람 연출: 빛기둥 · 토템 */
+    public static void shine(Player w, String colors) {
+        if (w == null) return;
+        org.bukkit.Color c = Fx.rgb(Integer.parseInt(colors.split(":")[0].substring(1), 16));
+        Fx.pillar(w.getLocation(), 12, c, Particle.END_ROD);
+        Fx.burst(w.getLocation().add(0, 1, 0), Particle.TOTEM_OF_UNDYING, 120, 0.6);
     }
 }

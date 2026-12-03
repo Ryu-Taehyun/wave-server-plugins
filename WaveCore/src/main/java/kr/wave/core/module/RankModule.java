@@ -6,6 +6,7 @@ import kr.wave.core.data.PlayerData;
 import kr.wave.core.util.Cmd;
 import kr.wave.core.util.Fx;
 import kr.wave.core.util.It;
+import kr.wave.core.util.Fanfare;
 import kr.wave.core.util.Msg;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
@@ -53,12 +54,24 @@ public class RankModule extends Module {
     }
 
     private void rankUp(Player t, String rank) {
-        String label;
+        String label, colors;
         switch (rank) {
-            case "ace" -> label = "&eAce";
-            case "supreme" -> label = "&bSupreme";
-            case "exceed" -> label = "&6Exceed";
-            case "peerless" -> label = "&cPeerless";
+            case "ace" -> {
+                label = "&eAce";
+                colors = "#FFF59D:#FFD54F";
+            }
+            case "supreme" -> {
+                label = "&bSupreme";
+                colors = "#80DEEA:#26C6DA";
+            }
+            case "exceed" -> {
+                label = "&6Exceed";
+                colors = "#FFCC80:#FFA726";
+            }
+            case "peerless" -> {
+                label = "&cPeerless";
+                colors = "#EF9A9A:#E53935";
+            }
             default -> {
                 return;
             }
@@ -67,10 +80,10 @@ public class RankModule extends Module {
         PlayerData d = data(t);
         d.ranks.add(rank);
         plugin.store().save(d);
-        Msg.broadcast("");
-        Msg.broadcast("<gradient:#67FE00:#FF8A8A>[Rank U</gradient><gradient:#FF8A8A:#FF8A8A>P]</gradient> &7플레이어 &e" + t.getName() + " &7님이 " + label + " &7랭크로 승급했습니다!");
-        Msg.broadcast("");
-        Msg.sound(t, "entity.player.levelup", 1, 1);
+        Fanfare.shine(t, colors);
+        Fanfare.announce(colors, "RANK UP", null, "&e" + t.getName() + " &f님이 " + label + " &f랭크로 승급했습니다!");
+        Msg.title(t, "<gradient:" + colors + "><b>RANK UP</b></gradient>", label, 10, 70, 20);
+        for (org.bukkit.entity.Player o : org.bukkit.Bukkit.getOnlinePlayers()) Msg.sound(o, "ui.toast.challenge_complete", o == t ? 1f : 0.6f, 1.2f);
     }
 
     private void resetCmd(CommandSender s, String l, String[] a) {

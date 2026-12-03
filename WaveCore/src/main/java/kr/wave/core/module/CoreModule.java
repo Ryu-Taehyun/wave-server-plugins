@@ -8,6 +8,7 @@ import kr.wave.core.data.GlobalData;
 import kr.wave.core.data.PlayerData;
 import kr.wave.core.util.Cmd;
 import kr.wave.core.util.Gui;
+import kr.wave.core.util.Fanfare;
 import kr.wave.core.util.Fx;
 import kr.wave.core.util.It;
 import kr.wave.core.util.Msg;
@@ -254,18 +255,11 @@ public class CoreModule extends Module {
         d.newbieStart = System.currentTimeMillis();
         int nth = plugin.store().playerCount() + 1;
         later(1, () -> {
-            String bar = "<gradient:#A1FF52:#45FFF6:#A1FF52><st>                                                  </st></gradient>";
-            Msg.broadcast(" ");
-            Msg.broadcast(bar);
-            Msg.broadcast("   <gradient:#A1FF52:#45FFF6><b>✦ NEW ADVENTURER ✦</b></gradient>");
-            Msg.broadcast(" ");
-            Msg.broadcast("   &f새로운 모험가 &b&l" + p.getName() + " &f님이 처음으로 접속했습니다!");
-            Msg.broadcast("   &7Wave Online 의 &e" + nth + "번째 &7모험가입니다. 반갑게 맞아 주세요!");
-            Component welcome = Msg.c("   &a&l[👋 환영하기]").clickEvent(ClickEvent.suggestCommand("/귓 " + p.getName() + " 환영합니다! "))
+            Component welcome = Msg.c("  &a&l[👋 환영하기]").clickEvent(ClickEvent.suggestCommand("/귓 " + p.getName() + " 환영합니다! "))
                     .hoverEvent(HoverEvent.showText(Msg.c("&a클릭하여 " + p.getName() + "님에게 환영 인사 보내기")));
-            for (Player o : Bukkit.getOnlinePlayers()) if (o != p) o.sendMessage(welcome);
-            Msg.broadcast(bar);
-            Msg.broadcast(" ");
+            Fanfare.announce("#A1FF52:#45FFF6", "NEW ADVENTURER", v -> v == p ? null : welcome,
+                    "&f새로운 모험가 &b&l" + p.getName() + " &f님이 처음으로 접속했습니다!",
+                    "&7Wave Online 의 &e" + nth + "번째 &7모험가입니다. 반갑게 맞아 주세요!");
             for (Player o : Bukkit.getOnlinePlayers()) if (o != p) Msg.sound(o, "entity.firework_rocket.twinkle", 0.6f, 1.2f);
             if (!p.isOnline()) return;
             tpWorld(p, "spawn");

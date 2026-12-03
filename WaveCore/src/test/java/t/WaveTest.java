@@ -4786,4 +4786,33 @@ public class WaveTest {
         dumpChat(admin, "reloadplayer.jsonl");
         dumpChat(a, "auction_hunter_2.jsonl");
     }
+
+    /** 레벨업 · 랭크 승급 · 첫 접속 환영: 같은 틀(선 · ✦ 제목 ✦ · 문장 · 선) */
+    @Test
+    void unifiedLevelRankAndFirstJoinAnnouncements() throws Exception {
+        PlayerMock watcher = server.addPlayer("Watcher");
+        watcher.setOp(true);
+        server.getScheduler().performTicks(5);
+        dumpChat(watcher, "unify_drop.jsonl");
+        PlayerMock fresh = server.addPlayer("NewbieKim");
+        server.getScheduler().performTicks(5);
+        String join = dumpChat(watcher, "unify_join.jsonl");
+        assertTrue(join.contains("✦ NEW ADVENTURER ✦") && join.contains("NewbieKim") && join.contains("[👋 환영하기]"), join);
+        assertFalse(dumpChat(fresh, "unify_join_self.jsonl").contains("[👋 환영하기]"), "본인에게는 환영하기 버튼이 없음");
+        // 랭크 승급
+        assertTrue(watcher.performCommand("랭크업 NewbieKim peerless"));
+        String rank = dumpChat(watcher, "unify_rank.jsonl");
+        assertTrue(rank.contains("✦ RANK UP ✦") && rank.contains("NewbieKim") && rank.contains("Peerless"), rank);
+        // 레벨업
+        dumpChat(fresh, "unify_x.jsonl");
+        var d = plugin.store().get(fresh);
+        d.level = 6;
+        d.exp = kr.wave.core.module.LevelModule.needed(6);
+        var m = kr.wave.core.module.LevelModule.class.getDeclaredMethod("checkLevelUp", org.bukkit.entity.Player.class, PlayerData.class);
+        m.setAccessible(true);
+        m.invoke(plugin.module(kr.wave.core.module.LevelModule.class), fresh, d);
+        String lv = dumpChat(fresh, "unify_level.jsonl");
+        assertTrue(lv.contains("✦ LEVEL UP ✦") && lv.contains("우편함으로 레벨업 보상"), lv);
+        assertFalse(lv.contains("[Level UP]"), "예전 형식은 없음");
+    }
 }
