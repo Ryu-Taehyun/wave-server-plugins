@@ -3949,7 +3949,7 @@ public class WaveTest {
         server.getScheduler().performTicks(2);
         assertEquals("입장 메시지", title(lord));
         String all = allText(lord.getOpenInventory().getTopInventory());
-        assertTrue(all.contains("OVER LORD") && all.contains("님이 접속했습니다") && all.contains("부의 제왕 - #1") && all.contains("사용 중"), all);
+        assertTrue(all.contains("OVER LORD") && all.contains("님이 접속했습니다") && all.contains("부의 제왕 - 1위") && all.contains("사용 중"), all);
         var linv = lord.getOpenInventory().getTopInventory();
         assertEquals(Material.PAPER, linv.getItem(10).getType());
         assertEquals(Material.GOLDEN_HELMET, linv.getItem(11).getType());
@@ -3964,7 +3964,7 @@ public class WaveTest {
         String basic = join.apply("basic");
         assertTrue(!basic.contains("OVER LORD") && !basic.contains("제왕") && basic.contains("접속했습니다"), basic);
         String rk = join.apply("ranking");
-        assertTrue(rk.contains("부의 제왕 - #1") && !rk.contains("OVER LORD"), rk);
+        assertTrue(rk.contains("부의 제왕 - 1위") && !rk.contains("OVER LORD"), rk);
         String lo = join.apply("overlord");
         assertTrue(lo.contains("OVER LORD") && !lo.contains("제왕"), lo);
         d.overlordClaimed.remove(7);
@@ -4096,7 +4096,7 @@ public class WaveTest {
         plugin.store().get(ps.get(11)).joinStyle = "ranking";
         plugin.store().get(ps.get(5)).joinStyle = "ranking";
         String join = joinLine(ps.get(11));
-        assertTrue(join.contains("👑 부의 제왕 - #1 | R12님이 접속했습니다.") && !join.contains("서버에"), "기본 줄을 바꿔 씀: " + join);
+        assertTrue(join.contains("👑 부의 제왕 - 1위 | R12님이 접속했습니다.") && !join.contains("서버에"), "기본 줄을 바꿔 씀: " + join);
         assertTrue(!join.contains("!"), "느낌표 대신 마침표: " + join);
         // 4~10위는 Ranking #순위
         var jl = Msg.c(kr.wave.core.module.RankingModule.joinLine(kr.wave.core.module.RankingModule.Cat.MONEY, 1).replace("%name%", "X"));
@@ -4115,7 +4115,7 @@ public class WaveTest {
         String bt = String.join("", boldTexts);
         assertTrue(bt.contains("부의") && !bt.contains("NAMEX") && !bt.contains("접속"), "굵은 글자: " + bt);
         String join7 = joinLine(ps.get(5));
-        assertTrue(join7.contains("★ 부의 제왕 - #7 | R6님이 접속했습니다."), join7);
+        assertTrue(join7.contains("★ 부의 제왕 - 7위 | R6님이 접속했습니다."), join7);
         // 보상: 미리보기 -> 확인
         drain(admin);
         assertTrue(admin.performCommand("순위 보상"));
@@ -4143,9 +4143,9 @@ public class WaveTest {
         assertEquals("S1", season);
         String tkey = kr.wave.core.module.RankingModule.titleKey(season, kr.wave.core.module.RankingModule.Cat.MONEY, 1);
         assertTrue(top.titles.contains(tkey), top.titles.toString());
-        assertEquals("👑 S1 부의 제왕 - #1", Msg.plainOf(kr.wave.core.module.RankingModule.titleText(tkey)));
-        assertEquals("★ S1 킬의 제왕 - #4", Msg.plainOf(kr.wave.core.module.RankingModule.titleText(kr.wave.core.module.RankingModule.titleKey("S1", kr.wave.core.module.RankingModule.Cat.KILLS, 4))));
-        assertTrue(plugin.store().get(ps.get(5)).titles.stream().anyMatch(tk -> Msg.plainOf(String.valueOf(kr.wave.core.module.RankingModule.titleText(tk))).contains("S1 부의 제왕 - #7")));
+        assertEquals("👑 S1 부의 제왕 - 1위", Msg.plainOf(kr.wave.core.module.RankingModule.titleText(tkey)));
+        assertEquals("★ S1 킬의 제왕 - 4위", Msg.plainOf(kr.wave.core.module.RankingModule.titleText(kr.wave.core.module.RankingModule.titleKey("S1", kr.wave.core.module.RankingModule.Cat.KILLS, 4))));
+        assertTrue(plugin.store().get(ps.get(5)).titles.stream().anyMatch(tk -> Msg.plainOf(String.valueOf(kr.wave.core.module.RankingModule.titleText(tk))).contains("S1 부의 제왕 - 7위")));
         PlayerMock champ = ps.get(11);
         top.titles.add("ace");
         top.titles.add(kr.wave.core.module.RankingModule.titleKey("S9", kr.wave.core.module.RankingModule.Cat.KILLS, 3));
@@ -4158,15 +4158,15 @@ public class WaveTest {
         server.getScheduler().performTicks(2);
         var tinv = champ.getOpenInventory().getTopInventory();
         assertTrue(Msg.name(tinv.getItem(10)).contains("Ace"), "일반 칭호 먼저");
-        assertTrue(Msg.name(tinv.getItem(11)).contains("S10 부의 제왕 - #5"), "최근 시즌(10) 먼저: " + Msg.name(tinv.getItem(11)));
-        assertTrue(Msg.name(tinv.getItem(12)).contains("S9 킬의 제왕 - #3"), Msg.name(tinv.getItem(12)));
-        assertTrue(Msg.name(tinv.getItem(13)).contains("S1 부의 제왕 - #1"), Msg.name(tinv.getItem(13)));
+        assertTrue(Msg.name(tinv.getItem(11)).contains("S10 부의 제왕 - 5위"), "최근 시즌(10) 먼저: " + Msg.name(tinv.getItem(11)));
+        assertTrue(Msg.name(tinv.getItem(12)).contains("S9 킬의 제왕 - 3위"), Msg.name(tinv.getItem(12)));
+        assertTrue(Msg.name(tinv.getItem(13)).contains("S1 부의 제왕 - 1위"), Msg.name(tinv.getItem(13)));
         GuiSnapshot.save(champ, "titles_rank.json");
         click(champ, 13, ClickType.LEFT);
         assertEquals(tkey, top.activeTitle, "순위 칭호 적용");
         champ.closeInventory();
         assertTrue(admin.performCommand("조회 R12"));
-        assertTrue(allText(admin.getOpenInventory().getTopInventory()).contains("S1 부의 제왕 - #1"), "조회에도 칭호 글자로 표시");
+        assertTrue(allText(admin.getOpenInventory().getTopInventory()).contains("S1 부의 제왕 - 1위"), "조회에도 칭호 글자로 표시");
         admin.closeInventory();
         Gui g = new Gui(1, "&8트로피");
         g.set(2, Items.rankTrophy("부의 제왕", kr.wave.core.module.RankingModule.titleColors(kr.wave.core.module.RankingModule.Cat.MONEY, 1), 1, "R12", "120,000원", "S1"));
