@@ -122,29 +122,33 @@ def make(m, outdir):
     def shot(name, *a, **k):
         outs.append(iso(m, os.path.join(outdir, name), *a, **k))
 
-    shot("war_center.png", 160, 210, 339, 389, title="메인 집전장 · 핫플레이스 (172×172)", s=7,
-         labels=[(MX, G + 12, MZ, "깃대 · 금 고리"), (169, G + 18, 219, "망루")])
-    shot("war_spawn.png", 182, 4, 318, 64, title="안전 스폰 (상점 · 수리 · 창고, PVP 금지)", s=9,
-         labels=[(204, G + 7, 27, "수리"), (MX, G + 7, 17, "창고"), (296, G + 7, 27, "상점"), (MX, G + 11, 52, "입장")])
-    hx, hz = 22, 31
-    shot("war_team.png", 10, 13, 59, 64, title="T1 대형 팀집 (옥상 +12)", s=13,
-         labels=[(34, G + 13, 33, "옥상 (+12)"), (34, G + 5, 60, "대문")])
-    shot("war_team_normal.png", 58, 13, 107, 64, title="T2 일반 팀집 (옥상 +9)", s=13,
-         labels=[(82, G + 10, 33, "옥상 (+9)")])
+    shot("war_center.png", m.CX0 - 4, m.CZ0 - 4, m.CX1 + 4, m.CZ1 + 4, title="메인 집전장 · 핫플레이스 (120×120)", s=7,
+         labels=[(MX, G + 12, MZ, "깃대 · 금 고리"), (m.CX0 + 5, G + 18, m.CZ0 + 5, "망루")])
+    shot("war_spawn.png", m.SX0 - 4, 4, m.SX1 + 4, 64, title="안전 스폰 (상점 · 수리 · 창고, PVP 금지)", s=9,
+         labels=[(129, G + 7, 27, "수리"), (MX, G + 7, 17, "창고"), (221, G + 7, 27, "상점"), (MX, G + 11, 52, "입장")])
+    x0, z0 = m.SLOT_X[0], 6                        # T1 마당
+    hx, hz = x0 + 16 - m.TW // 2, z0 + 6
+    shot("war_team.png", x0 - 2, z0 - 2, x0 + 33, z0 + 38, title="T1 대형 팀집 (옥상 +12)", s=13,
+         labels=[(x0 + 16, G + 13, hz + 2, "옥상 (+12)"), (x0 + 16, G + 5, z0 + 35, "대문")])
+    x1 = m.SLOT_X[1]
+    shot("war_team_normal.png", x1 - 2, z0 - 2, x1 + 33, z0 + 38, title="T2 일반 팀집 (옥상 +9)", s=13,
+         labels=[(x1 + 16, G + 10, hz + 2, "옥상 (+9)")])
     for (nm, y1, t) in (("1f", G + 3, "1층 (보급 상자 · 작업대)"), ("2f", G + 7, "2층 (침대)"), ("3f", G + 11, "3층 (상자 · 양조)")):
         shot(f"war_team_{nm}.png", hx - 1, hz - 1, hx + 25, hz + 19, y1=y1, title=f"대형 팀집 {t}", s=18, scale=0.8)
+    _, ax0, az0, ax1, az1 = m.PZONES[0]
     nx, nz = m.NODES["A"]
-    shot("war_pzone.png", 12, 154, 131, 262, y0=FY - 3, title="반지하 개인집 A구역 (바닥 -6 · 지붕 -1)", s=8,
-         labels=[(nx, FY + 2, nz, "하수구 사다리"), (nx, G, 167, "북쪽 계단"), (17, G, nz, "서쪽 계단"), (38, FY + 3, 166, "옹벽 속 집")])
-    shot("war_section.png", 12, 154, 131, nz, y0=0, title="반지하 단면 (개인집 → 사다리 → 하수구)", s=9,
-         labels=[(nx, FY + 2, nz, "사다리"), (nx, SF + 1, nz, "하수구 (-12)"), (60, G, 162, "집 (옹벽 속, 지붕 -1)")])
-    shot("war_phouse.png", 33, 157, 43, 169, y0=FY - 1, y1=FY + 2, title="개인집 내부 (9×9, 내부 7×7)", s=26, scale=0.8,
-         labels=[(38, FY + 1, 159, "보관 상자"), (40, FY + 2, 159, "침대"), (35, FY + 1, 164, "제작 · 화로"), (38, FY + 2, 166, "출입문")])
-    shot("war_sewer.png", 200, 262, 300, 340, y0=SF - 3, y1=SF + 1, title="지하 교차로 (소규모 집전) · 하수구 (-12)", s=10,
+    hx = ax0 + 10                                  # A-1 개인집
+    shot("war_pzone.png", ax0 - 4, az0 - 4, ax1 + 4, az1 + 4, y0=FY - 3, title="반지하 개인집 A구역 (바닥 -6 · 지붕 -1)", s=8,
+         labels=[(nx, FY + 2, nz, "하수구 사다리"), (nx, G, az0 + 9, "북쪽 계단"), (ax0 + 1, G, nz, "서쪽 계단"), (hx + 4, FY + 3, az0 + 8, "옹벽 속 집")])
+    shot("war_section.png", ax0 - 4, az0 - 4, ax1 + 4, nz, y0=0, title="반지하 단면 (개인집 → 사다리 → 하수구)", s=9,
+         labels=[(nx, FY + 2, nz, "사다리"), (nx, SF + 1, nz, "하수구 (-12)"), (hx + 21, G, az0 + 4, "집 (옹벽 속, 지붕 -1)")])
+    shot("war_phouse.png", hx - 1, az0 - 1, hx + 9, az0 + 11, y0=FY - 1, y1=FY + 2, title="개인집 내부 (9×9, 내부 7×7)", s=26, scale=0.8,
+         labels=[(hx + 4, FY + 1, az0 + 1, "보관 상자"), (hx + 6, FY + 2, az0 + 1, "침대"), (hx + 1, FY + 1, az0 + 6, "제작 · 화로"), (hx + 4, FY + 2, az0 + 8, "출입문")])
+    shot("war_sewer.png", MX - 50, MZ - 38, MX + 50, MZ + 40, y0=SF - 3, y1=SF + 1, title="지하 교차로 (소규모 집전) · 하수구 (-12)", s=10,
          labels=[(MX, SF + 1, MZ, "지하 교차로")])
-    shot("war_field.png", 120, 64, 380, 212, title="북부 개방형 필드", s=6)
-    shot("war_pit.png", 184, 491, 316, 579, y0=0, title="구덩이 필드 (-12 · 하수구 출구)", s=8,
-         labels=[(MX - 12, G + 1, 496, "경사로"), (MX, SF + 1, 505, "하수구 출구"), (MX, SF + 1, 540, "바닥 (-12)")])
+    shot("war_field.png", 90, 44, 260, m.CZ0, title="북부 개방형 필드", s=6)
+    shot("war_pit.png", m.PX0 - 4, m.PZ0 - 4, m.PX1 + 4, m.PZ1 + 4, y0=0, title="구덩이 필드 (-12 · 하수구 출구)", s=8,
+         labels=[(MX - 12, G + 1, m.PZ0 + 1, "경사로"), (MX, SF + 1, m.PZ0 + 10, "하수구 출구"), (MX, SF + 1, m.PZM + 5, "바닥 (-12)")])
     for o in outs:
         print("preview:", o)
     return outs

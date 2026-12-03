@@ -1,68 +1,68 @@
 # 집전 월드 WorldGuard 구역 (기준점 = 붙여넣을 때 서 있던 자리 = 중앙 광장 한가운데 땅 위)
 # 좌표는 기준점에서의 상대값. 실제 좌표 = 기준점 + 상대값 → //pos1, //pos2 로 잡고 /rg define
 # 이름	pos1(x,y,z)	pos2(x,y,z)	권장 플래그
-safe_spawn	-66,-17,-294	66,26,-240	pvp deny, build deny (우선순위 높게)
-team_1_yard	-236,-17,-283	-195,26,-240	pvp allow
-team_1_house	-227,0,-268	-205,10,-254	pvp allow (집 안 판정용: 우선순위 높게 따로)
-team_2_yard	-188,-17,-283	-147,26,-240	pvp allow
-team_2_house	-179,0,-268	-157,7,-254	pvp allow (집 안 판정용: 우선순위 높게 따로)
-team_3_yard	-140,-17,-283	-99,26,-240	pvp allow
-team_3_house	-131,0,-268	-109,7,-254	pvp allow (집 안 판정용: 우선순위 높게 따로)
-team_4_yard	95,-17,-283	136,26,-240	pvp allow
-team_4_house	104,0,-268	126,7,-254	pvp allow (집 안 판정용: 우선순위 높게 따로)
-team_5_yard	142,-17,-283	183,26,-240	pvp allow
-team_5_house	151,0,-268	173,7,-254	pvp allow (집 안 판정용: 우선순위 높게 따로)
-team_6_yard	190,-17,-283	231,26,-240	pvp allow
-team_6_house	199,0,-268	221,10,-254	pvp allow (집 안 판정용: 우선순위 높게 따로)
-team_7_yard	-236,-17,235	-195,26,278	pvp allow
-team_7_house	-227,0,249	-205,10,263	pvp allow (집 안 판정용: 우선순위 높게 따로)
-team_8_yard	-188,-17,235	-147,26,278	pvp allow
-team_8_house	-179,0,249	-157,7,263	pvp allow (집 안 판정용: 우선순위 높게 따로)
-team_9_yard	-140,-17,235	-99,26,278	pvp allow
-team_9_house	-131,0,249	-109,7,263	pvp allow (집 안 판정용: 우선순위 높게 따로)
-team_10_yard	95,-17,235	136,26,278	pvp allow
-team_10_house	104,0,249	126,7,263	pvp allow (집 안 판정용: 우선순위 높게 따로)
-team_11_yard	142,-17,235	183,26,278	pvp allow
-team_11_house	151,0,249	173,7,263	pvp allow (집 안 판정용: 우선순위 높게 따로)
-team_12_yard	190,-17,235	231,26,278	pvp allow
-team_12_house	199,0,249	221,10,263	pvp allow (집 안 판정용: 우선순위 높게 따로)
-house_a1	-215,-6,-141	-209,-3,-135	pvp allow (집 안 판정용: 우선순위 높게 따로)
-house_a2	-193,-6,-141	-187,-3,-135	pvp allow (집 안 판정용: 우선순위 높게 따로)
-house_a3	-171,-6,-141	-165,-3,-135	pvp allow (집 안 판정용: 우선순위 높게 따로)
-house_a4	-149,-6,-141	-143,-3,-135	pvp allow (집 안 판정용: 우선순위 높게 따로)
-house_a5	-215,-6,-49	-209,-3,-43	pvp allow (집 안 판정용: 우선순위 높게 따로)
-house_a6	-193,-6,-49	-187,-3,-43	pvp allow (집 안 판정용: 우선순위 높게 따로)
-house_a7	-171,-6,-49	-165,-3,-43	pvp allow (집 안 판정용: 우선순위 높게 따로)
-house_a8	-149,-6,-49	-143,-3,-43	pvp allow (집 안 판정용: 우선순위 높게 따로)
-pzone_a	-234,-17,-142	-123,26,-42	pvp allow
-house_b1	142,-6,-141	148,-3,-135	pvp allow (집 안 판정용: 우선순위 높게 따로)
-house_b2	164,-6,-141	170,-3,-135	pvp allow (집 안 판정용: 우선순위 높게 따로)
-house_b3	186,-6,-141	192,-3,-135	pvp allow (집 안 판정용: 우선순위 높게 따로)
-house_b4	208,-6,-141	214,-3,-135	pvp allow (집 안 판정용: 우선순위 높게 따로)
-house_b5	142,-6,-49	148,-3,-43	pvp allow (집 안 판정용: 우선순위 높게 따로)
-house_b6	164,-6,-49	170,-3,-43	pvp allow (집 안 판정용: 우선순위 높게 따로)
-house_b7	186,-6,-49	192,-3,-43	pvp allow (집 안 판정용: 우선순위 높게 따로)
-house_b8	208,-6,-49	214,-3,-43	pvp allow (집 안 판정용: 우선순위 높게 따로)
-pzone_b	123,-17,-142	234,26,-42	pvp allow
-house_c1	-215,-6,67	-209,-3,73	pvp allow (집 안 판정용: 우선순위 높게 따로)
-house_c2	-193,-6,67	-187,-3,73	pvp allow (집 안 판정용: 우선순위 높게 따로)
-house_c3	-171,-6,67	-165,-3,73	pvp allow (집 안 판정용: 우선순위 높게 따로)
-house_c4	-149,-6,67	-143,-3,73	pvp allow (집 안 판정용: 우선순위 높게 따로)
-house_c5	-215,-6,160	-209,-3,166	pvp allow (집 안 판정용: 우선순위 높게 따로)
-house_c6	-193,-6,160	-187,-3,166	pvp allow (집 안 판정용: 우선순위 높게 따로)
-house_c7	-171,-6,160	-165,-3,166	pvp allow (집 안 판정용: 우선순위 높게 따로)
-house_c8	-149,-6,160	-143,-3,166	pvp allow (집 안 판정용: 우선순위 높게 따로)
-pzone_c	-234,-17,66	-123,26,167	pvp allow
-house_d1	142,-6,67	148,-3,73	pvp allow (집 안 판정용: 우선순위 높게 따로)
-house_d2	164,-6,67	170,-3,73	pvp allow (집 안 판정용: 우선순위 높게 따로)
-house_d3	186,-6,67	192,-3,73	pvp allow (집 안 판정용: 우선순위 높게 따로)
-house_d4	208,-6,67	214,-3,73	pvp allow (집 안 판정용: 우선순위 높게 따로)
-house_d5	142,-6,160	148,-3,166	pvp allow (집 안 판정용: 우선순위 높게 따로)
-house_d6	164,-6,160	170,-3,166	pvp allow (집 안 판정용: 우선순위 높게 따로)
-house_d7	186,-6,160	192,-3,166	pvp allow (집 안 판정용: 우선순위 높게 따로)
-house_d8	208,-6,160	214,-3,166	pvp allow (집 안 판정용: 우선순위 높게 따로)
-pzone_d	123,-17,66	234,26,167	pvp allow
-main_arena	-86,-17,-86	85,26,85	pvp allow
-pit_arena	-62,-17,195	62,26,275	pvp allow
-sewer	-250,-17,-300	249,-8,299	pvp allow
+safe_spawn	-62,-17,-204	62,26,-150	pvp deny, build deny (우선순위 높게)
+team_1_yard	-169,-17,-204	-138,26,-169	pvp allow
+team_1_house	-165,0,-197	-143,10,-183	pvp allow (집 안 판정용: 우선순위 높게 따로)
+team_2_yard	-134,-17,-204	-103,26,-169	pvp allow
+team_2_house	-130,0,-197	-108,7,-183	pvp allow (집 안 판정용: 우선순위 높게 따로)
+team_3_yard	-99,-17,-204	-68,26,-169	pvp allow
+team_3_house	-95,0,-197	-73,7,-183	pvp allow (집 안 판정용: 우선순위 높게 따로)
+team_4_yard	67,-17,-204	98,26,-169	pvp allow
+team_4_house	71,0,-197	93,7,-183	pvp allow (집 안 판정용: 우선순위 높게 따로)
+team_5_yard	102,-17,-204	133,26,-169	pvp allow
+team_5_house	106,0,-197	128,7,-183	pvp allow (집 안 판정용: 우선순위 높게 따로)
+team_6_yard	137,-17,-204	168,26,-169	pvp allow
+team_6_house	141,0,-197	163,10,-183	pvp allow (집 안 판정용: 우선순위 높게 따로)
+team_7_yard	-169,-17,168	-138,26,203	pvp allow
+team_7_house	-165,0,182	-143,10,196	pvp allow (집 안 판정용: 우선순위 높게 따로)
+team_8_yard	-134,-17,168	-103,26,203	pvp allow
+team_8_house	-130,0,182	-108,7,196	pvp allow (집 안 판정용: 우선순위 높게 따로)
+team_9_yard	-99,-17,168	-68,26,203	pvp allow
+team_9_house	-95,0,182	-73,7,196	pvp allow (집 안 판정용: 우선순위 높게 따로)
+team_10_yard	67,-17,168	98,26,203	pvp allow
+team_10_house	71,0,182	93,7,196	pvp allow (집 안 판정용: 우선순위 높게 따로)
+team_11_yard	102,-17,168	133,26,203	pvp allow
+team_11_house	106,0,182	128,7,196	pvp allow (집 안 판정용: 우선순위 높게 따로)
+team_12_yard	137,-17,168	168,26,203	pvp allow
+team_12_house	141,0,182	163,10,196	pvp allow (집 안 판정용: 우선순위 높게 따로)
+house_a1	-153,-6,-98	-147,-3,-92	pvp allow (집 안 판정용: 우선순위 높게 따로)
+house_a2	-137,-6,-98	-131,-3,-92	pvp allow (집 안 판정용: 우선순위 높게 따로)
+house_a3	-120,-6,-98	-114,-3,-92	pvp allow (집 안 판정용: 우선순위 높게 따로)
+house_a4	-104,-6,-98	-98,-3,-92	pvp allow (집 안 판정용: 우선순위 높게 따로)
+house_a5	-153,-6,-36	-147,-3,-30	pvp allow (집 안 판정용: 우선순위 높게 따로)
+house_a6	-137,-6,-36	-131,-3,-30	pvp allow (집 안 판정용: 우선순위 높게 따로)
+house_a7	-120,-6,-36	-114,-3,-30	pvp allow (집 안 판정용: 우선순위 높게 따로)
+house_a8	-104,-6,-36	-98,-3,-30	pvp allow (집 안 판정용: 우선순위 높게 따로)
+pzone_a	-164,-17,-99	-86,26,-29	pvp allow
+house_b1	96,-6,-98	102,-3,-92	pvp allow (집 안 판정용: 우선순위 높게 따로)
+house_b2	112,-6,-98	118,-3,-92	pvp allow (집 안 판정용: 우선순위 높게 따로)
+house_b3	129,-6,-98	135,-3,-92	pvp allow (집 안 판정용: 우선순위 높게 따로)
+house_b4	145,-6,-98	151,-3,-92	pvp allow (집 안 판정용: 우선순위 높게 따로)
+house_b5	96,-6,-36	102,-3,-30	pvp allow (집 안 판정용: 우선순위 높게 따로)
+house_b6	112,-6,-36	118,-3,-30	pvp allow (집 안 판정용: 우선순위 높게 따로)
+house_b7	129,-6,-36	135,-3,-30	pvp allow (집 안 판정용: 우선순위 높게 따로)
+house_b8	145,-6,-36	151,-3,-30	pvp allow (집 안 판정용: 우선순위 높게 따로)
+pzone_b	85,-17,-99	163,26,-29	pvp allow
+house_c1	-153,-6,47	-147,-3,53	pvp allow (집 안 판정용: 우선순위 높게 따로)
+house_c2	-137,-6,47	-131,-3,53	pvp allow (집 안 판정용: 우선순위 높게 따로)
+house_c3	-120,-6,47	-114,-3,53	pvp allow (집 안 판정용: 우선순위 높게 따로)
+house_c4	-104,-6,47	-98,-3,53	pvp allow (집 안 판정용: 우선순위 높게 따로)
+house_c5	-153,-6,109	-147,-3,115	pvp allow (집 안 판정용: 우선순위 높게 따로)
+house_c6	-137,-6,109	-131,-3,115	pvp allow (집 안 판정용: 우선순위 높게 따로)
+house_c7	-120,-6,109	-114,-3,115	pvp allow (집 안 판정용: 우선순위 높게 따로)
+house_c8	-104,-6,109	-98,-3,115	pvp allow (집 안 판정용: 우선순위 높게 따로)
+pzone_c	-164,-17,46	-86,26,116	pvp allow
+house_d1	96,-6,47	102,-3,53	pvp allow (집 안 판정용: 우선순위 높게 따로)
+house_d2	112,-6,47	118,-3,53	pvp allow (집 안 판정용: 우선순위 높게 따로)
+house_d3	129,-6,47	135,-3,53	pvp allow (집 안 판정용: 우선순위 높게 따로)
+house_d4	145,-6,47	151,-3,53	pvp allow (집 안 판정용: 우선순위 높게 따로)
+house_d5	96,-6,109	102,-3,115	pvp allow (집 안 판정용: 우선순위 높게 따로)
+house_d6	112,-6,109	118,-3,115	pvp allow (집 안 판정용: 우선순위 높게 따로)
+house_d7	129,-6,109	135,-3,115	pvp allow (집 안 판정용: 우선순위 높게 따로)
+house_d8	145,-6,109	151,-3,115	pvp allow (집 안 판정용: 우선순위 높게 따로)
+pzone_d	85,-17,46	163,26,116	pvp allow
+main_arena	-60,-17,-60	59,26,59	pvp allow
+pit_arena	-43,-17,136	43,26,192	pvp allow
+sewer	-175,-17,-210	174,-8,209	pvp allow
 sewer_junction	-16,-13,-12	15,-6,11	pvp allow
