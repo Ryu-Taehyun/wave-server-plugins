@@ -457,7 +457,7 @@ for n in range(12):
 # ================================================================ 개인집 A~D (반지하: 수직 옹벽 + 면마다 계단 1개, 집은 옹벽 속, 바닥 -6, 지붕 -1)
 PD = 6
 FY = G - PD                                        # 개인집 구역 바닥 블록 높이
-PZONES = [("A", 11, 111, 89, 181), ("B", 260, 111, 338, 181), ("C", 11, 256, 89, 326), ("D", 260, 256, 338, 326)]
+PZONES = [("A", 18, 116, 82, 176), ("B", 267, 116, 331, 176), ("C", 18, 261, 82, 321), ("D", 267, 261, 331, 321)]
 NODES = {}
 for (name, x0, z0, x1, z1) in PZONES:
     used(x0, z0, x1, z1, 2)
@@ -472,18 +472,18 @@ for (name, x0, z0, x1, z1) in PZONES:
                 boxm(x, FY, z, x, G - 1, z, [("stone_bricks", 6), ("mossy_stone_bricks", 3), ("cracked_stone_bricks", 1)])
                 put(x, G, z, "chiseled_stone_bricks")
                 put(x, G + 1, z, "stone_brick_wall")
-    # 나가는 계단: 면마다 가운데 하나 (폭 3, 6단: 바닥 -6 → 지상)
+    # 나가는 계단: 면마다 가운데 하나 (폭 5, 6단: 바닥 -6 → 지상)
     for (side, face) in (("n", "north"), ("s", "south"), ("w", "west"), ("e", "east")):
         for k in range(6):
             y = G - k
-            for c in range(-2, 3):
+            for c in range(-3, 4):
                 if side in "ns":
                     x, z = nx + c, (ez0 + k if side == "n" else ez1 - k)
                     rx, rz = nx + c, (ez0 - 1 if side == "n" else ez1 + 1)
                 else:
                     x, z = (ex0 + k if side == "w" else ex1 - k), nz + c
                     rx, rz = (ex0 - 1 if side == "w" else ex1 + 1), nz + c
-                if abs(c) == 2:                    # 옆벽 + 난간
+                if abs(c) == 3:                    # 옆벽 + 난간
                     box(x, FY, z, x, y, z, "stone_bricks")
                     put(x, y + 1, z, "stone_brick_wall")
                 else:
@@ -494,9 +494,8 @@ for (name, x0, z0, x1, z1) in PZONES:
     # 집 8채: 북쪽 옹벽 속 4채(남쪽을 봄) · 남쪽 옹벽 속 4채(북쪽을 봄), 앞면만 옹벽 면에 드러남
     k = 1
     for top in (True, False):
-        for i in range(4):
-            cx = x0 + 6 + (x1 - x0 - 12) * (2 * i + 1) // 8
-            hx = cx - 4
+        for off in (-26, -13, 5, 18):              # 가운데 계단(nx±3) 양옆으로 2채씩
+            hx = nx + off
             hz = z0 if top else z1 - 8
             place(personal_house("white"), hx, FY, hz, 9, flip=not top)
             regions.append((f"house_{name.lower()}{k}", hx + 1, FY + 1, hz + 1, hx + 7, FY + 4, hz + 7))
@@ -504,7 +503,7 @@ for (name, x0, z0, x1, z1) in PZONES:
             k += 1
     for _ in range(10):                            # 가운데 마당 엄폐물 · 등불
         x, z = R.randint(x0 + 16, x1 - 16), R.randint(nz - 16, nz + 16)
-        if abs(x - nx) > 4 or abs(z - nz) > 4:
+        if abs(x - nx) > 10 or abs(z - nz) > 8:    # 가운데 구덩이 피함
             boxm(x, FY + 1, z, x + R.randint(0, 3), FY + R.randint(1, 2), z, OLD)
     for x in range(x0 + 16, x1 - 12, 20):
         for z in (nz - 8, nz + 8):
@@ -739,9 +738,9 @@ for sl, d, _, _ in segs:                                       # 2) 통로 비�
     A[SF + 1:SF + 5, sl[0], sl[1]][:, m] = 0
 boxm(JX0, SF, JZ0, JX1, SF, JZ1, [("polished_andesite", 5), ("stone_bricks", 4), ("mossy_stone_bricks", 1)])
 clear(JX0, SF + 1, JZ0, JX1, SF + 7, JZ1)
-NEAR = list(NODES.values()) + [CD_MID]
+NEAR = list(NODES.values()) + [CD_MID]   # 물길 · 기둥 비우는 자리 (개인집 구덩이 · 구덩이 갈림)
 Xg, Zg = np.meshgrid(np.arange(W), np.arange(L))
-for (sl, d, s, ln) in segs:                                    # 3) 물길 (교차점 · 교차로 방 · 사다리 자리는 비움)
+for (sl, d, s, ln) in segs:                                    # 3) 물길 (교차점 · 교차로 방 · 구덩이 자리는 비움)
     xs, zs = Xg[sl], Zg[sl]
     m = (d <= 1.2) & ~((xs >= JX0 - 1) & (xs <= JX1 + 1) & (zs >= JZ0 - 1) & (zs <= JZ1 + 1))
     for (nx, nz) in NEAR:
@@ -781,15 +780,33 @@ for _ in range(8):
 for x in range(JX0 + 2, JX1, 6):
     for z in (JZ0 + 2, JZ1 - 2):
         put(x, SF + 6, z, "lantern[hanging=true]")
-# 개인집 마당 → 하수구 사다리 (집 안이 아닌 공용 마당과 연결)
+# 개인집 마당 가운데 구덩이 (15 x 11, 바닥 -12 = 하수구 바닥). 하수구 통로가 구덩이 벽으로 바로 열림
 for name, (nx, nz) in NODES.items():
-    for y in range(SF + 1, FY + 1):
-        put(nx, y, nz, "ladder[facing=south]")
-        if y < FY:
-            put(nx, y, nz - 1, "stone_bricks")
-    for (x, z) in ((nx - 1, nz), (nx + 1, nz), (nx - 1, nz - 1), (nx, nz - 1), (nx + 1, nz - 1)):
-        put(x, FY + 1, z, "stone_brick_wall")
-    sign(nx + 2, FY + 1, nz + 1, ["지하 하수구", "사다리 ↓", f"{name} 연결", ""], 0, "dark_gray")
+    px0, pz0, px1, pz1 = nx - 7, nz - 5, nx + 7, nz + 5
+    for x in range(px0 - 1, px1 + 2):            # 벽: 하수구 통로 입구(공기)는 그대로 둠
+        for z in range(pz0 - 1, pz1 + 2):
+            if x in (px0 - 1, px1 + 1) or z in (pz0 - 1, pz1 + 1):
+                for y in range(SF + 1, FY):
+                    if get(x, y, z) != "air":
+                        put(x, y, z, pick(BRICK))
+                put(x, FY, z, "chiseled_stone_bricks")
+                put(x, FY + 1, z, "stone_brick_wall")
+    clear(px0, SF + 1, pz0, px1, FY + 4, pz1)
+    boxm(px0, SF, pz0, px1, SF, pz1, [("stone_bricks", 5), ("mossy_stone_bricks", 3), ("cobblestone", 1), ("gravel", 1)])
+    box(px0, SF - 3, pz0, px1, SF - 1, pz1, "stone_bricks")       # 물길은 구덩이 밑에서 막음
+    west = nx < MX                               # 내려가는 계단: 통로가 없는 바깥쪽 벽
+    face = "west" if west else "east"
+    for k in range(6):                           # 6단: 마당(-6) → 바닥(-12)
+        x = px0 + k if west else px1 - k
+        y = FY - k
+        for z in range(nz - 2, nz + 3):
+            box(x, SF + 1, z, x, y - 1, z, "stone_bricks")
+            put(x, y, z, f"stone_brick_stairs[facing={face}]")
+    clear(px0 - 1 if west else px1 + 1, FY + 1, nz - 2, px0 - 1 if west else px1 + 1, FY + 1, nz + 2)
+    put(px0 - 1 if west else px1 + 1, FY, nz - 3, "stone_bricks")
+    for z in (pz0 + 1, pz1 - 1):                  # 등불은 계단 쪽 모서리만 (반대쪽은 통로 입구)
+        put(px0 + 1 if west else px1 - 1, SF + 1, z, "lantern")
+    sign(nx, FY + 1, pz1 + 2, ["구덩이", "↓ 지하 하수구", f"{name} 연결", ""], 0, "dark_gray")
 # 구덩이 출구: 계단식 벽을 파낸 길 (가운데 x 246~254)
 for z in range(PZ0, PZ1 + 1):
     for x in range(MX - 4, MX + 5):
