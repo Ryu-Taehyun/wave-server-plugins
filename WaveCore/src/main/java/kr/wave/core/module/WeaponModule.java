@@ -1406,9 +1406,10 @@ public class WeaponModule extends Module {
             kr.wave.core.data.GlobalData.Team team = global().teamOf(p.getUniqueId());
             int t = team == null ? 0 : refreshAll(team.storage);
             if (t > 0) plugin.store().saveGlobal();
-            // 이름이 바뀐 칭호를 쓰고 있으면 새 이름으로 다시 적용
-            String newPrefix = Items.renamedTitle(d.activeTitle);
-            if (newPrefix != null) plugin.module(CoreModule.class).applyTitle(p, newPrefix);
+            // 랭크 · 컬렉션 · 출석 칭호: 이름이나 색이 바뀌었으면 새 접두사로 다시 적용
+            String arg = MenuModule.titlePrefix(d.activeTitle);
+            if (arg != null && !arg.replaceAll("^\"|\"$", "").equals(String.valueOf(plugin.hooks().prefix(p))))
+                plugin.module(CoreModule.class).applyTitle(p, arg);
             // 순위 · 업적 칭호: 표시 형식이 바뀌었으면 새 형식으로 다시 적용 (예: [👑 S1 ...] -> [👑] S1 ...)
             String text = RankingModule.titleText(d.activeTitle);
             if (text == null) text = AchievementModule.titleText(d.activeTitle);

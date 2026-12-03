@@ -513,28 +513,37 @@ public class MenuModule extends Module {
         g.nav(p, () -> profile(p)).fill().open(p);
     }
 
+    /** 칭호 표: {칸, 키, 표시, 획득 방법, LuckPerms 접두사 인자} */
+    private static final Object[][] TITLE_TABLE = {
+            {10, "ace", "&e[Ace]", "&7획득 방법 : 랭크 &e[Ace] &7를 달성하기", "&e[Ace]"},
+            {11, "supreme", "<color:#BBFFFF>[💎]</color> &bSupreme", "&7획득 방법 : 랭크 <color:#BBFFFF>[💎]</color> &bSupreme &7을 달성하기", "\"<color:#BBFFFF>[💎]</color> &bSupreme\""},
+            {12, "exceed", "<color:#FFDD99>[💎]</color> &6Exceed", "&7획득 방법 : 랭크 <color:#FFDD99>[💎]</color> &6Exceed &7를 달성하기", "\"<color:#FFDD99>[💎]</color> &6Exceed\""},
+            {13, "peerless", "<color:#FFBBBB>[💎]</color> &cPeerless", "&7획득 방법 : 랭크 <color:#FFBBBB>[💎]</color> &cPeerless &7를 달성하기", "\"<color:#FFBBBB>[💎]</color> &cPeerless\""},
+            {14, "ultimate", RankModule.ULTIMATE_LABEL, "&7획득 방법 : 랭크 [👑] Ultimate 를 달성하기", "\"" + RankModule.ULTIMATE_LABEL + "\""},
+            {19, "sealed", "<b><italic:false><color:#99F5FF>[✦]</color> <gradient:#00E7FF:#FFFFFF><italic:false>얼어붙은 제왕</gradient></b>", "&7획득 방법 :%nl%&7Sealed Master Power 컬렉션의 모든 아이템을 수집하세요.", "\"<b><color:#99F5FF>[✦]</color> <gradient:#00E7FF:#FFFFFF>얼어붙은 제왕</gradient></b>\""},
+            {20, "destroy", "<b><italic:false><color:#FF9999>[✦]</color> <gradient:#FF0000:#530427><italic:false>파멸의 지배자</gradient></b>", "&7획득 방법 :%nl%&7The Ruiner's Grudge 컬렉션의 모든 아이템을 수집하세요.", "\"<b><color:#FF9999>[✦]</color> <gradient:#FF0000:#530427>파멸의 지배자</gradient></b>\""},
+            {16, "nether", "<b><italic:false><color:#C29D9D><b>[✧]</b></color> <gradient:#670B0B:#FD4141><italic:false><b>네더 로드</b></gradient></b>", "&7획득 방법 :%nl%&c???", "\"<b><italic:false><color:#C29D9D><b>[✧]</b></color> <gradient:#670B0B:#FD4141><italic:false><b>네더 로드</b></gradient></b>\""},
+            {15, "7days", "&7[칭호] <b><color:#FFFFBB>[💦]</color></b> &e&l파수꾼", "%nl%&7획득 방법 :%nl%&77일 연속 출석하기", "\"<b><color:#FFFFBB>[💦]</color></b> &e&l파수꾼\""},
+            {21, "void", "<b><italic:false><color:#E7E7E7>[✦]</color> <gradient:#C2C2C2:#404247><italic:false>공허의 방랑자</gradient></b>", "&7획득 방법 :%nl%&7Whisper of the Void 컬렉션의 모든 아이템을 수집하세요.", "\"<b><color:#E7E7E7>[✦]</color> <gradient:#C2C2C2:#404247>공허의 방랑자</gradient></b>\""},
+            {22, "philosopher", "<b><italic:false><color:#A6D4DF>[✦]</color> <gradient:#2193b0:#E7F0F2><italic:false>사유의 현자</gradient></b>", "&7획득 방법 :%nl%&7The Philosopher's Literature 컬렉션의 모든 아이템을 수집하세요.", "\"<b><color:#A6D4DF>[✦]</color> <gradient:#2193b0:#E7F0F2>사유의 현자</gradient></b>\""},
+            {23, "inscribed", "<b><italic:false><color:#A5A8CF>[🌙]</color> <gradient:#1E2586:#FAD4D4><italic:false>초승달의 서약자</gradient></b>", "&7획득 방법 :%nl%&7Prologue of Inscribed 컬렉션의 모든 아이템을 수집하세요.", "\"<b><color:#A5A8CF>[🌙]</color> <gradient:#1E2586:#FAD4D4>초승달의 서약자</gradient></b>\""},
+            {24, "arbiter", "<b><italic:false><color:#FFFA99>[⚡]</color> <gradient:#FFF200:#FFFCD4><italic:false>천공의 심판자</gradient></b>", "&7획득 방법 :%nl%&7Arbiter of Heaven 컬렉션의 모든 아이템을 수집하세요.", "\"<b><color:#FFFA99>[⚡]</color> <gradient:#FFF200:#FFFCD4>천공의 심판자</gradient></b>\""},
+            {25, "glacier", "<b><italic:false><color:#B0E9FF>[❆]</color> <gradient:#39C7FF:#C2FFF5><italic:false>빙하의 군주</gradient></b>", "&7획득 방법 :%nl%&7Glacier Storm 컬렉션의 모든 아이템을 수집하세요.", "\"<b><color:#B0E9FF>[❆]</color> <gradient:#39C7FF:#C2FFF5>빙하의 군주</gradient></b>\""},
+    };
+
+    /** 칭호 키 → LuckPerms 접두사 인자 (따옴표 포함일 수 있음). 표에 없으면 null */
+    public static String titlePrefix(String key) {
+        for (Object[] r : TITLE_TABLE) if (r[1].equals(key)) return (String) r[4];
+        return null;
+    }
+
     private void titles(Player p) {
         PlayerData d = data(p);
         Gui g = new Gui(5, "&8&l칭호 설정");
         g.set(4, It.of(Material.ENCHANTED_BOOK).name("&6&l칭호").lore("&7모은 칭호 중 하나를 달 수 있습니다.", "&8가지고 있는 것만 보입니다.").build());
         int[] slots = g.inner();
         int n = 0;
-        Object[][] t = {
-                {10, "ace", "&e[Ace]", "&7획득 방법 : 랭크 &e[Ace] &7를 달성하기", "&e[Ace]"},
-                {11, "supreme", "<color:#BBFFFF>[💎]</color> &bSupreme", "&7획득 방법 : 랭크 <color:#BBFFFF>[💎]</color> &bSupreme &7을 달성하기", "\"<color:#BBFFFF>[💎]</color> &bSupreme\""},
-                {12, "exceed", "<color:#FFDD99>[💎]</color> &6Exceed", "&7획득 방법 : 랭크 <color:#FFDD99>[💎]</color> &6Exceed &7를 달성하기", "\"<color:#FFDD99>[💎]</color> &6Exceed\""},
-                {13, "peerless", "<color:#FFBBBB>[💎]</color> &cPeerless", "&7획득 방법 : 랭크 <color:#FFBBBB>[💎]</color> &cPeerless &7를 달성하기", "\"<color:#FFBBBB>[💎]</color> &cPeerless\""},
-                {14, "ultimate", RankModule.ULTIMATE_LABEL, "&7획득 방법 : 랭크 [👑] Ultimate 를 달성하기", "\"" + RankModule.ULTIMATE_LABEL + "\""},
-                {19, "sealed", "<b><italic:false><color:#99F5FF>[✦]</color> <gradient:#00E7FF:#FFFFFF><italic:false>얼어붙은 제왕</gradient></b>", "&7획득 방법 :%nl%&7Sealed Master Power 컬렉션의 모든 아이템을 수집하세요.", "\"<b><color:#99F5FF>[✦]</color> <gradient:#00E7FF:#FFFFFF>얼어붙은 제왕</gradient></b>\""},
-                {20, "destroy", "<b><italic:false><color:#FF9999>[✦]</color> <gradient:#FF0000:#530427><italic:false>파멸의 지배자</gradient></b>", "&7획득 방법 :%nl%&7The Ruiner's Grudge 컬렉션의 모든 아이템을 수집하세요.", "\"<b><color:#FF9999>[✦]</color> <gradient:#FF0000:#530427>파멸의 지배자</gradient></b>\""},
-                {16, "nether", "<b><italic:false><color:#C29D9D><b>[✧]</b></color> <gradient:#670B0B:#FD4141><italic:false><b>네더 로드</b></gradient></b>", "&7획득 방법 :%nl%&c???", "\"<b><italic:false><color:#C29D9D><b>[✧]</b></color> <gradient:#670B0B:#FD4141><italic:false><b>네더 로드</b></gradient></b>\""},
-                {15, "7days", "&7[칭호] <b><color:#FFFFBB>[💦]</color></b> &e&l파수꾼", "%nl%&7획득 방법 :%nl%&77일 연속 출석하기", "\"<b><color:#FFFFBB>[💦]</color></b> &e&l파수꾼\""},
-                {21, "void", "<b><italic:false><color:#E7E7E7>[✦]</color> <gradient:#C2C2C2:#404247><italic:false>공허의 방랑자</gradient></b>", "&7획득 방법 :%nl%&7Whisper of the Void 컬렉션의 모든 아이템을 수집하세요.", "\"<b><color:#E7E7E7>[✦]</color> <gradient:#C2C2C2:#404247>공허의 방랑자</gradient></b>\""},
-                {22, "philosopher", "<b><italic:false><color:#A6D4DF>[✦]</color> <gradient:#2193b0:#E7F0F2><italic:false>사유의 현자</gradient></b>", "&7획득 방법 :%nl%&7The Philosopher's Literature 컬렉션의 모든 아이템을 수집하세요.", "\"<b><color:#A6D4DF>[✦]</color> <gradient:#2193b0:#E7F0F2>사유의 현자</gradient></b>\""},
-                {23, "inscribed", "<b><italic:false><color:#A5A8CF>[🌙]</color> <gradient:#1E2586:#FAD4D4><italic:false>초승달의 서약자</gradient></b>", "&7획득 방법 :%nl%&7Prologue of Inscribed 컬렉션의 모든 아이템을 수집하세요.", "\"<b><color:#A5A8CF>[🌙]</color> <gradient:#1E2586:#FAD4D4>초승달의 서약자</gradient></b>\""},
-                {24, "arbiter", "<b><italic:false><color:#FFFA99>[⚡]</color> <gradient:#FFF200:#FFFCD4><italic:false>천공의 심판자</gradient></b>", "&7획득 방법 :%nl%&7Arbiter of Heaven 컬렉션의 모든 아이템을 수집하세요.", "\"<b><color:#FFFA99>[⚡]</color> <gradient:#FFF200:#FFFCD4>천공의 심판자</gradient></b>\""},
-                {25, "glacier", "<b><italic:false><color:#B0E9FF>[❆]</color> <gradient:#39C7FF:#C2FFF5><italic:false>빙하의 군주</gradient></b>", "&7획득 방법 :%nl%&7Glacier Storm 컬렉션의 모든 아이템을 수집하세요.", "\"<b><color:#B0E9FF>[❆]</color> <gradient:#39C7FF:#C2FFF5>빙하의 군주</gradient></b>\""},
-        };
+        Object[][] t = TITLE_TABLE.clone();
         java.util.Arrays.sort(t, java.util.Comparator.comparingInt(r -> (int) r[0]));   // 예전 화면 순서 그대로
         for (Object[] row : t) {
             String key = (String) row[1];

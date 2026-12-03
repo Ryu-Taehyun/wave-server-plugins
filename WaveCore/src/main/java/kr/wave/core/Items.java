@@ -707,13 +707,6 @@ public final class Items {
             {"glacier", "<b><color:#B0E9FF>[❆]</color> <gradient:#39C7FF:#C2FFF5>빙하의 군주</gradient></b>", "\"<b><color:#B0E9FF>[❆]</color> <gradient:#39C7FF:#C2FFF5>빙하의 군주</gradient></b>\""},
     };
 
-    /** 이름이 바뀐 칭호: 적용 중인 플레이어는 접속 시 새 접두사로 다시 적용. 바뀐 게 아니면 null */
-    public static String renamedTitle(String key) {
-        if (!"inscribed".equals(key)) return null;
-        for (String[] t : COLLECTION_TITLES) if (t[0].equals(key)) return t[2];
-        return null;
-    }
-
     /** 컬렉션 보상 칭호북 (우클릭 시 칭호 획득 + 적용) */
     public static ItemStack collectionTitleBook(String key, String collectionName) {
         for (String[] t : COLLECTION_TITLES) {

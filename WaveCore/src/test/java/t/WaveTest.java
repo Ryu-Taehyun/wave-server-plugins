@@ -2930,8 +2930,10 @@ public class WaveTest {
         String nc = String.join("\n", Items.newCharacteristic().getItemMeta().lore().stream().map(Msg::plain).toList());
         assertTrue(nc.contains("[초승달의 각인]") && !nc.contains("새로운 시대"), nc);
         assertTrue(Msg.plainOf(Items.COLLECTION_TITLES[4][1]).contains("초승달의 서약자"));
-        assertNotNull(Items.renamedTitle("inscribed"));
-        assertNull(Items.renamedTitle("sealed"));
+        // 접속 시 다시 적용할 칭호 접두사: 메뉴 · 칭호책 · 컬렉션 표가 같은 값
+        assertEquals(Items.COLLECTION_TITLES[4][2], kr.wave.core.module.MenuModule.titlePrefix("inscribed"));
+        assertTrue(kr.wave.core.module.MenuModule.titlePrefix("supreme").contains("<color:#BBFFFF>[💎]</color>"));
+        assertNull(kr.wave.core.module.MenuModule.titlePrefix("rank|S1|money|1"));
         // 상자 구성품 확률
         p.performCommand("상자");
         click(p, 13, ClickType.LEFT);
