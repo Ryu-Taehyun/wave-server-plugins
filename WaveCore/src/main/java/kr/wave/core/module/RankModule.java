@@ -46,17 +46,17 @@ public class RankModule extends Module {
         cmd("test2", ADMIN, (s, l, a) -> {
             if (s instanceof Player p) It.give(p, Items.supremeRoulette());
             console("minecraft:team modify default prefix '§7[유저] §7- '");
-            console("minecraft:team modify ace prefix '§eAce §7- §7'");
-            console("minecraft:team modify supreme prefix '§a💎 §bSupreme §7- '");
-            console("minecraft:team modify exceed prefix '§a💎 §6Exceed §7- '");
-            console("minecraft:team modify peerles prefix '§4💎 §cPeerless §7- '");
+            console("minecraft:team modify ace prefix '§e[Ace] §7- §7'");
+            console("minecraft:team modify supreme prefix '§a[💎] §bSupreme §7- '");
+            console("minecraft:team modify exceed prefix '§a[💎] §6Exceed §7- '");
+            console("minecraft:team modify peerles prefix '§4[💎] §cPeerless §7- '");
             console("minecraft:scoreboard objectives add showhealth health '§c♥'");
         });
     }
 
     /** Ultimate: 금색 그라데이션 (Ace 의 연한 노랑과 구분되는 진한 금색) */
     public static final String ULTIMATE_COLORS = "#FFE259:#FFA751";
-    public static final String ULTIMATE_LABEL = "<b><gradient:" + ULTIMATE_COLORS + ">👑 Ultimate</gradient></b>";
+    public static final String ULTIMATE_LABEL = "<b><gradient:" + ULTIMATE_COLORS + ">[👑] Ultimate</gradient></b>";
 
     private void rankUp(Player t, String rank) {
         String label, colors;
@@ -150,7 +150,7 @@ public class RankModule extends Module {
 
     /* ======================= Ultimate 혜택 ======================= */
 
-    /** 입장 메시지 한 줄 (%name% 자리에 이름): 👑 Ultimate | 이름님이 접속했습니다. */
+    /** 입장 메시지 한 줄 (%name% 자리에 이름): [👑] Ultimate | 이름님이 접속했습니다. */
     public static String joinLine(String name) {
         return Module.joinLine(ULTIMATE_LABEL, name, "<gradient:" + ULTIMATE_COLORS + ">님이 접속했습니다.</gradient>");
     }

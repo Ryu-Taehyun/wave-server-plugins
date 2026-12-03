@@ -703,27 +703,18 @@ public final class Items {
 
     /** 컬렉션 칭호: {키, 표시 이름(MiniMessage), LuckPerms 접두사} */
     public static final String[][] COLLECTION_TITLES = {
-            {"sealed", "<b><gradient:#00E7FF:#FFFFFF>✦ 얼어붙은 제왕</gradient></b>", "\"<b><gradient:#00E7FF:#FFFFFF>✦ 얼어붙은 제왕</gradient></b>\""},
-            {"destroy", "<b><gradient:#FF0000:#530427>✦ 파멸의 지배자</gradient></b>", "\"<b><gradient:#FF0000:#530427>✦ 파멸의 지배자</gradient></b>\""},
-            {"void", "<b><gradient:#C2C2C2:#404247>✦ 공허의 방랑자</gradient></b>", "\"<b><gradient:#C2C2C2:#404247>✦ 공허의 방랑자</gradient></b>\""},
-            {"philosopher", "<b><gradient:#2193b0:#E7F0F2>✦ 사유의 현자</gradient></b>", "\"<b><gradient:#2193b0:#E7F0F2>✦ 사유의 현자</gradient></b>\""},
-            {"inscribed", "<b><gradient:#1E2586:#FAD4D4>🌙 초승달의 서약자</gradient></b>", "\"<b><gradient:#1E2586:#FAD4D4>🌙 초승달의 서약자</gradient></b>\""},
-            {"arbiter", "<b><gradient:#FFF200:#FFFCD4>⚡ 천공의 심판자</gradient></b>", "\"<b><gradient:#FFF200:#FFFCD4>⚡ 천공의 심판자</gradient></b>\""},
-            {"glacier", "<b><gradient:#39C7FF:#C2FFF5>❆ 빙하의 군주</gradient></b>", "\"<b><gradient:#39C7FF:#C2FFF5>❆ 빙하의 군주</gradient></b>\""},
+            {"sealed", "<b><gradient:#00E7FF:#FFFFFF>[✦] 얼어붙은 제왕</gradient></b>", "\"<b><gradient:#00E7FF:#FFFFFF>[✦] 얼어붙은 제왕</gradient></b>\""},
+            {"destroy", "<b><gradient:#FF0000:#530427>[✦] 파멸의 지배자</gradient></b>", "\"<b><gradient:#FF0000:#530427>[✦] 파멸의 지배자</gradient></b>\""},
+            {"void", "<b><gradient:#C2C2C2:#404247>[✦] 공허의 방랑자</gradient></b>", "\"<b><gradient:#C2C2C2:#404247>[✦] 공허의 방랑자</gradient></b>\""},
+            {"philosopher", "<b><gradient:#2193b0:#E7F0F2>[✦] 사유의 현자</gradient></b>", "\"<b><gradient:#2193b0:#E7F0F2>[✦] 사유의 현자</gradient></b>\""},
+            {"inscribed", "<b><gradient:#1E2586:#FAD4D4>[🌙] 초승달의 서약자</gradient></b>", "\"<b><gradient:#1E2586:#FAD4D4>[🌙] 초승달의 서약자</gradient></b>\""},
+            {"arbiter", "<b><gradient:#FFF200:#FFFCD4>[⚡] 천공의 심판자</gradient></b>", "\"<b><gradient:#FFF200:#FFFCD4>[⚡] 천공의 심판자</gradient></b>\""},
+            {"glacier", "<b><gradient:#39C7FF:#C2FFF5>[❆] 빙하의 군주</gradient></b>", "\"<b><gradient:#39C7FF:#C2FFF5>[❆] 빙하의 군주</gradient></b>\""},
     };
 
     /** 이름이 바뀐 칭호: 적용 중인 플레이어는 접속 시 새 접두사로 다시 적용. 바뀐 게 아니면 null */
     public static String renamedTitle(String key) {
-        if (key == null) return null;
-        switch (key) {
-            case "7days": return "\"&e&l💦 파수꾼\"";
-            case "ace": return "&eAce";
-            case "supreme": return "\"&a💎 &bSupreme\"";
-            case "exceed": return "\"&a💎 &6Exceed\"";
-            case "peerless": return "\"&4💎 &cPeerless\"";
-            case "nether": return "\"<b><gradient:#670B0B:#FD4141><italic:false><b>✧ 네더 로드</b></gradient></b>\"";
-            default:
-        }
+        if (!"inscribed".equals(key)) return null;
         for (String[] t : COLLECTION_TITLES) if (t[0].equals(key)) return t[2];
         return null;
     }
@@ -740,14 +731,14 @@ public final class Items {
 
     public static ItemStack[] titleBooks() {
         return new ItemStack[]{
-                It.of(Material.BOOK).name("&7[칭호] &eAce").lore("&7휙득 방법 : 랭크 &eAce &7를 달성하기%nl%%nl%&7우클릭 시 적용됩니다").build(),
-                It.of(Material.BOOK).name("&7[칭호] &a💎 &bSupreme").lore("&7휙득 방법 : 랭크 &a💎 &bSupreme &7을 달성하기%nl%%nl%&7우클릭 시 적용됩니다").build(),
-                It.of(Material.BOOK).name("&7[칭호] &a💎 &6Exceed").lore("&7휙득 방법 : 랭크 &a💎 &6Exceed &7를 달성하기%nl%%nl%&7우클릭 시 적용됩니다").build(),
-                It.of(Material.BOOK).name("&7[칭호] &4💎 &cPeerless").lore("&7휙득 방법 : 랭크 &4💎 &cPeerless &7를 달성하기%nl%%nl%&7우클릭 시 적용됩니다").build(),
-                It.of(Material.BOOK).name("&7[칭호] <b><gradient:#00E7FF:#FFFFFF><italic:false>✦ 얼어붙은 제왕</gradient></b>").lore("&7휙득 방법 :%nl%&7Sealed Master Power 컬렉션의 모든 아이템을 수집하세요.%nl%%nl%&7우클릭 시 적용됩니다").build(),
-                It.of(Material.BOOK).name("&7[칭호] <b><gradient:#FF0000:#530427><italic:false>✦ 파멸의 지배자</gradient></b>").lore("&7휙득 방법 :%nl%&7The Ruiner's Grudge 컬렉션의 모든 아이템을 수집하세요.%nl%%nl%&7우클릭 시 적용됩니다").build(),
-                It.of(Material.BOOK).name("&7[칭호] <b><gradient:#670B0B:#FD4141><italic:false><b>✧ 네더 로드</b></gradient></b>").lore("%nl%&e&lS1 시즌 한정 칭호입니다.%nl%%nl%&7휙득 방법 :%nl%&7스폰의 미스터리 상점에서 교환할 수 있습니다.%nl%%nl%&7우클릭 시 적용됩니다").build(),
-                It.of(Material.BOOK).name("&7[칭호] &e&l💦 파수꾼").lore("%nl%&7휙득 방법 :%nl%&77일 연속 출석하기%nl%%nl%&7우클릭 시 적용됩니다").build(),
+                It.of(Material.BOOK).name("&7[칭호] &e[Ace]").lore("&7휙득 방법 : 랭크 &e[Ace] &7를 달성하기%nl%%nl%&7우클릭 시 적용됩니다").build(),
+                It.of(Material.BOOK).name("&7[칭호] &a[💎] &bSupreme").lore("&7휙득 방법 : 랭크 &a[💎] &bSupreme &7을 달성하기%nl%%nl%&7우클릭 시 적용됩니다").build(),
+                It.of(Material.BOOK).name("&7[칭호] &a[💎] &6Exceed").lore("&7휙득 방법 : 랭크 &a[💎] &6Exceed &7를 달성하기%nl%%nl%&7우클릭 시 적용됩니다").build(),
+                It.of(Material.BOOK).name("&7[칭호] &4[💎] &cPeerless").lore("&7휙득 방법 : 랭크 &4[💎] &cPeerless &7를 달성하기%nl%%nl%&7우클릭 시 적용됩니다").build(),
+                It.of(Material.BOOK).name("&7[칭호] <b><gradient:#00E7FF:#FFFFFF><italic:false>[✦] 얼어붙은 제왕</gradient></b>").lore("&7휙득 방법 :%nl%&7Sealed Master Power 컬렉션의 모든 아이템을 수집하세요.%nl%%nl%&7우클릭 시 적용됩니다").build(),
+                It.of(Material.BOOK).name("&7[칭호] <b><gradient:#FF0000:#530427><italic:false>[✦] 파멸의 지배자</gradient></b>").lore("&7휙득 방법 :%nl%&7The Ruiner's Grudge 컬렉션의 모든 아이템을 수집하세요.%nl%%nl%&7우클릭 시 적용됩니다").build(),
+                It.of(Material.BOOK).name("&7[칭호] <b><gradient:#670B0B:#FD4141><italic:false><b>[✧] 네더 로드</b></gradient></b>").lore("%nl%&e&lS1 시즌 한정 칭호입니다.%nl%%nl%&7휙득 방법 :%nl%&7스폰의 미스터리 상점에서 교환할 수 있습니다.%nl%%nl%&7우클릭 시 적용됩니다").build(),
+                It.of(Material.BOOK).name("&7[칭호] &e&l[💦] 파수꾼").lore("%nl%&7휙득 방법 :%nl%&77일 연속 출석하기%nl%%nl%&7우클릭 시 적용됩니다").build(),
         };
     }
 }

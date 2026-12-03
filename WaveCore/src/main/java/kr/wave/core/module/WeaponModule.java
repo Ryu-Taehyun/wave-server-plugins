@@ -1408,8 +1408,7 @@ public class WeaponModule extends Module {
             if (t > 0) plugin.store().saveGlobal();
             // 이름이 바뀐 칭호를 쓰고 있으면 새 이름으로 다시 적용
             String newPrefix = Items.renamedTitle(d.activeTitle);
-            if (newPrefix != null && !Msg.plainOf(newPrefix.replace("\"", "")).equals(Msg.plainOf(String.valueOf(plugin.hooks().prefix(p)))))
-                plugin.module(CoreModule.class).applyTitle(p, newPrefix);
+            if (newPrefix != null) plugin.module(CoreModule.class).applyTitle(p, newPrefix);
             // 순위 · 업적 칭호: 표시 형식이 바뀌었으면 새 형식으로 다시 적용 (예: [👑 S1 ...] -> [👑] S1 ...)
             String text = RankingModule.titleText(d.activeTitle);
             if (text == null) text = AchievementModule.titleText(d.activeTitle);

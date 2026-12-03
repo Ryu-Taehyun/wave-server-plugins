@@ -277,7 +277,7 @@ public class MenuModule extends Module {
         opts.add(new Object[]{"basic", Material.PAPER, "&f&l기본", basic});
         if (hasOl) opts.add(new Object[]{"overlord", Material.GOLDEN_HELMET, "<b><gradient:#FFF176:#FFB732>OVER LORD</gradient></b>", olLine});
         if (top != null) opts.add(new Object[]{"ranking", Material.GOLD_INGOT, "&6&l순위", rkLine});
-        if (d.ranks.contains("ultimate")) opts.add(new Object[]{"ultimate", Material.NETHERITE_INGOT, "<b><gradient:" + RankModule.ULTIMATE_COLORS + ">👑 Ultimate</gradient></b>", RankModule.joinLine(nick)});
+        if (d.ranks.contains("ultimate")) opts.add(new Object[]{"ultimate", Material.NETHERITE_INGOT, "<b><gradient:" + RankModule.ULTIMATE_COLORS + ">[👑] Ultimate</gradient></b>", RankModule.joinLine(nick)});
         int[] slots = g.inner();
         for (int n = 0; n < opts.size() && n < slots.length; n++) {
             Object[] o = opts.get(n);
@@ -518,20 +518,20 @@ public class MenuModule extends Module {
         int[] slots = g.inner();
         int n = 0;
         Object[][] t = {
-                {10, "ace", "&eAce", "&7획득 방법 : 랭크 &eAce &7를 달성하기", "&eAce"},
-                {11, "supreme", "&a💎 &bSupreme", "&7획득 방법 : 랭크 &a💎 &bSupreme &7을 달성하기", "\"&a💎 &bSupreme\""},
-                {12, "exceed", "&a💎 &6Exceed", "&7획득 방법 : 랭크 &a💎 &6Exceed &7를 달성하기", "\"&a💎 &6Exceed\""},
-                {13, "peerless", "&4💎 &cPeerless", "&7획득 방법 : 랭크 &4💎 &cPeerless &7를 달성하기", "\"&4💎 &cPeerless\""},
-                {14, "ultimate", "<b><gradient:" + RankModule.ULTIMATE_COLORS + "><italic:false>👑 Ultimate</gradient></b>", "&7획득 방법 : 랭크 👑 Ultimate 를 달성하기", "\"" + RankModule.ULTIMATE_LABEL + "\""},
-                {19, "sealed", "<b><gradient:#00E7FF:#FFFFFF><italic:false>✦ 얼어붙은 제왕</gradient></b>", "&7획득 방법 :%nl%&7Sealed Master Power 컬렉션의 모든 아이템을 수집하세요.", "\"<b><gradient:#00E7FF:#FFFFFF>✦ 얼어붙은 제왕</gradient></b>\""},
-                {20, "destroy", "<b><gradient:#FF0000:#530427><italic:false>✦ 파멸의 지배자</gradient></b>", "&7획득 방법 :%nl%&7The Ruiner's Grudge 컬렉션의 모든 아이템을 수집하세요.", "\"<b><gradient:#FF0000:#530427>✦ 파멸의 지배자</gradient></b>\""},
-                {16, "nether", "<b><gradient:#670B0B:#FD4141><italic:false><b>✧ 네더 로드</b></gradient></b>", "&7획득 방법 :%nl%&c???", "\"<b><gradient:#670B0B:#FD4141><italic:false><b>✧ 네더 로드</b></gradient></b>\""},
-                {15, "7days", "&7[칭호] &e&l💦 파수꾼", "%nl%&7획득 방법 :%nl%&77일 연속 출석하기", "\"&e&l💦 파수꾼\""},
-                {21, "void", "<b><gradient:#C2C2C2:#404247><italic:false>✦ 공허의 방랑자</gradient></b>", "&7획득 방법 :%nl%&7Whisper of the Void 컬렉션의 모든 아이템을 수집하세요.", "\"<b><gradient:#C2C2C2:#404247>✦ 공허의 방랑자</gradient></b>\""},
-                {22, "philosopher", "<b><gradient:#2193b0:#E7F0F2><italic:false>✦ 사유의 현자</gradient></b>", "&7획득 방법 :%nl%&7The Philosopher's Literature 컬렉션의 모든 아이템을 수집하세요.", "\"<b><gradient:#2193b0:#E7F0F2>✦ 사유의 현자</gradient></b>\""},
-                {23, "inscribed", "<b><gradient:#1E2586:#FAD4D4><italic:false>🌙 초승달의 서약자</gradient></b>", "&7획득 방법 :%nl%&7Prologue of Inscribed 컬렉션의 모든 아이템을 수집하세요.", "\"<b><gradient:#1E2586:#FAD4D4>🌙 초승달의 서약자</gradient></b>\""},
-                {24, "arbiter", "<b><gradient:#FFF200:#FFFCD4><italic:false>⚡ 천공의 심판자</gradient></b>", "&7획득 방법 :%nl%&7Arbiter of Heaven 컬렉션의 모든 아이템을 수집하세요.", "\"<b><gradient:#FFF200:#FFFCD4>⚡ 천공의 심판자</gradient></b>\""},
-                {25, "glacier", "<b><gradient:#39C7FF:#C2FFF5><italic:false>❆ 빙하의 군주</gradient></b>", "&7획득 방법 :%nl%&7Glacier Storm 컬렉션의 모든 아이템을 수집하세요.", "\"<b><gradient:#39C7FF:#C2FFF5>❆ 빙하의 군주</gradient></b>\""},
+                {10, "ace", "&e[Ace]", "&7획득 방법 : 랭크 &e[Ace] &7를 달성하기", "&e[Ace]"},
+                {11, "supreme", "&a[💎] &bSupreme", "&7획득 방법 : 랭크 &a[💎] &bSupreme &7을 달성하기", "\"&a[💎] &bSupreme\""},
+                {12, "exceed", "&a[💎] &6Exceed", "&7획득 방법 : 랭크 &a[💎] &6Exceed &7를 달성하기", "\"&a[💎] &6Exceed\""},
+                {13, "peerless", "&4[💎] &cPeerless", "&7획득 방법 : 랭크 &4[💎] &cPeerless &7를 달성하기", "\"&4[💎] &cPeerless\""},
+                {14, "ultimate", "<b><gradient:" + RankModule.ULTIMATE_COLORS + "><italic:false>[👑] Ultimate</gradient></b>", "&7획득 방법 : 랭크 [👑] Ultimate 를 달성하기", "\"" + RankModule.ULTIMATE_LABEL + "\""},
+                {19, "sealed", "<b><gradient:#00E7FF:#FFFFFF><italic:false>[✦] 얼어붙은 제왕</gradient></b>", "&7획득 방법 :%nl%&7Sealed Master Power 컬렉션의 모든 아이템을 수집하세요.", "\"<b><gradient:#00E7FF:#FFFFFF>[✦] 얼어붙은 제왕</gradient></b>\""},
+                {20, "destroy", "<b><gradient:#FF0000:#530427><italic:false>[✦] 파멸의 지배자</gradient></b>", "&7획득 방법 :%nl%&7The Ruiner's Grudge 컬렉션의 모든 아이템을 수집하세요.", "\"<b><gradient:#FF0000:#530427>[✦] 파멸의 지배자</gradient></b>\""},
+                {16, "nether", "<b><gradient:#670B0B:#FD4141><italic:false><b>[✧] 네더 로드</b></gradient></b>", "&7획득 방법 :%nl%&c???", "\"<b><gradient:#670B0B:#FD4141><italic:false><b>[✧] 네더 로드</b></gradient></b>\""},
+                {15, "7days", "&7[칭호] &e&l[💦] 파수꾼", "%nl%&7획득 방법 :%nl%&77일 연속 출석하기", "\"&e&l[💦] 파수꾼\""},
+                {21, "void", "<b><gradient:#C2C2C2:#404247><italic:false>[✦] 공허의 방랑자</gradient></b>", "&7획득 방법 :%nl%&7Whisper of the Void 컬렉션의 모든 아이템을 수집하세요.", "\"<b><gradient:#C2C2C2:#404247>[✦] 공허의 방랑자</gradient></b>\""},
+                {22, "philosopher", "<b><gradient:#2193b0:#E7F0F2><italic:false>[✦] 사유의 현자</gradient></b>", "&7획득 방법 :%nl%&7The Philosopher's Literature 컬렉션의 모든 아이템을 수집하세요.", "\"<b><gradient:#2193b0:#E7F0F2>[✦] 사유의 현자</gradient></b>\""},
+                {23, "inscribed", "<b><gradient:#1E2586:#FAD4D4><italic:false>[🌙] 초승달의 서약자</gradient></b>", "&7획득 방법 :%nl%&7Prologue of Inscribed 컬렉션의 모든 아이템을 수집하세요.", "\"<b><gradient:#1E2586:#FAD4D4>[🌙] 초승달의 서약자</gradient></b>\""},
+                {24, "arbiter", "<b><gradient:#FFF200:#FFFCD4><italic:false>[⚡] 천공의 심판자</gradient></b>", "&7획득 방법 :%nl%&7Arbiter of Heaven 컬렉션의 모든 아이템을 수집하세요.", "\"<b><gradient:#FFF200:#FFFCD4>[⚡] 천공의 심판자</gradient></b>\""},
+                {25, "glacier", "<b><gradient:#39C7FF:#C2FFF5><italic:false>[❆] 빙하의 군주</gradient></b>", "&7획득 방법 :%nl%&7Glacier Storm 컬렉션의 모든 아이템을 수집하세요.", "\"<b><gradient:#39C7FF:#C2FFF5>[❆] 빙하의 군주</gradient></b>\""},
         };
         java.util.Arrays.sort(t, java.util.Comparator.comparingInt(r -> (int) r[0]));   // 예전 화면 순서 그대로
         for (Object[] row : t) {
