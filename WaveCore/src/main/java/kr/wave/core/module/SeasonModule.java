@@ -46,6 +46,9 @@ public class SeasonModule extends Module {
     public void enable() {
         cmd("시즌", ADMIN, this::command, (s, a) -> a.length <= 1 ? List.of("초기화", "정보")
                 : a.length == 2 && a[0].equals("초기화") ? List.of("확인") : List.of(), "season");
+        cmd("시즌결산", null, (s, l, a) -> {
+            if (kr.wave.core.util.Cmd.isPlayer(s)) showReport((Player) s, false);
+        }, "결산");
     }
 
     /** 초기화 항목 (config.yml season-reset.<key>) */
@@ -201,6 +204,9 @@ public class SeasonModule extends Module {
         if (ranking != null && plugin.getConfig().getBoolean("ranking.reward-on-season-reset", true)) {
             top10 = ranking.snapshotTop10();
         }
+        // 지난 시즌 결산: 초기화로 지워지기 전의 기록을 사람마다 남겨 둠
+        String reportSeason = ranking != null ? ranking.seasonName(ranking.defaultSeason()) : "S" + plugin.getConfig().getInt("season-reset.number", 1);
+        plugin.store().forAll(d -> buildReport(d, reportSeason, ranking));
         // 접속 중인 사람: 인벤토리 · 엔더 상자를 바로 비우고 시즌 유지 아이템을 모아 둠 (아래에서 배낭으로)
         if (on(Part.INVENTORIES)) for (Player p : Bukkit.getOnlinePlayers()) {
             PlayerData d = data(p);
@@ -242,6 +248,7 @@ public class SeasonModule extends Module {
         });
         for (Part p : Part.values()) if (on(p) && p != Part.MARKET && p != Part.TEAM_STORAGE) done.add(p.label);
         for (Player p : Bukkit.getOnlinePlayers()) deliver(p, data(p), true);   // 접속 중인 사람은 바로 배낭으로
+        for (Player p : Bukkit.getOnlinePlayers()) showReport(p, true);
         if (ranking != null) {
             if (top10 != null) {
                 int n = ranking.payout(top10, ranking.seasonName(ranking.defaultSeason()));
@@ -384,5 +391,44 @@ public class SeasonModule extends Module {
         } catch (IOException e) {
             plugin.getLogger().warning("시즌 초기화 기록을 남기지 못했습니다: " + e.getMessage());
         }
+    }
+
+    /** 지난 시즌 결산 저장 (초기화 전에 호출) */
+    private void buildReport(PlayerData d, String season, RankingModule ranking) {
+        if (d.moneyTotal == 0 && d.kills == 0 && d.level <= 1) return;   // 활동이 없던 사람은 만들지 않음
+        java.util.List<String> r = new java.util.ArrayList<>();
+        r.add(season);
+        r.add("&7번 돈 &8: &e" + Msg.num(d.moneyTotal) + "원");
+        r.add("&7처치 &8: &c" + Msg.num(d.kills) + "회");
+        r.add("&7레벨 &8: &bLv." + d.level);
+        if (ranking != null) for (RankingModule.Cat c : RankingModule.Cat.values()) {
+            int k = ranking.rankOf(c, d.uuid);
+            r.add("&7" + c.label + " 순위 &8: " + (k > 0 ? "&f" + k + "위" : "&8순위 밖")
+                    + (k >= 1 && k <= 10 ? " &8- " + RankingModule.titleText(RankingModule.titleKey(season, c, k)) : ""));
+        }
+        d.seasonReport = r;
+        d.seasonReportNew = true;
+    }
+
+    /** 결산 보여 주기. onlyNew 면 아직 못 본 것만 */
+    public void showReport(Player p, boolean onlyNew) {
+        PlayerData d = data(p);
+        if (d.seasonReport.isEmpty() || (onlyNew && !d.seasonReportNew)) {
+            if (!onlyNew) Msg.send(p, TAG + "&7아직 시즌 결산이 없습니다. 시즌이 끝나면 만들어집니다.");
+            return;
+        }
+        d.seasonReportNew = false;
+        plugin.store().save(d);
+        String season = d.seasonReport.get(0);
+        kr.wave.core.util.Fanfare.tell(p, "#FFE259:#FFA751", season + " 시즌 결산", "&f수고하셨습니다!",
+                d.seasonReport.subList(1, d.seasonReport.size()).toArray(new String[0]));
+    }
+
+    @org.bukkit.event.EventHandler(priority = org.bukkit.event.EventPriority.MONITOR)
+    public void onJoinReport(org.bukkit.event.player.PlayerJoinEvent e) {
+        Player p = e.getPlayer();
+        later(80, () -> {
+            if (p.isOnline()) showReport(p, true);
+        });
     }
 }

@@ -3328,6 +3328,13 @@ public class WaveTest {
         // 돈은 지운 뒤, 지우기 전 순위로 TOP 10 보상 (돈 1위 = 1,000,000) + 트로피
         assertEquals(1_000_000, d.money, "초기화 뒤 순위 보상만 남음");
         assertEquals(1_000_000, d.moneyTotal);
+        // 지난 시즌 결산: 지워지기 전의 기록 (번 돈 80,000 · 레벨 12)
+        String rep = String.join("\n", d.seasonReport);
+        assertTrue(rep.contains("80,000원") && rep.contains("Lv.12") && rep.contains("돈 순위"), rep);
+        assertFalse(d.seasonReportNew, "접속 중이면 바로 보여 주고 본 것으로 처리");
+        drain(p);
+        assertTrue(p.performCommand("시즌결산"));
+        assertTrue(drain(p).contains("시즌 결산"), "/시즌결산 으로 다시 보기");
         assertEquals(1, d.mailbox.stream().filter(it -> Msg.name(it).contains("부의 제왕 트로피 · 1위")).count());
         assertTrue(d.titles.contains(kr.wave.core.module.RankingModule.titleKey("S1", kr.wave.core.module.RankingModule.Cat.MONEY, 1)), "끝난 시즌(1) 칭호");
         assertEquals(2, plugin.getConfig().getInt("season-reset.number"), "다음 시즌으로");
@@ -3942,7 +3949,7 @@ public class WaveTest {
         server.getScheduler().performTicks(2);
         assertEquals("입장 메시지", title(lord));
         String all = allText(lord.getOpenInventory().getTopInventory());
-        assertTrue(all.contains("OVER LORD") && all.contains("님이 접속했습니다") && all.contains("부의 제왕 1위") && all.contains("사용 중"), all);
+        assertTrue(all.contains("OVER LORD") && all.contains("님이 접속했습니다") && all.contains("부의 제왕 - #1") && all.contains("사용 중"), all);
         var linv = lord.getOpenInventory().getTopInventory();
         assertEquals(Material.PAPER, linv.getItem(10).getType());
         assertEquals(Material.GOLDEN_HELMET, linv.getItem(11).getType());
@@ -3957,7 +3964,7 @@ public class WaveTest {
         String basic = join.apply("basic");
         assertTrue(!basic.contains("OVER LORD") && !basic.contains("제왕") && basic.contains("접속했습니다"), basic);
         String rk = join.apply("ranking");
-        assertTrue(rk.contains("부의 제왕 1위") && !rk.contains("OVER LORD"), rk);
+        assertTrue(rk.contains("부의 제왕 - #1") && !rk.contains("OVER LORD"), rk);
         String lo = join.apply("overlord");
         assertTrue(lo.contains("OVER LORD") && !lo.contains("제왕"), lo);
         d.overlordClaimed.remove(7);
@@ -4089,7 +4096,7 @@ public class WaveTest {
         plugin.store().get(ps.get(11)).joinStyle = "ranking";
         plugin.store().get(ps.get(5)).joinStyle = "ranking";
         String join = joinLine(ps.get(11));
-        assertTrue(join.contains("[👑] 부의 제왕 1위 | R12님이 접속했습니다.") && !join.contains("서버에"), "기본 줄을 바꿔 씀: " + join);
+        assertTrue(join.contains("👑 부의 제왕 - #1 | R12님이 접속했습니다.") && !join.contains("서버에"), "기본 줄을 바꿔 씀: " + join);
         assertTrue(!join.contains("!"), "느낌표 대신 마침표: " + join);
         // 4~10위는 Ranking #순위
         var jl = Msg.c(kr.wave.core.module.RankingModule.joinLine(kr.wave.core.module.RankingModule.Cat.MONEY, 1).replace("%name%", "X"));
@@ -4108,7 +4115,7 @@ public class WaveTest {
         String bt = String.join("", boldTexts);
         assertTrue(bt.contains("부의") && !bt.contains("NAMEX") && !bt.contains("접속"), "굵은 글자: " + bt);
         String join7 = joinLine(ps.get(5));
-        assertTrue(join7.contains("[★] 부의 제왕 7위 | R6님이 접속했습니다."), join7);
+        assertTrue(join7.contains("★ 부의 제왕 - #7 | R6님이 접속했습니다."), join7);
         // 보상: 미리보기 -> 확인
         drain(admin);
         assertTrue(admin.performCommand("순위 보상"));
@@ -4136,9 +4143,9 @@ public class WaveTest {
         assertEquals("S1", season);
         String tkey = kr.wave.core.module.RankingModule.titleKey(season, kr.wave.core.module.RankingModule.Cat.MONEY, 1);
         assertTrue(top.titles.contains(tkey), top.titles.toString());
-        assertEquals("[👑] S1 부의 제왕 1위", Msg.plainOf(kr.wave.core.module.RankingModule.titleText(tkey)));
-        assertEquals("[★] S1 킬의 제왕 4위", Msg.plainOf(kr.wave.core.module.RankingModule.titleText(kr.wave.core.module.RankingModule.titleKey("S1", kr.wave.core.module.RankingModule.Cat.KILLS, 4))));
-        assertTrue(plugin.store().get(ps.get(5)).titles.stream().anyMatch(tk -> Msg.plainOf(String.valueOf(kr.wave.core.module.RankingModule.titleText(tk))).contains("S1 부의 제왕 7위")));
+        assertEquals("👑 S1 부의 제왕 - #1", Msg.plainOf(kr.wave.core.module.RankingModule.titleText(tkey)));
+        assertEquals("★ S1 킬의 제왕 - #4", Msg.plainOf(kr.wave.core.module.RankingModule.titleText(kr.wave.core.module.RankingModule.titleKey("S1", kr.wave.core.module.RankingModule.Cat.KILLS, 4))));
+        assertTrue(plugin.store().get(ps.get(5)).titles.stream().anyMatch(tk -> Msg.plainOf(String.valueOf(kr.wave.core.module.RankingModule.titleText(tk))).contains("S1 부의 제왕 - #7")));
         PlayerMock champ = ps.get(11);
         top.titles.add("ace");
         top.titles.add(kr.wave.core.module.RankingModule.titleKey("S9", kr.wave.core.module.RankingModule.Cat.KILLS, 3));
@@ -4151,15 +4158,15 @@ public class WaveTest {
         server.getScheduler().performTicks(2);
         var tinv = champ.getOpenInventory().getTopInventory();
         assertTrue(Msg.name(tinv.getItem(10)).contains("Ace"), "일반 칭호 먼저");
-        assertTrue(Msg.name(tinv.getItem(11)).contains("S10 부의 제왕 5위"), "최근 시즌(10) 먼저: " + Msg.name(tinv.getItem(11)));
-        assertTrue(Msg.name(tinv.getItem(12)).contains("S9 킬의 제왕 3위"), Msg.name(tinv.getItem(12)));
-        assertTrue(Msg.name(tinv.getItem(13)).contains("S1 부의 제왕 1위"), Msg.name(tinv.getItem(13)));
+        assertTrue(Msg.name(tinv.getItem(11)).contains("S10 부의 제왕 - #5"), "최근 시즌(10) 먼저: " + Msg.name(tinv.getItem(11)));
+        assertTrue(Msg.name(tinv.getItem(12)).contains("S9 킬의 제왕 - #3"), Msg.name(tinv.getItem(12)));
+        assertTrue(Msg.name(tinv.getItem(13)).contains("S1 부의 제왕 - #1"), Msg.name(tinv.getItem(13)));
         GuiSnapshot.save(champ, "titles_rank.json");
         click(champ, 13, ClickType.LEFT);
         assertEquals(tkey, top.activeTitle, "순위 칭호 적용");
         champ.closeInventory();
         assertTrue(admin.performCommand("조회 R12"));
-        assertTrue(allText(admin.getOpenInventory().getTopInventory()).contains("S1 부의 제왕 1위"), "조회에도 칭호 글자로 표시");
+        assertTrue(allText(admin.getOpenInventory().getTopInventory()).contains("S1 부의 제왕 - #1"), "조회에도 칭호 글자로 표시");
         admin.closeInventory();
         Gui g = new Gui(1, "&8트로피");
         g.set(2, Items.rankTrophy("부의 제왕", kr.wave.core.module.RankingModule.titleColors(kr.wave.core.module.RankingModule.Cat.MONEY, 1), 1, "R12", "120,000원", "S1"));
@@ -5085,5 +5092,52 @@ public class WaveTest {
         server.getScheduler().performTicks(2);
         assertEquals("ultimate", d.joinStyle, "프로필 → 입장 메시지에서 Ultimate 선택");
         assertTrue(allText(p.getOpenInventory().getTopInventory()).contains("[👑] Ultimate | Rich_01님이 접속했습니다."));
+    }
+
+    @Test
+    void friendsRequestAcceptNotifyAndTeleport() {
+        PlayerMock a = server.addPlayer("FrA");
+        PlayerMock b = server.addPlayer("FrB");
+        server.getScheduler().performTicks(5);
+        // 요청 → 받은 사람에게 버튼
+        drain(b);
+        assertTrue(a.performCommand("친구 추가 FrB"));
+        assertTrue(drain(b).contains("친구 요청"), "받은 사람에게 요청 안내");
+        assertTrue(b.performCommand("친구 수락 FrA"));
+        var da = plugin.store().get(a);
+        var db = plugin.store().get(b);
+        assertTrue(da.friends.contains(b.getUniqueId()) && db.friends.contains(a.getUniqueId()), "서로 친구");
+        // 요청 없이 수락 / 자기 자신
+        drain(a);
+        a.performCommand("친구 추가 FrA");
+        assertTrue(drain(a).contains("자기 자신"));
+        // 목록
+        drain(a);
+        a.performCommand("친구");
+        String list = drain(a);
+        assertTrue(list.contains("FrB") && list.contains("1/30"), list);
+        // 이동 요청: 친구가 수락해야 이동
+        b.teleport(new org.bukkit.Location(b.getWorld(), 100, 70, 100));
+        a.teleport(new org.bukkit.Location(a.getWorld(), 0, 70, 0));
+        assertTrue(a.performCommand("친구 텔레포트 FrB"));
+        assertTrue(a.getLocation().getX() < 1, "수락 전에는 안 움직임");
+        assertTrue(b.performCommand("친구 tp수락 FrA"));
+        assertEquals(100, a.getLocation().getX(), 1);
+        // 친구가 접속하면 알림
+        a.disconnect();
+        server.getScheduler().performTicks(2);
+        drain(b);
+        a.reconnect();
+        server.getScheduler().performTicks(3);
+        String note = drain(b);
+        assertTrue(note.contains("[ 친구 ] FrA"), "친구 접속 알림: " + note);
+        // 삭제는 양쪽에서
+        assertTrue(b.performCommand("친구 삭제 FrA"));
+        assertFalse(plugin.store().get(a).friends.contains(b.getUniqueId()));
+        assertFalse(plugin.store().get(b).friends.contains(a.getUniqueId()));
+        // 친구 아닌 사람에게는 이동 요청 불가
+        drain(a);
+        a.performCommand("친구 텔레포트 FrB");
+        assertTrue(drain(a).contains("친구에게만"));
     }
 }

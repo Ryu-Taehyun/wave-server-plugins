@@ -100,6 +100,11 @@ public class PlayerData {
     /** 랭크 주간 우편을 받은 주 (그 주 월요일 날짜) */
     public String rankMailWeek = "";
     public int attendStreak, attendTotal;
+    /** 친구 (서로 수락한 사람) */
+    public final Set<UUID> friends = new HashSet<>();
+    /** 지난 시즌 결산: 첫 줄 = 시즌 이름, 나머지 = 보여줄 줄. seasonReportNew = 아직 못 본 결산 */
+    public List<String> seasonReport = new ArrayList<>();
+    public boolean seasonReportNew;
     /** 마지막 퇴장 시각 (환영 메시지용) */
     public long lastSeen;
 
@@ -187,6 +192,14 @@ public class PlayerData {
         attendDay = y.getString("attend-day", "");
         rankMailWeek = y.getString("rank-mail-week", y.getString("ultimate-week", ""));
         attendStreak = y.getInt("attend-streak");
+        for (String f : y.getStringList("friends")) {
+            try {
+                friends.add(UUID.fromString(f));
+            } catch (IllegalArgumentException ignored) {
+            }
+        }
+        seasonReport = new ArrayList<>(y.getStringList("season-report"));
+        seasonReportNew = y.getBoolean("season-report-new");
         attendTotal = y.getInt("attend-total");
         lastSeen = y.getLong("last-seen");
         List<Boolean> ann = y.getBooleanList("collection-announced");
@@ -253,6 +266,9 @@ public class PlayerData {
         y.set("attend-day", attendDay);
         y.set("rank-mail-week", rankMailWeek);
         y.set("attend-streak", attendStreak);
+        y.set("friends", friends.stream().map(UUID::toString).toList());
+        y.set("season-report", seasonReport);
+        y.set("season-report-new", seasonReportNew);
         y.set("attend-total", attendTotal);
         y.set("last-seen", lastSeen);
         List<Boolean> ann = new ArrayList<>();
