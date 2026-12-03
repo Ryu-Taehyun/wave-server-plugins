@@ -14,7 +14,7 @@ import org.bukkit.inventory.ItemStack;
  *     how (예: OOO 님이 주사위 87 (으)로)
  *     [아이템 이름] 를 획득했습니다!   (이름에 마우스를 올리면 아이템 설명)
  *   ────────
- * 얻은 사람: 빛기둥 · 토템 · 타이틀 · 효과음
+ * 얻은 사람: 빛기둥 · 토템 · 번개 · 충격파 · 타이틀 · 효과음
  */
 public final class Fanfare {
 
@@ -33,6 +33,10 @@ public final class Fanfare {
             Fx.burst(w.getLocation().add(0, 1, 0), Particle.TOTEM_OF_UNDYING, 120, 0.6);
             Msg.sound(w, "ui.toast.challenge_complete", 1, 1);
             Msg.title(w, "<gradient:" + colors + "><b>" + title + "</b></gradient>", name, 10, 70, 20);
+            // 번개(피해 없음) · 큰 충격파 · 주변에 들리는 신호기 소리
+            Msg.soundAt(w.getLocation(), "block.beacon.activate", 10, 1);
+            Fx.lightning(w.getLocation());
+            Fx.shockwave(w.getLocation().add(0, 0.1, 0), c, 6, 14);
         }
         Component it = Msg.hoverItem(item, name);
         String line = "<gradient:" + colors + "><st>                                                            </st></gradient>";

@@ -229,10 +229,11 @@ public class OverlordModule extends Module {
                 p.closeInventory();
                 Msg.send(p, "<color:#FFF9C8><b>[👑]</b></color> &f" + Items.describeShort(got) + " &f(으)로 교환했습니다!");
                 BossModule boss = plugin.module(BossModule.class);
+                CollectionModule col = plugin.module(CollectionModule.class);
+                String how = "&e" + p.getName() + " &f님이 <gradient:#FFF176:#FFB732>전설의 무기 교환권</gradient>&f으로";   // 공지 대상(클레이모어 · 프로스트 · 초승달)은 전설의 무기 교환권에만 있음
                 if (Msg.nameIs(got, Items.N_CLAYMORE_SD) && boss != null) {
-                    // 제단에서 얻었을 때와 같은 연출
-                    boss.claymoreFanfare(p, got, "&e" + p.getName() + " &f님이 <gradient:#FFF176:#FFB732>전설의 무기 교환권</gradient>&f으로");
-                } else {
+                    boss.claymoreFanfare(p, got, how);   // 제단에서 얻었을 때와 같은 연출
+                } else if (col == null || !col.fanfare(p, got, how)) {   // 프로스트 그레이브 · 초승달의 서약: 컬렉션 획득 공지
                     Msg.sound(p, "ui.toast.challenge_complete", 0.8f, 1.2f);
                     Fx.burst(p.getLocation().add(0, 1.2, 0), Particle.TOTEM_OF_UNDYING, 60, 0.4);
                 }

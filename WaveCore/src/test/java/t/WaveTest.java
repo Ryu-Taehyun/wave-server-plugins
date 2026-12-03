@@ -1990,6 +1990,16 @@ public class WaveTest {
         }
         assertTrue(clay);
         assertFalse(still, "교환권 소모");
+        // 프로스트 그레이브로 교환해도 획득 공지 (이미 공지된 적이 있어도)
+        plugin.store().get(p).collectionAnnounced[4] = true;
+        p.getInventory().setItemInMainHand(Items.mythicVoucher());
+        server.getPluginManager().callEvent(new org.bukkit.event.player.PlayerInteractEvent(p, org.bukkit.event.block.Action.RIGHT_CLICK_AIR, p.getInventory().getItemInMainHand(), null, org.bukkit.block.BlockFace.UP, org.bukkit.inventory.EquipmentSlot.HAND));
+        drain(watcher);
+        click(p, 15, ClickType.LEFT);
+        seen = drain(watcher);
+        assertTrue(seen.contains("Glacier Storm") && seen.contains("전설의 무기 교환권"), "프로스트 교환 공지: " + seen);
+        plugin.module(kr.wave.core.module.CollectionModule.class).secondTick();
+        assertFalse(drain(watcher).contains("Glacier Storm"), "두 번 공지하지 않음");
         // ★5 Legendary 교환권: 얼어붙은 제왕 -> 파괴 -> 공허 -> 철학자
         int slotL = -1;
         for (int i = 0; i < 36; i++) if (Msg.nameIs(p.getInventory().getItem(i), Items.N_LEGEND_VOUCHER)) slotL = i;
