@@ -270,7 +270,7 @@ public class RankingModule extends Module {
     /** 입장 태그 (예: 👑 부의 제왕 1위) */
     public static String joinTag(Cat c, int r) {
         String medal = medal(r);
-        return "<b><gradient:" + titleColors(c, r) + ">[" + medal + "] " + c.titleName + "</gradient> " + rankColor(c, r) + r + "위</color></b>";
+        return "<b>" + bracket(c, medal) + " <gradient:" + titleColors(c, r) + ">" + c.titleName + " " + r + "위</gradient></b>";
     }
 
     /** 실제 입장 메시지 한 줄 (%name% 자리에 이름) */
@@ -431,7 +431,7 @@ public class RankingModule extends Module {
         }
         if (c == null) return null;
         // 예: 👑 S7 부의 제왕 1위 (굵게, 순위별 그라데이션)
-        return "<b><gradient:" + titleColors(c, r) + ">[" + medal(r) + "] " + p[1] + " " + c.titleName + "</gradient> " + rankColor(c, r) + r + "위</color></b>";
+        return "<b>" + bracket(c, medal(r)) + " <gradient:" + titleColors(c, r) + ">" + p[1] + " " + c.titleName + " " + r + "위</gradient></b>";
     }
 
     /** "S12" -> 12 (숫자가 없으면 0) */
@@ -444,10 +444,9 @@ public class RankingModule extends Module {
      * 순위 칭호 그라데이션: 분야는 색 계열(부 = 금빛, 킬 = 붉은빛), 순위는 화려함으로 구분
      * 1위 = 세 가지 색으로 가장 진하게, 2위 = 밝게, 3위 = 따뜻하게, 4~10위 = 차분하게
      */
-    /** 순위 글자(1위 · 2위 …)를 단색으로 강조: 그라데이션의 가장 진한 끝 색 */
-    private static String rankColor(Cat c, int r) {
-        String g = titleColors(c, r);
-        return "<color:" + g.substring(g.lastIndexOf(':') + 1) + ">";
+    /** [이모지] 는 단색 고정: 부의 제왕 = 금색, 킬의 제왕 = 빨간색 */
+    private static String bracket(Cat c, String medal) {
+        return "<color:" + (c == Cat.MONEY ? "#FFB300" : "#FF5252") + ">[" + medal + "]</color>";
     }
 
     public static String titleColors(Cat c, int r) {
