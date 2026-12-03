@@ -1146,6 +1146,11 @@ public class CoreModule extends Module {
             Msg.send(s, "&c접속 중인 플레이어가 아닙니다.");
             return;
         }
+        // 다른 사람의 장비는 Ace 랭크 이상부터 (랭크가 하나라도 있으면 Ace 이상). 자기 자신 · 관리자는 항상 가능
+        if (t != s && !s.hasPermission(ADMIN) && data((Player) s).ranks.isEmpty()) {
+            Msg.send(s, "&c다른 플레이어의 장비는 &eAce &c랭크 이상부터 볼 수 있습니다.");
+            return;
+        }
         PlayerData d = data(t);
         GlobalData.Team team = global().teamOf(t.getUniqueId());
         Gui g = new Gui(1, "&8&l유저 정보");

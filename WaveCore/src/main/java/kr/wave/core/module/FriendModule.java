@@ -266,7 +266,7 @@ public class FriendModule extends Module {
             p.closeInventory();
             tp(p, name);
         });
-        g.set(11, It.of(Material.BOOK).name("&d플레이어 정보").lore("&7레벨 · 랭크 · 팀 · 장비를 봅니다.", "&8Ace 랭크 이상부터 볼 수 있습니다.", "", "&e클릭하여 보기").build(), e -> viewInfo(p, o));
+        g.set(11, It.of(Material.BOOK).name("&d플레이어 정보").lore("&7레벨 · 랭크 · 팀 · 컬렉션 · 장비를 봅니다.", "&8장비 보기는 Ace 랭크 이상부터", "", "&e클릭하여 보기").build(), e -> viewInfo(p, o));
         g.set(15, It.of(Material.PAPER).name("&f편지 보내기").lore("&7글만 적은 편지를 우편함으로 보냅니다.", "", "&e클릭 후 채팅창의 안내를 누르세요").build(), e -> {
             p.closeInventory();
             p.sendMessage(Msg.c(TAG + "&e[여기를 눌러 " + Msg.esc(name) + "님에게 편지 쓰기]").clickEvent(ClickEvent.suggestCommand("/메일 편지 " + name + " "))
@@ -289,14 +289,8 @@ public class FriendModule extends Module {
         g.open(p);
     }
 
-    /** 플레이어 정보: Ace 랭크 이상부터 (랭크가 하나라도 있으면 Ace 이상) */
     private void viewInfo(Player p, OfflinePlayer o) {
-        if (data(p).ranks.isEmpty()) {
-            Msg.send(p, TAG + "&c플레이어 정보는 &eAce &c랭크 이상부터 볼 수 있습니다.");
-            Gui.denySound(p);
-            return;
-        }
-        plugin.module(ProfileModule.class).open(p, o);
+        plugin.module(ProfileModule.class).open(p, o);   // 장비 보기만 Ace 랭크 이상 (/스탯)
     }
 
     private long giftLimit() {

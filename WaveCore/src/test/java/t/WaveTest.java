@@ -5176,15 +5176,18 @@ public class WaveTest {
         assertTrue(Msg.name(letter).contains("[편지]") && letter.getItemMeta().lore().stream().map(Msg::plain).anyMatch(l -> l.contains("안녕하세요 반가워요")));
         a.performCommand("메일 편지 FrB 또 보내기");
         assertEquals(before + 1, db.mailbox.size(), "5초 안에 다시 보내면 막힘");
-        // 플레이어 정보: Ace 랭크 이상부터
+        // 플레이어 정보는 누구나, 장비 보기(/스탯)는 Ace 랭크 이상부터
         da.ranks.clear();
         a.performCommand("친구");
         click(a, 0, ClickType.LEFT);
         click(a, 11, ClickType.LEFT);
-        assertTrue(title(a).contains("친구 · FrB"), "랭크 없으면 정보를 못 봄: " + title(a));
+        assertTrue(title(a).contains("플레이어 정보"), "랭크 없어도 정보는 볼 수 있음: " + title(a));
+        drain(a);
+        a.performCommand("스탯 FrB");
+        assertTrue(drain(a).contains("Ace"), "랭크 없으면 장비 못 봄");
         da.ranks.add("ace");
-        click(a, 11, ClickType.LEFT);
-        assertTrue(title(a).contains("플레이어 정보"), title(a));
+        a.performCommand("스탯 FrB");
+        assertTrue(title(a).contains("유저 정보"), "Ace 이상은 장비를 봄: " + title(a));
         // 하루 한도
         da.money = 10_000_000;
         da.giftToday = 0;
