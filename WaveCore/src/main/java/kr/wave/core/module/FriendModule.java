@@ -3,11 +3,14 @@ package kr.wave.core.module;
 import kr.wave.core.WaveCore;
 import kr.wave.core.data.PlayerData;
 import kr.wave.core.util.Cmd;
+import kr.wave.core.util.Gui;
+import kr.wave.core.util.It;
 import kr.wave.core.util.Msg;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -29,6 +32,9 @@ import java.util.UUID;
  * - /친구 삭제 <이름>
  * - /친구 목록 (기본)      : 접속 여부 · 클릭으로 귓속말
  * - /친구 텔레포트 <이름>  : 접속 중인 친구에게 이동 요청 (친구가 수락하면 이동)
+ * - /친구                  : 친구 창 (머리 클릭 → 이동 요청 · 선물 · Shift+클릭 삭제)
+ * - /친구 선물 <이름> 돈 <금액> · 아이템 (손에 든 것) : 친구에게 선물 (돈은 하루 friends.gift-daily-limit, 기본 500,000)
+ * - /친구 알림             : 친구 접속 알림 켜기 · 끄기
  * 친구가 접속하면 알림이 옵니다. 친구 수 제한: friends.max (기본 30)
  */
 public class FriendModule extends Module {
@@ -47,10 +53,11 @@ public class FriendModule extends Module {
     @Override
     public void enable() {
         cmd("친구", null, this::command, (s, a) -> {
-            if (a.length <= 1) return List.of("목록", "추가", "수락", "거절", "삭제", "텔레포트");
+            if (a.length <= 1) return List.of("목록", "추가", "수락", "거절", "삭제", "텔레포트", "선물", "알림");
+            if (a.length == 3 && a[0].equals("선물")) return List.of("돈", "아이템");
             List<String> names = new ArrayList<>();
             if (s instanceof Player p) {
-                if (a[0].equals("삭제") || a[0].equals("텔레포트"))
+                if (a[0].equals("삭제") || a[0].equals("텔레포트") || a[0].equals("선물"))
                     for (UUID f : data(p).friends) names.add(Bukkit.getOfflinePlayer(f).getName());
                 else for (Player o : Bukkit.getOnlinePlayers()) if (o != p) names.add(o.getName());
             }
@@ -61,9 +68,20 @@ public class FriendModule extends Module {
     private void command(CommandSender s, String label, String[] a) {
         if (!Cmd.isPlayer(s)) return;
         Player p = (Player) s;
-        String sub = a.length == 0 ? "목록" : a[0];
+        if (a.length == 0) {
+            openList(p);
+            return;
+        }
+        String sub = a[0];
         if (sub.equals("목록")) {
             list(p);
+            return;
+        }
+        if (sub.equals("알림")) {
+            PlayerData d = data(p);
+            d.friendAlert = !d.friendAlert;
+            plugin.store().save(d);
+            Msg.send(p, TAG + "&f친구 접속 알림을 " + (d.friendAlert ? "&a켰습니다" : "&c껐습니다") + "&f.");
             return;
         }
         if (a.length < 2) {
@@ -76,12 +94,13 @@ public class FriendModule extends Module {
             case "거절" -> deny(p, a[1]);
             case "삭제" -> remove(p, a[1]);
             case "텔레포트", "tp" -> tp(p, a[1]);
+            case "선물" -> giftCmd(p, a);
             case "tp수락" -> tpAccept(p, a[1]);
             case "tp거절" -> {
                 take(tpReq, p, a[1]);
                 Msg.send(p, TAG + "&7이동 요청을 거절했습니다.");
             }
-            default -> Msg.send(p, TAG + "&c/친구 [목록|추가|수락|거절|삭제|텔레포트] <이름>");
+            default -> Msg.send(p, TAG + "&c/친구 [목록|추가|수락|거절|삭제|텔레포트|선물|알림] <이름>");
         }
     }
 
@@ -203,6 +222,129 @@ public class FriendModule extends Module {
         Msg.sound(f, "entity.enderman.teleport", 0.5f, 1);
     }
 
+    /* 친구 창 */
+
+    private void openList(Player p) {
+        PlayerData d = data(p);
+        Gui g = new Gui(6, "&8친구 &7(" + d.friends.size() + "/" + max() + ")");
+        List<UUID> sorted = new ArrayList<>(d.friends);
+        sorted.sort((x, y) -> Boolean.compare(Bukkit.getPlayer(y) != null, Bukkit.getPlayer(x) != null));
+        int slot = 0;
+        for (UUID f : sorted) {
+            OfflinePlayer o = Bukkit.getOfflinePlayer(f);
+            boolean on = o.isOnline();
+            String name = o.getName() == null ? "?" : o.getName();
+            g.set(slot++, It.of(Material.PLAYER_HEAD).skull(o).name((on ? "&a● &f" : "&8○ &7") + Msg.esc(name))
+                    .lore(on ? "&a접속 중" : "&7마지막 접속 " + ago(o.getLastSeen()), "", "&e클릭 &7- 이동 요청 · 선물", "&eShift+클릭 &7- 친구 삭제").build(), e -> {
+                Gui.clickSound(p);
+                if (e.isShiftClick()) {
+                    p.closeInventory();
+                    remove(p, name);
+                } else openFriend(p, f);
+            });
+        }
+        g.nav(p, null);
+        int l = g.last();
+        g.set(l + 1, It.of(d.friendAlert ? Material.LIME_DYE : Material.GRAY_DYE).name("&f친구 접속 알림 : " + (d.friendAlert ? "&a켜짐" : "&c꺼짐"))
+                .lore("&8클릭하여 " + (d.friendAlert ? "끄기" : "켜기")).build(), e -> {
+            d.friendAlert = !d.friendAlert;
+            plugin.store().save(d);
+            Gui.clickSound(p);
+            openList(p);
+        });
+        g.set(l + 7, It.of(Material.OAK_SIGN).name("&b친구 추가").lore("&7/친구 추가 <이름>", "&8접속 중인 사람에게 요청을 보냅니다").build());
+        g.open(p);
+    }
+
+    private void openFriend(Player p, UUID f) {
+        OfflinePlayer o = Bukkit.getOfflinePlayer(f);
+        String name = o.getName() == null ? "?" : o.getName();
+        boolean on = o.isOnline();
+        Gui g = new Gui(3, "&8친구 · " + Msg.esc(name));
+        g.set(4, It.of(Material.PLAYER_HEAD).skull(o).name((on ? "&a● &f" : "&8○ &7") + Msg.esc(name)).lore(on ? "&a접속 중" : "&7오프라인").build());
+        g.set(10, It.of(Material.ENDER_PEARL).name("&b이동 요청").lore("&7친구가 수락하면 그 앞으로 이동합니다.", on ? "&e클릭하여 요청" : "&c접속 중일 때만 가능").build(), e -> {
+            p.closeInventory();
+            tp(p, name);
+        });
+        long[] amounts = {1_000, 10_000, 100_000};
+        Material[] mats = {Material.GOLD_NUGGET, Material.GOLD_INGOT, Material.GOLD_BLOCK};
+        for (int i = 0; i < 3; i++) {
+            long amt = amounts[i];
+            g.set(12 + i, It.of(mats[i]).name("&e돈 선물 &f" + Msg.num(amt) + "원").lore("&7하루 한도 " + Msg.num(giftLimit()) + "원 · 오늘 보낸 " + Msg.num(sentToday(data(p))) + "원", "", "&e클릭하여 보내기").build(), e -> {
+                giftMoney(p, f, amt);
+                openFriend(p, f);
+            });
+        }
+        g.set(16, It.of(Material.CHEST).name("&6손에 든 아이템 선물").lore("&7손에 든 아이템을 전부 보냅니다.", "&7친구의 우편함으로 갑니다.", "", "&e클릭하여 보내기").build(), e -> {
+            giftItem(p, f);
+            openFriend(p, f);
+        });
+        g.nav(p, () -> openList(p));
+        g.open(p);
+    }
+
+    private long giftLimit() {
+        return plugin.getConfig().getLong("friends.gift-daily-limit", 500_000);
+    }
+
+    private long sentToday(PlayerData d) {
+        return java.time.LocalDate.now().toString().equals(d.giftDay) ? d.giftToday : 0;
+    }
+
+    private void giftCmd(Player p, String[] a) {
+        if (a.length < 3) { Msg.send(p, TAG + "&c/친구 선물 <이름> 돈 <금액> &7또는 &c/친구 선물 <이름> 아이템"); return; }
+        OfflinePlayer o = Bukkit.getOfflinePlayer(a[1]);
+        if (!data(p).friends.contains(o.getUniqueId())) { Msg.send(p, TAG + "&c친구에게만 선물할 수 있습니다."); return; }
+        if (a[2].equals("아이템")) giftItem(p, o.getUniqueId());
+        else if (a[2].equals("돈") && a.length >= 4) {
+            Long amt = Cmd.num(a[3]);
+            if (amt == null || amt <= 0) Msg.send(p, TAG + "&c금액을 올바르게 적어주세요.");
+            else giftMoney(p, o.getUniqueId(), amt);
+        } else Msg.send(p, TAG + "&c/친구 선물 <이름> 돈 <금액> &7또는 &c/친구 선물 <이름> 아이템");
+    }
+
+    private void giftMoney(Player p, UUID to, long amt) {
+        PlayerData d = data(p);
+        OfflinePlayer o = Bukkit.getOfflinePlayer(to);
+        if (!d.friends.contains(to)) { Msg.send(p, TAG + "&c친구에게만 선물할 수 있습니다."); return; }
+        if (d.money < amt) { Msg.send(p, TAG + "&c돈이 부족합니다."); return; }
+        long sent = sentToday(d);
+        if (sent + amt > giftLimit()) {
+            Msg.send(p, TAG + "&c하루 선물 한도(" + Msg.num(giftLimit()) + "원)를 넘습니다. &7(오늘 보낸 " + Msg.num(sent) + "원)");
+            return;
+        }
+        PlayerData t = plugin.store().get(o);
+        d.money -= amt;
+        t.money += amt;   // 번 돈(순위) 에는 넣지 않음
+        d.giftDay = java.time.LocalDate.now().toString();
+        d.giftToday = sent + amt;
+        plugin.store().save(d);
+        plugin.store().save(t);
+        plugin.getLogger().info("[친구 선물] " + p.getName() + " -> " + o.getName() + " 돈 " + amt);
+        Msg.send(p, TAG + "&f" + Msg.esc(String.valueOf(o.getName())) + "&7님에게 &e" + Msg.num(amt) + "원&7을 선물했습니다.");
+        if (o.getPlayer() != null) {
+            Msg.send(o.getPlayer(), TAG + "&f" + Msg.esc(p.getName()) + "&7님이 &e" + Msg.num(amt) + "원&7을 선물했습니다!");
+            Msg.sound(o.getPlayer(), "entity.experience_orb.pickup", 1f, 1.2f);
+        }
+    }
+
+    private void giftItem(Player p, UUID to) {
+        PlayerData d = data(p);
+        OfflinePlayer o = Bukkit.getOfflinePlayer(to);
+        if (!d.friends.contains(to)) { Msg.send(p, TAG + "&c친구에게만 선물할 수 있습니다."); return; }
+        org.bukkit.inventory.ItemStack it = p.getInventory().getItemInMainHand();
+        if (It.isAir(it)) { Msg.send(p, TAG + "&c선물할 아이템을 손에 들어주세요."); return; }
+        String label = Msg.name(it) + " x" + it.getAmount();
+        p.getInventory().setItemInMainHand(null);
+        plugin.module(MailModule.class).send(to, it);
+        plugin.getLogger().info("[친구 선물] " + p.getName() + " -> " + o.getName() + " 아이템 " + label);
+        Msg.send(p, TAG + "&f" + Msg.esc(String.valueOf(o.getName())) + "&7님의 우편함으로 &f" + label + "&7을 보냈습니다.");
+        if (o.getPlayer() != null) {
+            Msg.send(o.getPlayer(), TAG + "&f" + Msg.esc(p.getName()) + "&7님이 선물을 보냈습니다! &8(/우편함)");
+            Msg.sound(o.getPlayer(), "entity.experience_orb.pickup", 1f, 1.2f);
+        }
+    }
+
     /* 접속 알림 */
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -219,7 +361,7 @@ public class FriendModule extends Module {
     private void notifyFriends(Player p, String what) {
         for (UUID f : data(p).friends) {
             Player o = Bukkit.getPlayer(f);
-            if (o == null) continue;
+            if (o == null || !data(o).friendAlert) continue;
             Msg.send(o, TAG + "&f" + Msg.esc(p.getName()) + "&7님이 " + what + "&7.");
             Msg.sound(o, "block.note_block.chime", 0.6f, 1.5f);
         }

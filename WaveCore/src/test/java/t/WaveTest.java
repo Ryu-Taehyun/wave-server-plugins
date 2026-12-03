@@ -5113,7 +5113,7 @@ public class WaveTest {
         assertTrue(drain(a).contains("자기 자신"));
         // 목록
         drain(a);
-        a.performCommand("친구");
+        a.performCommand("친구 목록");
         String list = dumpChat(a, "fr_list.jsonl");
         assertTrue(list.contains("FrB") && list.contains("1/30"), list);
         // 이동 요청: 친구가 수락해야 이동
@@ -5133,6 +5133,47 @@ public class WaveTest {
         server.getScheduler().performTicks(3);
         String note = dumpChat(b, "fr_join.jsonl");
         assertTrue(note.contains("[ 친구 ] FrA"), "친구 접속 알림: " + note);
+        // 접속 알림 끄기: 알림이 안 옴
+        assertTrue(b.performCommand("친구 알림"));
+        assertFalse(plugin.store().get(b).friendAlert);
+        a.disconnect();
+        server.getScheduler().performTicks(2);
+        drain(b);
+        a.reconnect();
+        server.getScheduler().performTicks(3);
+        assertFalse(drain(b).contains("[ 친구 ] FrA"), "알림 끄면 안 옴");
+        b.performCommand("친구 알림");
+        // 친구 창 · 선물
+        da = plugin.store().get(a);
+        db = plugin.store().get(b);
+        da.money = 5_000;
+        db.money = 0;
+        assertTrue(a.performCommand("친구"));
+        assertTrue(title(a).contains("친구"), title(a));
+        GuiSnapshot.save(a, "fr_gui.json");
+        click(a, 0, ClickType.LEFT);                 // 친구 머리 → 친구 메뉴
+        assertTrue(title(a).contains("FrB"), title(a));
+        GuiSnapshot.save(a, "fr_menu.json");
+        click(a, 12, ClickType.LEFT);                // 돈 선물 1,000
+        assertEquals(1_000, db.money);
+        assertEquals(4_000, da.money);
+        assertTrue(a.performCommand("친구 선물 FrB 돈 500"));
+        assertEquals(1_500, db.money);
+        drain(a);
+        a.performCommand("친구 선물 FrB 돈 999999999");
+        assertEquals(1_500, db.money, "돈이 모자라거나 한도 초과면 안 보내짐");
+        a.getInventory().setItemInMainHand(new ItemStack(Material.DIAMOND, 3));
+        int mail = db.mailbox.size();
+        assertTrue(a.performCommand("친구 선물 FrB 아이템"));
+        assertEquals(mail + 1, db.mailbox.size(), "아이템은 우편함으로");
+        assertTrue(a.getInventory().getItemInMainHand().getType().isAir());
+        // 하루 한도
+        da.money = 10_000_000;
+        da.giftToday = 0;
+        a.performCommand("친구 선물 FrB 돈 400000");
+        drain(a);
+        a.performCommand("친구 선물 FrB 돈 200000");
+        assertTrue(drain(a).contains("하루 선물 한도"));
         // 삭제는 양쪽에서
         assertTrue(b.performCommand("친구 삭제 FrA"));
         assertFalse(plugin.store().get(a).friends.contains(b.getUniqueId()));
