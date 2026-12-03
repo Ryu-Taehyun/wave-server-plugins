@@ -453,7 +453,7 @@ public class RankingModule extends Module {
         };
         return switch (r) {
             case 1 -> "#D32F2F:#FF5252:#FF8A80";   // 진홍 → 빨강 → 연빨강
-            case 2 -> "#EF5350:#FFCDD2";           // 빨강 → 분홍빛 빨강
+            case 2 -> "#B71C1C:#EF5350:#FFCDD2";   // 진한 빨강 → 빨강 → 분홍빛 빨강
             case 3 -> "#E53935:#FFAB91";           // 빨강 → 연주홍
             default -> "#B85C5C:#E6B0B0";           // 바랜 빨강
         };
