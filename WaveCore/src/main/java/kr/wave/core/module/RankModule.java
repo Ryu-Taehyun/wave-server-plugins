@@ -53,17 +53,17 @@ public class RankModule extends Module {
         });
     }
 
-    /** Ultimate: 진한 호박색 → 밝은 금색 */
-    public static final String ULTIMATE_COLORS = "#FF6F00:#FFE57F";
+    /** Ultimate: 금색 그라데이션 (Ace 의 연한 노랑과 구분되는 진한 금색) */
+    public static final String ULTIMATE_COLORS = "#FFE259:#FFA751";
     public static final String ULTIMATE_LABEL = "<gradient:" + ULTIMATE_COLORS + ">[👑] Ultimate</gradient>";
 
-    /** 랭크 칭호: 진한 색 → 밝은 색 그라데이션 */
+    /** 랭크 칭호 */
     public static String title(String rank) {
         return switch (rank) {
-            case "ace" -> "<gradient:#F9A825:#FFF9C4>[Ace]</gradient>";
-            case "supreme" -> "<gradient:#00838F:#B2EBF2>[💎] Supreme</gradient>";
-            case "exceed" -> "<gradient:#E65100:#FFE0B2>[💎] Exceed</gradient>";
-            case "peerless" -> "<gradient:#B71C1C:#FFCDD2>[💎] Peerless</gradient>";
+            case "ace" -> "&e[Ace]";
+            case "supreme" -> "&b[💎] Supreme";
+            case "exceed" -> "&6[💎] Exceed";
+            case "peerless" -> "&c[💎] Peerless";
             case "ultimate" -> ULTIMATE_LABEL;
             default -> null;
         };
@@ -71,8 +71,15 @@ public class RankModule extends Module {
 
     private void rankUp(Player t, String rank) {
         String label = title(rank);
-        if (label == null) return;
-        String colors = label.substring(10, label.indexOf('>'));   // "<gradient:" 다음의 색
+        String colors = switch (rank) {
+            case "ace" -> "#FFF59D:#FFD54F";
+            case "supreme" -> "#80DEEA:#26C6DA";
+            case "exceed" -> "#FFCC80:#FFA726";
+            case "peerless" -> "#EF9A9A:#E53935";
+            case "ultimate" -> ULTIMATE_COLORS;
+            default -> null;
+        };
+        if (colors == null) return;
         console("lp user " + t.getName() + " parent set " + rank);
         PlayerData d = data(t);
         d.ranks.add(rank);

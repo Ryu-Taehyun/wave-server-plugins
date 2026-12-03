@@ -444,18 +444,18 @@ public class RankingModule extends Module {
      * 1위 = 세 가지 색으로 가장 진하게, 2위 = 밝게, 3위 = 따뜻하게, 4~10위 = 차분하게
      */
     public static String titleColors(Cat c, int r) {
-        // 부의 제왕 = 금색 계열, 킬의 제왕 = 빨간색 계열. 순위가 높을수록 진하고 깊게
+        // 부의 제왕 = 금색 계열, 킬의 제왕 = 빨간색 계열. 진한 색 → 밝은 색, 순위가 높을수록 화려하게
         if (c == Cat.MONEY) return switch (r) {
-            case 1 -> "#FFF3B0:#FFD54F:#FFB300";   // 연금 → 금 → 진금
-            case 2 -> "#FFF8E1:#FFE082";           // 크림 → 연금
-            case 3 -> "#FFE0A3:#E0A84A";           // 연호박 → 고금
-            default -> "#E8DCA8:#C9AE5D";           // 바랜 금
+            case 1 -> "#FFB300:#FFD54F:#FFF3B0";   // 진금 → 금 → 연금
+            case 2 -> "#FFE082:#FFF8E1";           // 연금 → 크림
+            case 3 -> "#E0A84A:#FFE0A3";           // 고금 → 연호박
+            default -> "#C9AE5D:#E8DCA8";           // 바랜 금
         };
         return switch (r) {
-            case 1 -> "#FF8A80:#FF5252:#D32F2F";   // 연빨강 → 빨강 → 진홍
-            case 2 -> "#FFCDD2:#EF5350";           // 분홍빛 빨강 → 빨강
-            case 3 -> "#FFAB91:#E53935";           // 연주홍 → 빨강
-            default -> "#E6B0B0:#B85C5C";           // 바랜 빨강
+            case 1 -> "#D32F2F:#FF5252:#FF8A80";   // 진홍 → 빨강 → 연빨강
+            case 2 -> "#EF5350:#FFCDD2";           // 빨강 → 분홍빛 빨강
+            case 3 -> "#E53935:#FFAB91";           // 빨강 → 연주홍
+            default -> "#B85C5C:#E6B0B0";           // 바랜 빨강
         };
     }
 
