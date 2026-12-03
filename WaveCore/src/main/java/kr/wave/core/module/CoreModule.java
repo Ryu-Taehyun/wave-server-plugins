@@ -116,6 +116,16 @@ public class CoreModule extends Module {
         cmd("보호구역", null, (s, l, a) -> {
             if (Cmd.isPlayer(s)) startTeleport((Player) s, "보호구역", "protect");
         });
+        cmd("미지의구역", null, (s, l, a) -> {
+            if (!Cmd.isPlayer(s)) return;
+            Player p = (Player) s;
+            if (!data(p).ranks.contains("ace") && !p.hasPermission(ADMIN)) {
+                Msg.send(p, "&c[🌍] 미지의 구역은 " + RankModule.title("ace") + " &c랭크부터 입장할 수 있습니다.");
+                Msg.sound(p, "block.note_block.bass", 1, 1);
+                return;
+            }
+            startTeleport(p, "미지의 구역", "unknown");
+        }, "unknownzone");
         cmd("title", ADMIN, this::titleCmd);
         cmd("serverban", ADMIN, this::banCmd);
         cmd("unserverban", ADMIN, this::unbanCmd);
@@ -809,6 +819,14 @@ public class CoreModule extends Module {
         }
     }
 
+    /** 겉날개 금지: 활공을 시작하지 못하게 막음 (관리자 제외) */
+    @EventHandler(ignoreCancelled = true)
+    public void onGlide(org.bukkit.event.entity.EntityToggleGlideEvent e) {
+        if (!e.isGliding() || !(e.getEntity() instanceof Player p) || p.hasPermission(ADMIN)) return;
+        e.setCancelled(true);
+        Msg.actionBar(p, "&c겉날개는 이 서버에서 사용할 수 없습니다.");
+    }
+
     /* ======================= 텔레포트 ======================= */
 
     private void startTeleport(Player p, String label, String warp) {
@@ -823,11 +841,11 @@ public class CoreModule extends Module {
             teleporting.remove(p.getUniqueId());
             if (!p.isOnline()) return;
             Location dest = warp.equals("spawn") ? spawnPoint() : global().warp(warp);
-            if (dest == null) dest = spawnOf("wild");
+            if (dest == null && !warp.equals("unknown")) dest = spawnOf("wild");   // 미지의 구역은 다른 곳으로 대신 보내지 않음
             if (dest == null) {
                 Msg.send(p, "&c[🌍] " + label + " 위치를 찾을 수 없습니다. 관리자에게 알려 주세요.");
-                plugin.getLogger().warning("[이동] " + label + " 위치가 없습니다. '/wave setwarp " + warp + "' 로 지정하거나 config worlds."
-                        + (warp.equals("spawn") ? "spawn" : "wild") + " 월드 이름을 확인하세요.");
+                plugin.getLogger().warning("[이동] " + label + " 위치가 없습니다. '/wave setwarp " + warp + "' 로 지정"
+                        + (warp.equals("unknown") ? "하세요." : "하거나 config worlds." + (warp.equals("spawn") ? "spawn" : "wild") + " 월드 이름을 확인하세요."));
                 return;
             }
             boolean ok;

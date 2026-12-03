@@ -11,7 +11,7 @@ worlds:
   duel: "1v1"               # 1대1 대전 월드
   newbie: "newbie"          # 뉴비 보호 월드
 
-# /spawn, /보호구역 도착 위치는 '/wave setwarp spawn|protect' 로 지정할 수 있습니다.
+# /spawn, /보호구역, /미지의구역 도착 위치는 '/wave setwarp spawn|protect|unknown' 로 지정할 수 있습니다.
 # 지정하지 않으면 각각 spawn / wild 월드의 스폰으로 이동합니다.
 
 # 1대1 대전 시작 위치 (duel 월드 기준 x, y, z)

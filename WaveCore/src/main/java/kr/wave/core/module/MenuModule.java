@@ -177,12 +177,11 @@ public class MenuModule extends Module {
         // 2줄: 집 / 콘텐츠
         g.set(19, It.of(Material.RED_BED).name("&e&l집으로 이동").lore("&8집", "&7설정한 집으로 이동합니다.", "&7집이 여러 개면 목록이 표시됩니다.").build(), e -> run(p, "home"));
         g.set(21, It.of(Material.WHITE_BED).name("&f&l현재 위치를 집으로 설정").lore("&8집", "&7지금 서 있는 곳을 집으로 저장합니다.", "&8랭크가 오르면 집 개수가 늘어납니다.", "", "&c이미 설정한 집은 덮어씁니다.").build(), e -> run(p, "sethome"));
-        BossModule boss = plugin.module(BossModule.class);
-        It altar = It.of(Material.END_CRYSTAL).name("<b><gradient:#FFF200:#F6E47C:#FFFCD4><italic:false>천공의 제단</gradient></b>")
-                .lore("&8보스", "&7천공의 제단 이동권으로 입장합니다.", "", boss == null ? "" : boss.statusLine());
-        if (boss != null && boss.descended()) altar.ench(org.bukkit.enchantments.Enchantment.INFINITY, 1);
-        g.set(23, altar.build(), e -> {
-            if (boss != null) later(1, () -> boss.openAltar(p, () -> warp(p)));
+        boolean ace = d.ranks.contains("ace") || p.hasPermission(ADMIN);
+        g.set(23, It.of(ace ? Material.CRYING_OBSIDIAN : Material.OBSIDIAN).name((ace ? "&5&l" : "&7&l") + "미지의 구역으로 이동")
+                .lore("&8집전", "&7집을 사고 지키며 싸우는 PVP 구역입니다.", "", ace ? "&e클릭하여 이동" : "&c" + RankModule.title("ace") + " &c랭크가 필요합니다.").build(), e -> {
+            if (ace) run(p, "미지의구역");
+            else Msg.sound(p, "entity.villager.no", 0.8f, 1f);
         });
         boolean newbie = d.newbiePassActive();
         g.set(25, It.of(newbie ? Material.LIME_WOOL : Material.GRAY_WOOL).name((newbie ? "&a&l" : "&7&l") + "뉴비 보호구역")

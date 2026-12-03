@@ -999,17 +999,27 @@ public class WaveTest {
         assertEquals(Material.RECOVERY_COMPASS, inv.getItem(16).getType());
         assertEquals(Material.RED_BED, inv.getItem(19).getType());
         assertEquals(Material.WHITE_BED, inv.getItem(21).getType());
-        assertEquals(Material.END_CRYSTAL, inv.getItem(23).getType());
+        assertEquals(Material.OBSIDIAN, inv.getItem(23).getType(), "Ace 전: 미지의 구역 잠김");
+        assertTrue(Msg.name(inv.getItem(23)).contains("미지의 구역"));
         assertEquals(Material.GRAY_WOOL, inv.getItem(25).getType(), "뉴비 패스 없음");
         assertEquals(Material.OAK_DOOR, inv.getItem(30).getType());
         assertEquals(Material.BARRIER, inv.getItem(31).getType());
-        // 천공의 제단 -> 뒤로 -> 워프
+        // 미지의 구역: Ace 부터, 위치는 /wave setwarp unknown
+        assertTrue(p.performCommand("미지의구역"));
+        assertTrue(drain(p).contains("랭크부터"));
+        plugin.store().get(p).ranks.add("ace");
+        plugin.store().global().setWarp("unknown", new org.bukkit.Location(p.getWorld(), 10.5, 70, -20.5));
+        assertTrue(p.performCommand("워프"));
+        assertEquals(Material.CRYING_OBSIDIAN, p.getOpenInventory().getTopInventory().getItem(23).getType());
         click(p, 23, ClickType.LEFT);
-        server.getScheduler().performTicks(2);
-        assertEquals("천공의 제단", title(p));
-        click(p, 30, ClickType.LEFT);
-        server.getScheduler().performTicks(2);
-        assertEquals("워프 메뉴", title(p));
+        server.getScheduler().performTicks(65);
+        assertEquals(10.5, p.getLocation().getX(), 0.01);
+        assertEquals(-20.5, p.getLocation().getZ(), 0.01);
+        // 겉날개 금지
+        var glide = new org.bukkit.event.entity.EntityToggleGlideEvent(p, true);
+        server.getPluginManager().callEvent(glide);
+        assertTrue(glide.isCancelled());
+        assertTrue(p.performCommand("워프"));
         // 전투 중에는 메뉴 버튼으로 이동 불가
         plugin.module(kr.wave.core.module.CombatTagModule.class).tag(p);
         click(p, 10, ClickType.LEFT);
