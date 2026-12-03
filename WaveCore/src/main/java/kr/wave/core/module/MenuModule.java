@@ -500,9 +500,9 @@ public class MenuModule extends Module {
                 + perkLines("ace") + (d.ranks.contains("ace") ? done : notYet)).build());
         g.set(12, It.of(Material.IRON_INGOT).name("&e[💎] &7[Rank] &bSupreme").lore(rankHead("supreme") + "%nl%&6킬 특수 효과 &7- Lightning%nl%&e[💎] &6Rank Supreme 달성 룰렛%nl%&a[💎] &bSupreme &7칭호"
                 + perkLines("supreme") + (d.ranks.contains("supreme") ? done : notYet)).build());
-        g.set(13, It.of(Material.GOLD_INGOT).name("&a[💎] &7[Rank] &6Exceed").lore(rankHead("exceed") + "%nl%&6킬 특수 효과 &7- &eFirework (Red, White)%nl%&e[💎] &6Rank Exceed 달성 룰렛%nl%&esethome 개수 증가 &7(1 → 2)%nl%&a[💎] &6Exceed &7칭호"
+        g.set(13, It.of(Material.GOLD_INGOT).name("&a[💎] &7[Rank] &6Exceed").lore(rankHead("exceed") + "%nl%&6킬 특수 효과 &7- &eFirework (Red, White)%nl%&esethome 개수 증가 &7(1 → 2)%nl%&a[💎] &6Exceed &7칭호"
                 + perkLines("exceed") + (d.ranks.contains("exceed") ? done : notYet)).build());
-        g.set(14, It.of(Material.DIAMOND).name("&4[💎] &7[Rank] &cPeerless").lore(rankHead("peerless") + "%nl%&6킬 특수 효과 &7- &6Explosion%nl%&4[💎] &cRank Peerless 달성 룰렛%nl%&esethome 개수 증가 &7(1 → 3)%nl%&a&l닉네임 색상 변경권 &c&l(Red)%nl%&4[💎] &cPeerless &7칭호"
+        g.set(14, It.of(Material.DIAMOND).name("&4[💎] &7[Rank] &cPeerless").lore(rankHead("peerless") + "%nl%&6킬 특수 효과 &7- &6Explosion%nl%&esethome 개수 증가 &7(1 → 3)%nl%&a&l닉네임 색상 변경권 &c&l(Red)%nl%&4[💎] &cPeerless &7칭호"
                 + perkLines("peerless") + (d.ranks.contains("peerless") ? done : notYet)).build());
         g.set(15, It.of(Material.NETHERITE_INGOT).name("<b><gradient:" + RankModule.ULTIMATE_COLORS + "><italic:false>[👑] [Rank] Ultimate</gradient></b>").lore(rankHead("ultimate")
                 + "%nl%&6킬 특수 효과 &7- <b><gradient:" + RankModule.ULTIMATE_COLORS + ">Ultimate</gradient></b>%nl%<b><gradient:" + RankModule.ULTIMATE_COLORS + ">[👑] Ultimate</gradient></b> &7칭호%nl%&e오버 로드 해제%nl%&e서버가 꽉 차도 &f예약 입장%nl%&eUltimate 입장 메시지"

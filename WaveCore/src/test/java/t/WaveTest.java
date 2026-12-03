@@ -5027,4 +5027,56 @@ public class WaveTest {
         p.performCommand("경매 등록 30000 72");
         dumpChat(p, "today_auction.jsonl");
     }
+
+    private static void dumpComponent(net.kyori.adventure.text.Component c, String file) {
+        String dir = System.getProperty("snapshot.dir");
+        if (dir == null) return;
+        try {
+            java.nio.file.Files.createDirectories(java.nio.file.Path.of(dir));
+            java.nio.file.Files.writeString(java.nio.file.Path.of(dir, file),
+                    net.kyori.adventure.text.serializer.gson.GsonComponentSerializer.gson().serialize(c) + "\n");
+        } catch (java.io.IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    /** 입장 메시지 전부 미리보기 (-Dsnapshot.dir 이 있을 때만 파일을 남김) */
+    @Test
+    void joinMessagesPreview() {
+        PlayerMock p = server.addPlayer("Rich_01");
+        server.getScheduler().performTicks(5);
+        var d = plugin.store().get(p);
+        var core = plugin.module(kr.wave.core.module.CoreModule.class);
+        String nick = kr.wave.core.module.Module.nickName(d.nickColor, p.getName(), "&f");
+        var name = core.nameTag(p, nick);
+        // 기본
+        dumpComponent(Msg.c("&8[&a+&8] " + nick + "&f 님이 서버에 &a접속&f했습니다."), "join_basic.jsonl");
+        // OVER LORD
+        d.overlordClaimed.add(7);
+        d.joinStyle = "overlord";
+        var je = new org.bukkit.event.player.PlayerJoinEvent(p, net.kyori.adventure.text.Component.text("x"));
+        plugin.module(kr.wave.core.module.OverlordModule.class).onJoin(je);
+        assertTrue(Msg.plain(je.joinMessage()).contains("OVER LORD"));
+        dumpComponent(je.joinMessage(), "join_overlord.jsonl");
+        // 순위 (부의 제왕 · 킬의 제왕 × TOP 1 · 2 · 3 · Ranking)
+        int n = 0;
+        for (var cat : kr.wave.core.module.RankingModule.Cat.values()) for (int r : new int[]{1, 2, 3, 6}) {
+            dumpComponent(Msg.fill(kr.wave.core.module.RankingModule.joinLine(cat, r), "%name%", name), String.format("join_rank_%d.jsonl", n++));
+        }
+        // Ultimate
+        d.ranks.add("ultimate");
+        d.joinStyle = "ultimate";
+        je = new org.bukkit.event.player.PlayerJoinEvent(p, net.kyori.adventure.text.Component.text("x"));
+        plugin.module(kr.wave.core.module.RankModule.class).onJoin(je);
+        assertTrue(Msg.plain(je.joinMessage()).contains("ULTIMATE"));
+        dumpComponent(je.joinMessage(), "join_ultimate.jsonl");
+        // 입장 메시지 고르기 화면
+        p.performCommand("메뉴");
+        click(p, 22, ClickType.LEFT);
+        server.getScheduler().performTicks(2);
+        click(p, 32, ClickType.LEFT);
+        server.getScheduler().performTicks(2);
+        assertEquals("입장 메시지", title(p));
+        GuiSnapshot.save(p, "join_gui.json");
+    }
 }
