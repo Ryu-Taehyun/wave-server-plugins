@@ -447,7 +447,7 @@ public class RankingModule extends Module {
         // 부의 제왕 = 금색 계열, 킬의 제왕 = 빨간색 계열. 진한 색 → 밝은 색, 순위가 높을수록 화려하게
         if (c == Cat.MONEY) return switch (r) {
             case 1 -> "#FFB300:#FFD54F:#FFF3B0";   // 진금 → 금 → 연금
-            case 2 -> "#FFE082:#FFF8E1";           // 연금 → 크림
+            case 2 -> "#FFA000:#FFE082:#FFF8E1";   // 진한 호박 → 연금 → 크림
             case 3 -> "#E0A84A:#FFE0A3";           // 고금 → 연호박
             default -> "#C9AE5D:#E8DCA8";           // 바랜 금
         };
