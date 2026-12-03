@@ -298,18 +298,14 @@ def team_house(w, d, col, large):
     # 옥상 사다리 (맨 위층 북쪽 벽)
     for y in range(lv[-1] + 1, roof + 1):
         B.p(m, y, 1, "ladder[facing=south]")
-    # 1층: 보급 상자 · 작업대 / 2층: 침대 / 3층(대형): 상자 · 양조
-    for x in range(3, 9):
-        B.p(x, 1, 1, "chest[facing=south]")
+    # 1층: 큰 상자 4개 (북쪽 벽, 남쪽을 볼 때 서쪽 = right) · 통 · 모루 / 3층(대형): 상자 · 양조
+    for x in range(2, 10, 2):
+        B.p(x, 1, 1, "chest[facing=south,type=right]")
+        B.p(x + 1, 1, 1, "chest[facing=south,type=left]")
     for x in range(m + 2, m + 5):
         B.p(x, 1, 1, "barrel[facing=up]")
-    B.p(w - 2, 1, d - 3, "crafting_table")
-    B.p(w - 2, 1, d - 4, "furnace[facing=west]")
     B.p(w - 2, 1, d - 5, "anvil[facing=north]")
     f2 = lv[1]
-    for z in range(3, d - 3, 2):
-        B.p(w - 6, f2 + 1, z, f"{col}_bed[facing=east,part=foot]")
-        B.p(w - 5, f2 + 1, z, f"{col}_bed[facing=east,part=head]")
     B.bx(4, f2 + 1, d // 2 - 2, w - 9, f2 + 1, d // 2 + 2, f"{col}_carpet")
     if large:
         f3 = lv[2]
@@ -330,7 +326,7 @@ def team_house(w, d, col, large):
 
 # ================================================================ 반지하 개인집 (9x9, 내부 7x7, 평지붕)
 def personal_house(col):
-    """바닥 ly=0, 벽 1~4, 지붕 5 (= 필드 -1). 앞문 lz=8. 상자 · 침대 · 제작대 · 화로만, 가운데 비움"""
+    """바닥 ly=0, 벽 1~4, 지붕 5 (= 필드 -1). 앞문 lz=8. 큰 상자 4개만, 가운데 비움"""
     B = Stamp()
     B.bx(0, 0, 0, 8, 0, 8, "stone_bricks")
     B.bx(1, 0, 1, 7, 0, 7, "birch_planks")
@@ -347,12 +343,11 @@ def personal_house(col):
     for x, hg in ((4, "left"), (5, "right")):                       # 철문 2칸: 주인만 엶
         B.p(x, 1, 8, f"iron_door[facing=north,half=lower,hinge={hg}]")
         B.p(x, 2, 8, f"iron_door[facing=north,half=upper,hinge={hg}]")
-    B.p(3, 1, 1, "chest[facing=south,type=right]")   # 보관 상자 (큰 상자: 남쪽을 볼 때 서쪽 = right)
-    B.p(4, 1, 1, "chest[facing=south,type=left]")
-    B.p(6, 1, 1, f"{col}_bed[facing=north,part=head]")
-    B.p(6, 1, 2, f"{col}_bed[facing=north,part=foot]")
-    B.p(1, 1, 6, "furnace[facing=east]")
-    B.p(2, 1, 6, "crafting_table")
+    for x in (1, 3, 6):                               # 큰 상자 3개: 북쪽 벽 (남쪽을 볼 때 서쪽 = right)
+        B.p(x, 1, 1, "chest[facing=south,type=right]")
+        B.p(x + 1, 1, 1, "chest[facing=south,type=left]")
+    B.p(1, 1, 5, "chest[facing=east,type=left]")      # 큰 상자 1개: 서쪽 벽 (동쪽을 볼 때 북쪽 = left)
+    B.p(1, 1, 6, "chest[facing=east,type=right]")
     B.p(4, 4, 4, "lantern[hanging=true]")
     B.p(0, 1, 9, "stone_brick_wall")                  # 문 옆 등불 기둥
     B.p(0, 2, 9, "lantern")

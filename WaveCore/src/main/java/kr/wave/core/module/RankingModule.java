@@ -238,16 +238,24 @@ public class RankingModule extends Module {
         Player killer = victim.getKiller();
         if (killer == null || killer == victim) return;
         AltModule alt = plugin.module(AltModule.class);
-        if (alt != null && alt.sameNetwork(killer.getUniqueId(), victim.getUniqueId())) return;
+        if (alt != null && alt.sameNetwork(killer.getUniqueId(), victim.getUniqueId())) {
+            Msg.actionBar(killer, "&7같은 곳(IP)에서 접속한 계정 처치는 처치 순위에 들어가지 않습니다.");
+            return;
+        }
         String key = killer.getUniqueId() + ">" + victim.getUniqueId();
         long now = System.currentTimeMillis();
         Long last = recentKill.get(key);
-        if (last != null && now - last < 10 * 60_000L) return;
+        if (last != null && now - last < 10 * 60_000L) {
+            Msg.actionBar(killer, "&7같은 상대를 10분 안에 다시 처치하면 처치 순위에 들어가지 않습니다.");
+            return;
+        }
         recentKill.put(key, now);
         if (recentKill.size() > 5000) recentKill.values().removeIf(t -> now - t > 10 * 60_000L);
         PlayerData d = data(killer);
         d.kills++;
         plugin.store().saveAuto(d);
+        put(d);   // 순위에 바로 반영 (기다리지 않음)
+        resort();
         AchievementModule.pvpKill(plugin, killer);
     }
 

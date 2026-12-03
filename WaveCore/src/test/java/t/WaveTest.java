@@ -4089,6 +4089,7 @@ public class WaveTest {
             server.getPluginManager().callEvent(new org.bukkit.event.entity.PlayerDeathEvent(v, org.bukkit.damage.DamageSource.builder(org.bukkit.damage.DamageType.PLAYER_ATTACK).withCausingEntity(k).withDirectEntity(k).build(), new java.util.ArrayList<>(), 0, null));
         }
         assertEquals(1, plugin.store().get(k).kills);
+        assertTrue(rm.rankOf(kr.wave.core.module.RankingModule.Cat.KILLS, k.getUniqueId()) > 0, "처치 순위에 바로 반영");
         PlayerMock twin = joinFrom("Twin", "10.1.1.1");   // R1 과 같은 곳
         server.getScheduler().performTicks(2);
         twin.setKiller(k);
