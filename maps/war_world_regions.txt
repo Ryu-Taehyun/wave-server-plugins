@@ -1,7 +1,7 @@
 # 집전 월드 WorldGuard 구역 (기준점 = 붙여넣을 때 서 있던 자리 = 중앙 광장 한가운데 땅 위)
 # 좌표는 기준점에서의 상대값. 실제 좌표 = 기준점 + 상대값 → //pos1, //pos2 로 잡고 /rg define
 # 이름	pos1(x,y,z)	pos2(x,y,z)	권장 플래그
-protect	-62,-17,-204	62,26,-150	pvp deny, build deny, 우선순위 10 (WaveCore: 전투 중 진입 금지 · 스킬 금지)
+protect	-62,-129,-204	62,254,-150	pvp deny, build deny, use · interact · chest-access allow, 우선순위 10 (WaveCore: 전투 중 진입 금지 · 스킬 금지)
 team_1_yard	-169,-17,-204	-138,26,-169	pvp allow
 team_1_house	-165,0,-197	-143,10,-183	pvp allow, 우선순위 5 (집 안 판정용)
 team_2_yard	-134,-17,-204	-103,26,-169	pvp allow

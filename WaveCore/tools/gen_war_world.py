@@ -410,8 +410,8 @@ box(MX - 5, G + 7, 51, MX + 5, G + 7, 51, "cyan_wool")
 box(MX - 5, G + 7, 54, MX + 5, G + 7, 54, "cyan_wool")
 sign(MX - 9, G + 1, 61, ["입장", "↓ 집전 구역", "PVP 시작", ""], 0, "dark_red")
 sign(MX, G + 1, 49, ["안전 스폰", "PVP 금지", "상점 · 수리 · 창고", ""], 0, "dark_aqua")
-regions.append(("protect", SX0 - 2,   # WaveCore protect-region: 전투 중 진입 금지
-                0, SZ0 - 2, SX1 + 2, H - 1, SZ1 + 2))
+# WaveCore protect-region (전투 중 진입 금지). 높이는 월드 전체: 발밑 Y65 에서 붙이면 Y -64 ~ 319
+regions.append(("protect", SX0 - 2, G + 1 - (65 + 64), SZ0 - 2, SX1 + 2, G + 1 + (319 - 65), SZ1 + 2))
 
 
 # ================================================================ 팀집 T1~T12 (위아래 6개씩)
@@ -888,7 +888,7 @@ def write(out):
 
 def write_regions(out):
     ox, oy, oz = ORIGIN
-    flags = {"protect": "pvp deny, build deny, 우선순위 10 (WaveCore: 전투 중 진입 금지 · 스킬 금지)"}
+    flags = {"protect": "pvp deny, build deny, use · interact · chest-access allow, 우선순위 10 (WaveCore: 전투 중 진입 금지 · 스킬 금지)"}
     with open(out, "w") as f:
         f.write("# 집전 월드 WorldGuard 구역 (기준점 = 붙여넣을 때 서 있던 자리 = 중앙 광장 한가운데 땅 위)\n")
         f.write("# 좌표는 기준점에서의 상대값. 실제 좌표 = 기준점 + 상대값 → //pos1, //pos2 로 잡고 /rg define\n")
