@@ -4979,4 +4979,52 @@ public class WaveTest {
         pd.ranks.addAll(java.util.List.of(ranks));
         return pd;
     }
+
+    /** 오늘 바뀐 화면 미리보기용 (-Dsnapshot.dir 이 있을 때만 파일을 남김) */
+    @Test
+    void todayPreview() {
+        PlayerMock p = server.addPlayer("Rich_01");
+        PlayerMock watcher = server.addPlayer("Watcher");
+        server.getScheduler().performTicks(5);
+        var d = plugin.store().get(p);
+        d.exMoneyTotal = 520_000;
+        d.money = 1_250_000;
+        d.exMoney = 3_400;
+        d.level = 34;
+        d.mailbox.clear();
+        server.getScheduler().performTicks(60);   // 승급 · 주간 우편
+        assertTrue(d.mailbox.stream().anyMatch(it -> Msg.name(it).contains("캐시 수표") && it.getItemMeta().lore().stream().anyMatch(l -> Msg.plain(l).contains("30000"))), "한 번에 Ultimate 까지 올라도 Ultimate 금액(30,000)");
+        dumpChat(p, "today_p_login.jsonl");
+        // 서버 메뉴 (Ultimate 플레이어)
+        p.performCommand("메뉴");
+        GuiSnapshot.save(p, "today_menu.json");
+        // 킬 특수 효과 · 칭호 · 오버 로드
+        click(p, 22, ClickType.LEFT);
+        server.getScheduler().performTicks(2);
+        click(p, 14, ClickType.LEFT);
+        server.getScheduler().performTicks(2);
+        GuiSnapshot.save(p, "today_killfx.json");
+        p.closeInventory();
+        p.performCommand("오버로드");
+        GuiSnapshot.save(p, "today_overlord.json");
+        p.closeInventory();
+        // 입장 메시지 · 출석 보너스
+        var join = new org.bukkit.event.player.PlayerJoinEvent(p, net.kyori.adventure.text.Component.text("x"));
+        join.joinMessage(net.kyori.adventure.text.Component.text("x"));
+        plugin.module(kr.wave.core.module.RankModule.class).onJoin(join);
+        try {
+            java.nio.file.Files.createDirectories(java.nio.file.Path.of(System.getProperty("snapshot.dir", "target/snap")));
+            java.nio.file.Files.writeString(java.nio.file.Path.of(System.getProperty("snapshot.dir", "target/snap"), "today_join.jsonl"),
+                    net.kyori.adventure.text.serializer.gson.GsonComponentSerializer.gson().serialize(join.joinMessage()) + "\n");
+        } catch (java.io.IOException e) {
+            throw new RuntimeException(e);
+        }
+        d.attendDay = "";
+        plugin.module(kr.wave.core.module.AttendanceModule.class).check(p, java.time.LocalDate.now());
+        dumpChat(p, "today_attend.jsonl");
+        // 경매 우대: 등록 메시지
+        p.getInventory().setItemInMainHand(new ItemStack(Material.DIAMOND, 16));
+        p.performCommand("경매 등록 30000 72");
+        dumpChat(p, "today_auction.jsonl");
+    }
 }

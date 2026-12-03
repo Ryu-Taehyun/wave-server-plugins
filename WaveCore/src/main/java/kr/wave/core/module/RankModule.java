@@ -140,12 +140,12 @@ public class RankModule extends Module {
                 d.titles.add("peerless");
                 mail.send(p.getUniqueId(), Items.nickPaper("red", "Peerless 랭크 달성 보상입니다."));
             }
-            weeklyMail(p, d);
             if (total >= RankPerks.cash("ultimate") && !d.ranks.contains("ultimate")) {
                 rankUp(p, "ultimate");
                 d.titles.add("ultimate");
                 if (d.joinStyle.equals("basic")) d.joinStyle = "ultimate";   // 받으면 바로 사용 (이미 고른 입장 메시지가 있으면 그대로, 프로필 → 입장 메시지에서 바꿀 수 있음)
             }
+            weeklyMail(p, d);   // 승급을 모두 마친 뒤: 그 순간 가장 높은 랭크의 금액
         }
     }
 
