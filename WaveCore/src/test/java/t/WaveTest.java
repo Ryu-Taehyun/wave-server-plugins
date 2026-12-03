@@ -135,7 +135,7 @@ public class WaveTest {
         assertTrue(d.ranks.contains("ace"));
         assertTrue(d.ranks.contains("supreme"));
         assertFalse(d.ranks.contains("exceed"));
-        assertEquals(3, d.mailbox.size(), "Ace 보상 2 + Supreme 룰렛 1");
+        assertEquals(4, d.mailbox.size(), "Ace 보상 2 + Supreme 룰렛 1 + Supreme 주간 우편 1");
     }
 
     @Test
@@ -1902,14 +1902,14 @@ public class WaveTest {
         var ol = plugin.module(kr.wave.core.module.OverlordModule.class);
         // 잠김
         d.exMoneyTotal = 900_000;
-        assertEquals(0, ol.insignias(d), "Peerless 전에는 잠김");
+        assertEquals(0, ol.insignias(d), "Ultimate 전에는 잠김");
         assertTrue(p.performCommand("오버로드"));
         assertEquals("Over Lord", title(p));
         click(p, 11, ClickType.LEFT);
         assertTrue(d.overlordClaimed.isEmpty());
-        // Peerless + 200,000 + 75,000 x 3 = 휘장 3개
-        d.ranks.add("peerless");
-        d.exMoneyTotal = 200_000 + 75_000 * 3 + 10;
+        // Ultimate + 500,000 + 75,000 x 3 = 휘장 3개
+        d.ranks.add("ultimate");
+        d.exMoneyTotal = 500_000 + 75_000 * 3 + 10;
         assertEquals(3, ol.insignias(d));
         long money = d.money;
         p.performCommand("오버로드");
@@ -1929,7 +1929,7 @@ public class WaveTest {
         click(p, 14, ClickType.LEFT);   // ★4 휘장 부족
         assertFalse(d.overlordClaimed.contains(4));
         // 휘장 10개
-        d.exMoneyTotal = 200_000 + 75_000 * 10;
+        d.exMoneyTotal = 500_000 + 75_000 * 10;
         for (int sl : new int[]{14, 15, 20, 21, 22, 23, 24}) {
             p.performCommand("오버로드");
             click(p, sl, ClickType.LEFT);
@@ -4822,12 +4822,12 @@ public class WaveTest {
         PlayerMock watcher = server.addPlayer("UltiWatcher");
         server.getScheduler().performTicks(5);
         var d = plugin.store().get(p);
-        d.exMoneyTotal = kr.wave.core.module.RankModule.ULTIMATE_CASH - 1;
+        d.exMoneyTotal = kr.wave.core.util.RankPerks.cash("ultimate") - 1;
         server.getScheduler().performTicks(25);
         assertFalse(d.ranks.contains("ultimate"), "400,000 미만은 아님");
         assertTrue(d.ranks.contains("peerless"), "그 아래 랭크는 받음");
         dumpChat(watcher, "ult_drop.jsonl");
-        d.exMoneyTotal = kr.wave.core.module.RankModule.ULTIMATE_CASH;
+        d.exMoneyTotal = kr.wave.core.util.RankPerks.cash("ultimate");
         server.getScheduler().performTicks(25);
         assertTrue(d.ranks.contains("ultimate") && d.ranks.contains("peerless"), "Peerless 도 가지고 있어 오버 로드도 열림");
         assertTrue(d.titles.contains("ultimate"));
@@ -4839,7 +4839,7 @@ public class WaveTest {
         assertFalse(d.mailbox.stream().anyMatch(it -> Msg.name(it).contains("룰렛 키") || Msg.name(it).contains("Gradient Gold")), "룰렛 키 · Gradient Gold 닉네임 색상권은 없음");
         server.getScheduler().performTicks(25);
         assertEquals(1, d.mailbox.stream().filter(it -> Msg.name(it).contains("캐시 수표")).count(), "같은 주에는 한 번만");
-        d.ultimateWeek = "2000-01-03";
+        d.rankMailWeek = "2000-01-03";
         server.getScheduler().performTicks(25);
         assertEquals(2, d.mailbox.stream().filter(it -> Msg.name(it).contains("캐시 수표")).count(), "다음 주에 또 한 통");
         String chat = dumpChat(watcher, "ult_rank.jsonl");
@@ -4922,5 +4922,61 @@ public class WaveTest {
         g.auctions.get(0).endsAt = 1;
         plugin.module(kr.wave.core.module.AuctionModule.class).settle();
         assertEquals(98_000, d.money, "Ultimate 판매자 수수료 2%");
+    }
+
+    @Test
+    void rankThresholdsAndPerksByRank() {
+        assertEquals(25_000, kr.wave.core.util.RankPerks.cash("ace"));
+        assertEquals(50_000, kr.wave.core.util.RankPerks.cash("supreme"));
+        assertEquals(125_000, kr.wave.core.util.RankPerks.cash("exceed"));
+        assertEquals(250_000, kr.wave.core.util.RankPerks.cash("peerless"));
+        assertEquals(500_000, kr.wave.core.util.RankPerks.cash("ultimate"));
+        PlayerMock p = server.addPlayer("PerkMan");
+        server.getScheduler().performTicks(5);
+        var d = plugin.store().get(p);
+        d.ranks.clear();
+        var at = plugin.module(kr.wave.core.module.AttendanceModule.class);
+        long base = at.reward(1);
+        // 랭크별 출석 보너스: 없음 → Ace 5 → Supreme 10 → Exceed 15 → Peerless 20 → Ultimate 30
+        int[] pct = {0, 5, 10, 15, 20, 30};
+        String[] ranks = {null, "ace", "supreme", "exceed", "peerless", "ultimate"};
+        for (int i = 0; i < ranks.length; i++) {
+            d.ranks.clear();
+            if (ranks[i] != null) d.ranks.add(ranks[i]);
+            d.attendDay = "";
+            long before = d.money;
+            at.check(p, java.time.LocalDate.now());
+            assertEquals(base + base * pct[i] / 100, d.money - before, "출석 " + ranks[i]);
+        }
+        // 업적 보너스는 Supreme 부터
+        assertEquals(0, kr.wave.core.util.RankPerks.of(plainData("ace"), "achievement-bonus-percent", 0));
+        assertEquals(5, kr.wave.core.util.RankPerks.of(plainData("exceed"), "achievement-bonus-percent", 0), "Exceed 5");
+        assertEquals(10, kr.wave.core.util.RankPerks.of(plainData("peerless"), "achievement-bonus-percent", 0));
+        // 경매: 수수료 5 5 4 3 3 2, 동시 5 6 7 8 9 10
+        int[] fee = {5, 5, 4, 3, 3, 2};
+        int[] slots = {5, 6, 7, 8, 9, 10};
+        for (int i = 0; i < ranks.length; i++) {
+            var pd = ranks[i] == null ? plainData() : plainData(ranks[i]);
+            assertEquals(fee[i], kr.wave.core.util.RankPerks.of(pd, "auction-fee-percent", 5), "수수료 " + ranks[i]);
+            assertEquals(slots[i], kr.wave.core.util.RankPerks.of(pd, "auction-slots", 5), "동시 " + ranks[i]);
+        }
+        // 주간 우편은 그 랭크 자체의 값: Ace 없음, Supreme 5,000 … Ultimate 30,000
+        assertEquals(0, kr.wave.core.util.RankPerks.exact("ace", "weekly-cash"));
+        assertEquals(5_000, kr.wave.core.util.RankPerks.exact("supreme", "weekly-cash"));
+        assertEquals(30_000, kr.wave.core.util.RankPerks.exact("ultimate", "weekly-cash"));
+        // 자동 승급 기준
+        d.ranks.clear();
+        d.exMoneyTotal = 249_999;
+        server.getScheduler().performTicks(25);
+        assertTrue(d.ranks.contains("exceed") && !d.ranks.contains("peerless"), "250,000 미만은 Peerless 아님");
+        d.exMoneyTotal = 250_000;
+        server.getScheduler().performTicks(25);
+        assertTrue(d.ranks.contains("peerless") && !d.ranks.contains("ultimate"));
+    }
+
+    private static PlayerData plainData(String... ranks) {
+        var pd = new PlayerData(java.util.UUID.randomUUID());
+        pd.ranks.addAll(java.util.List.of(ranks));
+        return pd;
     }
 }

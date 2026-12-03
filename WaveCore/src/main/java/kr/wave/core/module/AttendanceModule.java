@@ -64,7 +64,7 @@ public class AttendanceModule extends Module {
         d.attendDay = t;
         int cycle = Math.floorMod(d.attendStreak - 1, 7) + 1;
         long money = reward(d.attendStreak);
-        long bonus = d.ranks.contains("ultimate") ? money * plugin.getConfig().getLong("ultimate.attendance-bonus-percent", 30) / 100 : 0;
+        long bonus = money * kr.wave.core.util.RankPerks.of(d, "attendance-bonus-percent", 0) / 100;
         money += bonus;
         d.money += money;
         d.moneyTotal += money;
@@ -74,7 +74,7 @@ public class AttendanceModule extends Module {
         Msg.send(p, " ");
         Msg.send(p, TAG + "&f오늘 출석 완료! &7(" + d.attendStreak + "일 연속 · 누적 " + d.attendTotal + "일)");
         Msg.send(p, "   &7" + bar(cycle) + " &e" + cycle + "/7일차");
-        Msg.send(p, "   &7보상 : &e" + Msg.num(money) + "원" + (bonus > 0 ? " <gradient:" + RankModule.ULTIMATE_COLORS + ">(Ultimate +" + Msg.num(bonus) + ")</gradient>" : "") + (cycle == 7 ? " &6&l+ 7일 보너스!" : " &8(내일 " + Msg.num(reward(d.attendStreak + 1)) + "원)"));
+        Msg.send(p, "   &7보상 : &e" + Msg.num(money) + "원" + (bonus > 0 ? " &6(랭크 보너스 +" + Msg.num(bonus) + ")" : "") + (cycle == 7 ? " &6&l+ 7일 보너스!" : " &8(내일 " + Msg.num(reward(d.attendStreak + 1)) + "원)"));
         if (title) Msg.send(p, "   &6칭호 획득 : &e&l[💦] 파수꾼 &7(/메뉴 → 칭호)");
         Msg.send(p, " ");
         Msg.sound(p, cycle == 7 ? "ui.toast.challenge_complete" : "entity.player.levelup", 0.6f, 1.4f);

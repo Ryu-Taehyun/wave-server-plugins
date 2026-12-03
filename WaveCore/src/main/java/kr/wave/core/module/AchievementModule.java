@@ -153,8 +153,9 @@ public class AchievementModule extends Module {
         return a == null ? null : a.title();
     }
 
-    private long cash(Tier t) {
+    private long cash(Tier t, PlayerData d) {
         double m = plugin.getConfig().getDouble("achievements.reward-multiplier", 1.0);
+        m *= 1 + kr.wave.core.util.RankPerks.of(d, "achievement-bonus-percent", 0) / 100.0;   // 랭크 보너스
         return Math.max(0, Math.round(t.cash() * m));
     }
 
@@ -303,7 +304,7 @@ public class AchievementModule extends Module {
             if (!d.achReached.contains(k) || d.achClaimed.contains(k)) continue;
             d.achClaimed.add(k);
             Tier t = a.tiers()[i];
-            long c = cash(t);
+            long c = cash(t, d);
             d.money += c;
             d.moneyTotal += c;
             total += c;
@@ -346,7 +347,7 @@ public class AchievementModule extends Module {
             else if (next == null) next = t;
             String mark = claimed ? "&a✔ " : reached ? "&6★ " : next == t ? "&e▶ " : "&8✘ ";
             String col = claimed ? "&a" : reached ? "&6" : next == t ? "&f" : "&7";
-            lore.add(mark + col + roman(i) + " &7· " + col + Msg.num(t.goal()) + " " + a.unit() + " &8→ &e" + Msg.num(cash(t)) + " 캐시"
+            lore.add(mark + col + roman(i) + " &7· " + col + Msg.num(t.goal()) + " " + a.unit() + " &8→ &e" + Msg.num(cash(t, d)) + " 캐시"
                     + (t.title() != null ? " &8+ &f칭호 " + t.title() : ""));
         }
         lore.add("");

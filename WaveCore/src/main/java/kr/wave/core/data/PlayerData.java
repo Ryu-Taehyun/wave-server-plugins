@@ -97,8 +97,8 @@ public class PlayerData {
     public String muteReason = "";
     /** 출석: 마지막 출석 날짜 · 연속 일수 · 총 일수 */
     public String attendDay = "";
-    /** Ultimate 주간 우편을 받은 주 (그 주 월요일 날짜) */
-    public String ultimateWeek = "";
+    /** 랭크 주간 우편을 받은 주 (그 주 월요일 날짜) */
+    public String rankMailWeek = "";
     public int attendStreak, attendTotal;
     /** 마지막 퇴장 시각 (환영 메시지용) */
     public long lastSeen;
@@ -185,7 +185,7 @@ public class PlayerData {
         muteUntil = y.getLong("mute-until");
         muteReason = y.getString("mute-reason", "");
         attendDay = y.getString("attend-day", "");
-        ultimateWeek = y.getString("ultimate-week", "");
+        rankMailWeek = y.getString("rank-mail-week", y.getString("ultimate-week", ""));
         attendStreak = y.getInt("attend-streak");
         attendTotal = y.getInt("attend-total");
         lastSeen = y.getLong("last-seen");
@@ -251,7 +251,7 @@ public class PlayerData {
         y.set("mute-until", muteUntil);
         y.set("mute-reason", muteReason);
         y.set("attend-day", attendDay);
-        y.set("ultimate-week", ultimateWeek);
+        y.set("rank-mail-week", rankMailWeek);
         y.set("attend-streak", attendStreak);
         y.set("attend-total", attendTotal);
         y.set("last-seen", lastSeen);

@@ -8,6 +8,7 @@ import kr.wave.core.util.Fx;
 import kr.wave.core.util.It;
 import kr.wave.core.util.Fanfare;
 import kr.wave.core.util.Msg;
+import kr.wave.core.util.RankPerks;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.FireworkEffect;
@@ -54,8 +55,6 @@ public class RankModule extends Module {
     }
 
     /** Ultimate: 금색 그라데이션 (Ace 의 연한 노랑과 구분되는 진한 금색) */
-    /** Ultimate 승급에 필요한 누적 유료 캐시 */
-    public static final long ULTIMATE_CASH = 400_000;
     public static final String ULTIMATE_COLORS = "#FFE259:#FFA751";
     public static final String ULTIMATE_LABEL = "<b><gradient:" + ULTIMATE_COLORS + ">[👑] Ultimate</gradient></b>";
 
@@ -117,32 +116,32 @@ public class RankModule extends Module {
             PlayerData d = data(p);
             long total = d.exMoneyTotal;
             MailModule mail = plugin.module(MailModule.class);
-            if (total >= 30000 && !d.ranks.contains("ace")) {
+            if (total >= RankPerks.cash("ace") && !d.ranks.contains("ace")) {
                 rankUp(p, "ace");
                 console("minecraft:team join ace " + p.getName());
                 d.titles.add("ace");
                 mail.send(p.getUniqueId(), new ItemStack(Material.NETHERITE_INGOT, 10));
                 mail.send(p.getUniqueId(), new ItemStack(Material.NETHERITE_UPGRADE_SMITHING_TEMPLATE, 10));
             }
-            if (total >= 70000 && !d.ranks.contains("supreme")) {
+            if (total >= RankPerks.cash("supreme") && !d.ranks.contains("supreme")) {
                 rankUp(p, "supreme");
                 console("minecraft:team join supreme " + p.getName());
                 d.titles.add("supreme");
                 mail.send(p.getUniqueId(), Items.supremeRoulette());
             }
-            if (total >= 130000 && !d.ranks.contains("exceed")) {
+            if (total >= RankPerks.cash("exceed") && !d.ranks.contains("exceed")) {
                 rankUp(p, "exceed");
                 console("minecraft:team join exceed " + p.getName());
                 d.titles.add("exceed");
             }
-            if (total >= 200000 && !d.ranks.contains("peerless")) {
+            if (total >= RankPerks.cash("peerless") && !d.ranks.contains("peerless")) {
                 rankUp(p, "peerless");
                 console("minecraft:team join peerles " + p.getName());
                 d.titles.add("peerless");
                 mail.send(p.getUniqueId(), Items.nickPaper("red", "Peerless 랭크 달성 보상입니다."));
             }
-            if (d.ranks.contains("ultimate")) weeklyMail(p, d);
-            if (total >= ULTIMATE_CASH && !d.ranks.contains("ultimate")) {
+            weeklyMail(p, d);
+            if (total >= RankPerks.cash("ultimate") && !d.ranks.contains("ultimate")) {
                 rankUp(p, "ultimate");
                 d.titles.add("ultimate");
                 if (d.joinStyle.equals("basic")) d.joinStyle = "ultimate";   // 받으면 바로 사용 (이미 고른 입장 메시지가 있으면 그대로, 프로필 → 입장 메시지에서 바꿀 수 있음)
@@ -184,17 +183,18 @@ public class RankModule extends Module {
         if (plugin.store().get(e.getPlayer().getUniqueId()).ranks.contains("ultimate")) e.allow();
     }
 
-    /** 이번 주 Ultimate 우편 (접속 중일 때 한 번): 캐시 수표 */
+    /** 이번 주 랭크 우편 (접속 중일 때 한 번): 가진 가장 높은 랭크의 캐시 수표 */
     private void weeklyMail(Player p, PlayerData d) {
+        String top = RankPerks.top(d);
+        long cash = top == null ? 0 : RankPerks.exact(top, "weekly-cash");
+        if (cash <= 0) return;
         String week = java.time.LocalDate.now().with(java.time.DayOfWeek.MONDAY).toString();
-        if (week.equals(d.ultimateWeek)) return;
-        d.ultimateWeek = week;
-        long cash = plugin.getConfig().getLong("ultimate.weekly-cash", 30_000);
-        if (cash > 0) {
-            plugin.module(MailModule.class).send(p.getUniqueId(), Items.check(cash, "Ultimate 주간 우편"));
-            Msg.send(p, "<b><gradient:" + ULTIMATE_COLORS + ">[ Ultimate ]</gradient></b> &f이번 주 Ultimate 우편이 도착했습니다! &7(캐시 수표 " + Msg.num(cash) + "원 · /우편함)");
-            Msg.sound(p, "entity.player.levelup", 0.6f, 1.6f);
-        }
+        if (week.equals(d.rankMailWeek)) return;
+        d.rankMailWeek = week;
+        String name = top.substring(0, 1).toUpperCase() + top.substring(1);
+        plugin.module(MailModule.class).send(p.getUniqueId(), Items.check(cash, name + " 주간 우편"));
+        Msg.send(p, "&e[ " + name + " ] &f이번 주 " + name + " 우편이 도착했습니다! &7(캐시 수표 " + Msg.num(cash) + "원 · /우편함)");
+        Msg.sound(p, "entity.player.levelup", 0.6f, 1.6f);
         plugin.store().save(d);
     }
 

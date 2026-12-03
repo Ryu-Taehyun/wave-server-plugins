@@ -23,7 +23,7 @@ import org.bukkit.inventory.ItemStack;
 import java.util.function.Supplier;
 
 /**
- * 오버 로드: Peerless 랭크 달성 후 유료 캐시 75,000 을 모을 때마다 휘장 1개, 휘장 수만큼 ★ 보상 수령
+ * 오버 로드: Ultimate 랭크 달성 후 유료 캐시 75,000 을 모을 때마다 휘장 1개, 휘장 수만큼 ★ 보상 수령
  */
 public class OverlordModule extends Module {
 
@@ -61,7 +61,7 @@ public class OverlordModule extends Module {
     /* ======================= 진행도 ======================= */
 
     private long start() {
-        return plugin.getConfig().getLong("overlord.start", 200_000);
+        return plugin.getConfig().getLong("overlord.start", kr.wave.core.util.RankPerks.cash("ultimate"));
     }
 
     private long per() {
@@ -69,10 +69,10 @@ public class OverlordModule extends Module {
     }
 
     public boolean unlocked(PlayerData d) {
-        return d.ranks.contains("peerless");
+        return d.ranks.contains("ultimate");
     }
 
-    /** 모은 휘장 수 (Peerless 달성 기준 금액 이후 75,000 유료 캐시마다 1개, 최대 10) */
+    /** 모은 휘장 수 (Ultimate 달성 기준 금액 이후 75,000 유료 캐시마다 1개, 최대 10) */
     public int insignias(PlayerData d) {
         if (!unlocked(d)) return 0;
         return (int) Math.max(0, Math.min(10, (d.exMoneyTotal - start()) / per()));
@@ -92,8 +92,8 @@ public class OverlordModule extends Module {
         int have = insignias(d);
         Gui g = new Gui(5, "&8&lOver Lord");
         It head = It.of(Material.PLAYER_HEAD).skull(p).name(TITLE)
-                .lore("", "&7Peerless 랭크 달성 시 해제됩니다.", "&775,000 유료 캐시 획득 시 휘장 한 개가 누적됩니다.", "",
-                        unlocked ? "&f상태 : &a해제됨" : "&f상태 : &c잠김 &7(Peerless 랭크 필요)",
+                .lore("", "&7Ultimate 랭크 달성 시 해제됩니다.", "&775,000 유료 캐시 획득 시 휘장 한 개가 누적됩니다.", "",
+                        unlocked ? "&f상태 : &a해제됨" : "&f상태 : &c잠김 &7(Ultimate 랭크 필요)",
                         "&f보유 휘장 : <gradient:#FFF176:#FFB732>" + "★".repeat(have) + "</gradient>&8" + "★".repeat(10 - have) + " &7(" + have + "/10)",
                         unlocked && have < 10 ? "&f다음 휘장까지 : &6" + Msg.num(untilNext(d)) + " &7유료 캐시" : "");
         if (unlocked) head.ench(Enchantment.UNBREAKING, 1);
@@ -102,7 +102,7 @@ public class OverlordModule extends Module {
             Star st = STARS[i];
             boolean claimed = d.overlordClaimed.contains(st.n());
             boolean ready = unlocked && have >= st.n() && !claimed;
-            String state = claimed ? "&a수령 완료" : ready ? "&e수령 가능" : !unlocked ? "&c잠김 (Peerless 랭크 필요)" : "&c휘장 " + st.n() + "개 필요 &7(보유 " + have + "개)";
+            String state = claimed ? "&a수령 완료" : ready ? "&e수령 가능" : !unlocked ? "&c잠김 (Ultimate 랭크 필요)" : "&c휘장 " + st.n() + "개 필요 &7(보유 " + have + "개)";
             It b = It.of(claimed ? Material.LIME_DYE : st.icon())
                     .name((claimed ? "&a" : ready ? "<gradient:#FFF176:#FFB732>" : "&7") + "★" + st.n() + (ready ? "</gradient>" : ""))
                     .lore("", st.name(), "", "&7상태 : " + state, ready ? "&e클릭하여 수령" : "");
@@ -120,7 +120,7 @@ public class OverlordModule extends Module {
             return;
         }
         if (!unlocked(d)) {
-            Msg.send(p, "&c오버 로드는 Peerless 랭크 달성 시 해제됩니다.");
+            Msg.send(p, "&c오버 로드는 Ultimate 랭크 달성 시 해제됩니다.");
             Gui.denySound(p);
             return;
         }

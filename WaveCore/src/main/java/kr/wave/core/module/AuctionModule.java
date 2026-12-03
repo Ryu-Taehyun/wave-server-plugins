@@ -8,6 +8,7 @@ import kr.wave.core.util.Dur;
 import kr.wave.core.util.Gui;
 import kr.wave.core.util.It;
 import kr.wave.core.util.Msg;
+import kr.wave.core.util.RankPerks;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -58,21 +59,17 @@ public class AuctionModule extends Module {
         return Math.max(0, Math.min(50, plugin.getConfig().getLong("auction.fee-percent", 5)));
     }
 
-    /** Ultimate 랭크 우대: 수수료 · 동시에 올릴 수 있는 개수 · 최대 시간 */
-    private static boolean vip(PlayerData d) {
-        return d.ranks.contains("ultimate");
-    }
-
+    /** 랭크 우대 (config ranks:): 수수료 · 동시에 올릴 수 있는 개수 · 최대 시간 */
     private long feePercent(PlayerData seller) {
-        return vip(seller) ? Math.max(0, Math.min(50, plugin.getConfig().getLong("auction.ultimate-fee-percent", 2))) : feePercent();
+        return Math.max(0, Math.min(50, RankPerks.of(seller, "auction-fee-percent", feePercent())));
     }
 
     private int maxPerPlayer(PlayerData d) {
-        return vip(d) ? plugin.getConfig().getInt("auction.ultimate-max-per-player", 10) : plugin.getConfig().getInt("auction.max-per-player", 5);
+        return (int) RankPerks.of(d, "auction-slots", plugin.getConfig().getInt("auction.max-per-player", 5));
     }
 
     private int maxHours(PlayerData d) {
-        return vip(d) ? Math.max(maxHours(), plugin.getConfig().getInt("auction.ultimate-max-hours", 72)) : maxHours();
+        return (int) Math.max(maxHours(), RankPerks.of(d, "auction-max-hours", 0));
     }
 
     /** 다음 입찰의 최소 금액 */
@@ -300,7 +297,7 @@ public class AuctionModule extends Module {
             g.set(9 + i, display(a, p), e -> click(p, a, e.getClick(), pg));
         }
         g.set(4, It.of(Material.GOLDEN_HELMET).name("&6&l경매 사용법").lore("&7아이템을 들고 &f/경매 등록 [시작가] [시간] &7으로 올립니다.",
-                "&7가장 높게 부른 사람이 마감 때 가져갑니다.", "&7밀리면 입찰금은 바로 돌려받습니다.", "&7판매자 수수료 &f" + feePercent(data(p)) + "%" + (vip(data(p)) ? "" : " &8(Ultimate 랭크 " + plugin.getConfig().getLong("auction.ultimate-fee-percent", 2) + "%)"), "",
+                "&7가장 높게 부른 사람이 마감 때 가져갑니다.", "&7밀리면 입찰금은 바로 돌려받습니다.", "&7판매자 수수료 &f" + feePercent(data(p)) + "%" + " &8(랭크가 오를수록 낮아짐 · Ultimate " + RankPerks.exact("ultimate", "auction-fee-percent") + "%)", "",
                 "&e좌클릭: 최소 금액으로 입찰  &c우클릭: 내 경매 취소").build());
         g.set(g.last() + 5, It.of(Material.SUNFLOWER).name("&6보유 캐시 : &e" + Msg.num(data(p).money) + "원").lore("&7진행 중인 경매: &f" + all.size() + "개").build());
         g.pages(p, pg, pages, n -> later(1, () -> open(p, n)))
