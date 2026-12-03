@@ -2005,7 +2005,7 @@ public class WaveTest {
         var je = new org.bukkit.event.player.PlayerJoinEvent(p, net.kyori.adventure.text.Component.text("x"));
         ol.onJoin(je);
         String joinSeen = Msg.plain(je.joinMessage());
-        assertTrue(joinSeen.contains("OVER LORD") && joinSeen.contains("Lord") && joinSeen.contains("님이 강림하셨습니다"), joinSeen);
+        assertTrue(joinSeen.contains("OVER LORD") && joinSeen.contains("Lord") && joinSeen.contains("님이 접속했습니다"), joinSeen);
         assertFalse(obfuscatedText(je.joinMessage(), "Lord", false), "이름이 깨지지 않음");
         // 랭크 메뉴에 오버 로드 버튼
         p.performCommand("메뉴");
@@ -3942,7 +3942,7 @@ public class WaveTest {
         server.getScheduler().performTicks(2);
         assertEquals("입장 메시지", title(lord));
         String all = allText(lord.getOpenInventory().getTopInventory());
-        assertTrue(all.contains("OVER LORD") && all.contains("님이 강림하셨습니다") && all.contains("부의 제왕 1위") && all.contains("사용 중"), all);
+        assertTrue(all.contains("OVER LORD") && all.contains("님이 접속했습니다") && all.contains("부의 제왕 1위") && all.contains("사용 중"), all);
         var linv = lord.getOpenInventory().getTopInventory();
         assertEquals(Material.PAPER, linv.getItem(10).getType());
         assertEquals(Material.GOLDEN_HELMET, linv.getItem(11).getType());
@@ -4089,8 +4089,8 @@ public class WaveTest {
         plugin.store().get(ps.get(11)).joinStyle = "ranking";
         plugin.store().get(ps.get(5)).joinStyle = "ranking";
         String join = joinLine(ps.get(11));
-        assertTrue(join.contains("[👑 부의 제왕 1위]") && join.contains("R12") && !join.contains("접속했습니다"), "기본 줄을 바꿔 씀: " + join);
-        assertTrue(join.contains("님이 입장했습니다.") && !join.contains("!"), "느낌표 대신 마침표: " + join);
+        assertTrue(join.contains("👑 부의 제왕 1위 | R12님이 접속했습니다.") && !join.contains("[") && !join.contains("서버에"), "기본 줄을 바꿔 씀: " + join);
+        assertTrue(!join.contains("!"), "느낌표 대신 마침표: " + join);
         // 4~10위는 Ranking #순위
         var jl = Msg.c(kr.wave.core.module.RankingModule.joinLine(kr.wave.core.module.RankingModule.Cat.MONEY, 1).replace("%name%", "X"));
         assertTrue(net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().serialize(jl).contains("<bold>"), "태그는 굵게");
@@ -4106,9 +4106,9 @@ public class WaveTest {
         };
         walk[0].accept(full, false);
         String bt = String.join("", boldTexts);
-        assertTrue(bt.contains("부의") && !bt.contains("NAMEX") && !bt.contains("입장"), "굵은 글자: " + bt);
+        assertTrue(bt.contains("부의") && !bt.contains("NAMEX") && !bt.contains("접속"), "굵은 글자: " + bt);
         String join7 = joinLine(ps.get(5));
-        assertTrue(join7.contains("[★ 부의 제왕 7위]") && join7.contains("R6"), join7);
+        assertTrue(join7.contains("★ 부의 제왕 7위 | R6님이 접속했습니다.") && !join7.contains("["), join7);
         // 보상: 미리보기 -> 확인
         drain(admin);
         assertTrue(admin.performCommand("순위 보상"));
@@ -4136,8 +4136,8 @@ public class WaveTest {
         assertEquals("S1", season);
         String tkey = kr.wave.core.module.RankingModule.titleKey(season, kr.wave.core.module.RankingModule.Cat.MONEY, 1);
         assertTrue(top.titles.contains(tkey), top.titles.toString());
-        assertEquals("[👑] S1 부의 제왕 1위", Msg.plainOf(kr.wave.core.module.RankingModule.titleText(tkey)));
-        assertEquals("[★] S1 킬의 제왕 4위", Msg.plainOf(kr.wave.core.module.RankingModule.titleText(kr.wave.core.module.RankingModule.titleKey("S1", kr.wave.core.module.RankingModule.Cat.KILLS, 4))));
+        assertEquals("👑 S1 부의 제왕 1위", Msg.plainOf(kr.wave.core.module.RankingModule.titleText(tkey)));
+        assertEquals("★ S1 킬의 제왕 4위", Msg.plainOf(kr.wave.core.module.RankingModule.titleText(kr.wave.core.module.RankingModule.titleKey("S1", kr.wave.core.module.RankingModule.Cat.KILLS, 4))));
         assertTrue(plugin.store().get(ps.get(5)).titles.stream().anyMatch(tk -> Msg.plainOf(String.valueOf(kr.wave.core.module.RankingModule.titleText(tk))).contains("S1 부의 제왕 7위")));
         PlayerMock champ = ps.get(11);
         top.titles.add("ace");
@@ -4832,7 +4832,7 @@ public class WaveTest {
         assertTrue(d.ranks.contains("ultimate") && d.ranks.contains("peerless"), "Peerless 도 가지고 있어 오버 로드도 열림");
         assertTrue(d.titles.contains("ultimate"));
         assertTrue(plugin.module(kr.wave.core.module.OverlordModule.class).unlocked(d));
-        assertEquals("ultimate", d.joinStyle, "입장 메시지는 받으면 바로 Ultimate");
+        assertEquals("basic", d.joinStyle, "승급해도 입장 메시지는 자동으로 바꾸지 않음 (프로필에서 고름)");
         server.getScheduler().performTicks(25);
         long checks = d.mailbox.stream().filter(it -> Msg.name(it).contains("캐시 수표")).count();
         assertEquals(1, checks, "이번 주 우편 1통");
@@ -4893,9 +4893,10 @@ public class WaveTest {
         // 입장 메시지
         var join = new org.bukkit.event.player.PlayerJoinEvent(p, net.kyori.adventure.text.Component.text("x"));
         join.joinMessage(net.kyori.adventure.text.Component.text("x"));   // (진짜 첫 접속 처리는 따로 비움)
+        d.joinStyle = "ultimate";   // 프로필 → 입장 메시지에서 고른 상태
         assertEquals("ultimate", plugin.module(kr.wave.core.module.RankingModule.class).resolveJoin(p));
         plugin.module(kr.wave.core.module.RankModule.class).onJoin(join);
-        assertTrue(Msg.plain(join.joinMessage()).contains("ULTIMATE") && Msg.plain(join.joinMessage()).contains("UltiPlayer"), Msg.plain(join.joinMessage()));
+        assertTrue(Msg.plain(join.joinMessage()).contains("[👑] Ultimate | UltiPlayer님이 접속했습니다."), Msg.plain(join.joinMessage()));
         // 출석 +30%
         var at = plugin.module(kr.wave.core.module.AttendanceModule.class);
         long base = at.reward(1);
@@ -5068,7 +5069,7 @@ public class WaveTest {
         d.joinStyle = "ultimate";
         je = new org.bukkit.event.player.PlayerJoinEvent(p, net.kyori.adventure.text.Component.text("x"));
         plugin.module(kr.wave.core.module.RankModule.class).onJoin(je);
-        assertTrue(Msg.plain(je.joinMessage()).contains("ULTIMATE"));
+        assertTrue(Msg.plain(je.joinMessage()).contains("[👑] Ultimate | Rich_01님이 접속했습니다."), Msg.plain(je.joinMessage()));
         dumpComponent(je.joinMessage(), "join_ultimate.jsonl");
         // 입장 메시지 고르기 화면
         p.performCommand("메뉴");
@@ -5078,5 +5079,11 @@ public class WaveTest {
         server.getScheduler().performTicks(2);
         assertEquals("입장 메시지", title(p));
         GuiSnapshot.save(p, "join_gui.json");
+        // Ultimate 입장 메시지를 프로필에서 고름
+        d.joinStyle = "basic";
+        click(p, 12, ClickType.LEFT);
+        server.getScheduler().performTicks(2);
+        assertEquals("ultimate", d.joinStyle, "프로필 → 입장 메시지에서 Ultimate 선택");
+        assertTrue(allText(p.getOpenInventory().getTopInventory()).contains("[👑] Ultimate | Rich_01님이 접속했습니다."));
     }
 }

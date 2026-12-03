@@ -47,6 +47,8 @@ public class OverlordModule extends Module {
     };
     private static final int[] SLOTS = {11, 12, 13, 14, 15, 20, 21, 22, 23, 24};
 
+    public static final String OVERLORD_TITLE = "<b><gradient:#FFF176:#FFB732>👑 OVER LORD</gradient></b>";
+
     public OverlordModule(WaveCore plugin) {
         super(plugin);
     }
@@ -253,8 +255,7 @@ public class OverlordModule extends Module {
         net.kyori.adventure.text.Component name = core == null ? Msg.c(nickName(d.nickColor, p.getName(), "&f"))
                 : core.nameTag(p, nickName(d.nickColor, p.getName(), "&f"));
         // 한 줄: ✦ 👑 OVER LORD ✦  닉네임  님이 강림하셨습니다  (양옆 금빛 깜빡임)
-        e.joinMessage(Msg.fill("<gold><obf>D</obf></gold> <b><gradient:#FFF176:#FFB732>👑 OVER LORD</gradient></b> <dark_gray>|</dark_gray> %name% "
-                + "<gradient:#FFE9A8:#FFB732>님이 강림하셨습니다.</gradient> <gold><obf>D</obf></gold>", "%name%", name));
+        e.joinMessage(Msg.fill(joinLine(OVERLORD_TITLE, "%name%", "<gradient:#FFE9A8:#FFB732>님이 접속했습니다.</gradient>"), "%name%", name));
         later(10, () -> {
             if (!p.isOnline()) return;
             // 강림 연출: 발밑 황금 원 + 빛기둥 + 왕관 고리, 모두에게 종소리와 액션바

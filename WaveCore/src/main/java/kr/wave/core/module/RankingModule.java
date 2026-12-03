@@ -267,19 +267,17 @@ public class RankingModule extends Module {
         return best == null ? null : Map.entry(best, bestRank);
     }
 
-    /** 입장 태그 (예: [👑 부의 제왕 1위]) */
+    /** 입장 태그 (예: 👑 부의 제왕 1위) */
     public static String joinTag(Cat c, int r) {
         String medal = medal(r);
-        return "<b><gradient:" + titleColors(c, r) + ">[" + medal + " " + c.titleName + " " + r + "위]</gradient></b>";
+        return "<b><gradient:" + titleColors(c, r) + ">" + medal + " " + c.titleName + " " + r + "위</gradient></b>";
     }
 
     /** 실제 입장 메시지 한 줄 (%name% 자리에 이름) */
     public static String joinLine(Cat c, int r) {
-        String tag = joinTag(c, r);
-        // 태그만 굵게 (닉네임 · "님이 입장했습니다" 는 원래 굵기)
-        if (r == 1) return "<color:" + c.to + "><obf>D</obf></color> " + tag + " %name% " + c.grad("님이 입장했습니다.") + " <color:" + c.to + "><obf>D</obf></color>";
-        if (r <= 3) return tag + " %name% " + c.grad("님이 입장했습니다.");
-        return tag + " %name% <gray>님이 입장했습니다.</gray>";
+        // 칭호 | 이름님이 접속했습니다. (1 · 2 · 3위는 순위 색, 4~10위는 회색)
+        String tail = r <= 3 ? c.grad("님이 접속했습니다.") : "<gray>님이 접속했습니다.</gray>";
+        return Module.joinLine(joinTag(c, r), "%name%", tail);
     }
 
     /**
@@ -419,7 +417,7 @@ public class RankingModule extends Module {
         return TITLE_PREFIX + season.replace("|", "/") + "|" + c.key + "|" + rank;
     }
 
-    /** 순위 칭호 키면 보이는 글자 (예: [👑] S7 부의 제왕 1위), 아니면 null */
+    /** 순위 칭호 키면 보이는 글자 (예: 👑 S7 부의 제왕 1위), 아니면 null */
     public static String titleText(String key) {
         if (key == null || !key.startsWith(TITLE_PREFIX)) return null;
         String[] p = key.split("\\|");
@@ -432,8 +430,8 @@ public class RankingModule extends Module {
             return null;
         }
         if (c == null) return null;
-        // 예: [👑] S7 부의 제왕 1위 (굵게, 순위별 그라데이션)
-        return "<b><gradient:" + titleColors(c, r) + ">[" + medal(r) + "] " + p[1] + " " + c.titleName + " " + r + "위</gradient></b>";
+        // 예: 👑 S7 부의 제왕 1위 (굵게, 순위별 그라데이션)
+        return "<b><gradient:" + titleColors(c, r) + ">" + medal(r) + " " + p[1] + " " + c.titleName + " " + r + "위</gradient></b>";
     }
 
     /** "S12" -> 12 (숫자가 없으면 0) */

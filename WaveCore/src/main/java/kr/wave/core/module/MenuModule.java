@@ -267,8 +267,8 @@ public class MenuModule extends Module {
         if (rk != null) rk.refreshOnline();
         var top = rk == null ? null : rk.bestTop10(p.getUniqueId());
         String nick = nickName(d.nickColor, p.getName(), "&f");
-        String basic = "&8[&a+&8] " + nick + "&f 님이 서버에 &a접속&f했습니다.";
-        String olLine = "<b><gradient:#FFF176:#FFB732>👑 OVER LORD</gradient></b> <dark_gray>|</dark_gray> " + nick + " <gradient:#FFE9A8:#FFB732>님이 강림하셨습니다.</gradient>";
+        String basic = joinLine(plugin.module(CoreModule.class).basicJoinTitle(p, d), nick, TAIL_PLAIN);
+        String olLine = joinLine(OverlordModule.OVERLORD_TITLE, nick, "<gradient:#FFE9A8:#FFB732>님이 접속했습니다.</gradient>");
         String rkLine = top == null ? null : RankingModule.joinLine(top.getKey(), top.getValue()).replace("%name%", nick);
         Gui g = new Gui(5, "&8&l입장 메시지");
         g.set(4, It.of(Material.OAK_SIGN).name("&b&l입장 메시지").lore("&7접속할 때 모두에게 보일 메시지를 하나 고릅니다.", "&8가지고 있는 입장 메시지만 보입니다.").build());

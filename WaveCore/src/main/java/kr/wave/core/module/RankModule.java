@@ -143,7 +143,6 @@ public class RankModule extends Module {
             if (total >= RankPerks.cash("ultimate") && !d.ranks.contains("ultimate")) {
                 rankUp(p, "ultimate");
                 d.titles.add("ultimate");
-                if (d.joinStyle.equals("basic")) d.joinStyle = "ultimate";   // 받으면 바로 사용 (이미 고른 입장 메시지가 있으면 그대로, 프로필 → 입장 메시지에서 바꿀 수 있음)
             }
             weeklyMail(p, d);   // 승급을 모두 마친 뒤: 그 순간 가장 높은 랭크의 금액
         }
@@ -151,10 +150,9 @@ public class RankModule extends Module {
 
     /* ======================= Ultimate 혜택 ======================= */
 
-    /** 입장 메시지 한 줄 (%name% 자리에 이름) */
+    /** 입장 메시지 한 줄 (%name% 자리에 이름): [👑] Ultimate | 이름님이 접속했습니다. */
     public static String joinLine(String name) {
-        return "<gold><obf>D</obf></gold> <b><gradient:" + ULTIMATE_COLORS + ">[👑] ULTIMATE</gradient></b> <dark_gray>|</dark_gray> " + name
-                + " <gradient:" + ULTIMATE_COLORS + ">님이 접속하셨습니다.</gradient> <gold><obf>D</obf></gold>";
+        return Module.joinLine(ULTIMATE_LABEL, name, "<gradient:" + ULTIMATE_COLORS + ">님이 접속했습니다.</gradient>");
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
