@@ -27,7 +27,7 @@ public class MailModule extends Module {
 
     @Override
     public void enable() {
-        cmd("메일", ADMIN, this::mailCmd);
+        cmd("메일", null, this::mailCmd, "mail");
         cmd("우편함", null, (s, l, a) -> {
             if (Cmd.isPlayer(s)) open((Player) s);
         });
@@ -49,8 +49,12 @@ public class MailModule extends Module {
     private void mailCmd(CommandSender s, String l, String[] a) {
         if (!Cmd.isPlayer(s)) return;
         Player p = (Player) s;
+        if (a.length >= 1 && a[0].equals("편지")) {
+            letter(p, a);
+            return;
+        }
         if (a.length == 0 || !a[0].equals("보내기")) {
-            Msg.send(p, "&e[📬] §f올바른 명령어: /메일 보내기 [닉네임]");
+            Msg.send(p, "&e[📬] §f올바른 명령어: /메일 보내기 [닉네임] &7(손에 든 아이템) · /메일 편지 [닉네임] [내용]");
             return;
         }
         OfflinePlayer t = Cmd.offline(Cmd.arg(a, 1));
@@ -66,6 +70,51 @@ public class MailModule extends Module {
         send(t.getUniqueId(), hand);
         p.getInventory().setItemInMainHand(null);
         Msg.send(p, "&e[📬] §f" + a[1] + "님에게 성공적으로 메일을 보냈습니다!");
+        notifyArrived(t);
+    }
+
+    private static final int LETTER_MAX = 200;
+    private final java.util.Map<UUID, Long> letterAt = new java.util.HashMap<>();
+
+    /** /메일 편지 <닉네임> <내용> : 글만 적은 편지(종이)를 우편함으로. 5초에 한 통 */
+    private void letter(Player p, String[] a) {
+        OfflinePlayer t = a.length >= 2 ? Cmd.offline(a[1]) : null;
+        if (t == null || a.length < 3) {
+            Msg.send(p, "&e[📬] §f/메일 편지 [닉네임] [내용]");
+            return;
+        }
+        if (t.getUniqueId().equals(p.getUniqueId())) {
+            Msg.send(p, "&c[📬] 자기 자신에게는 보낼 수 없습니다.");
+            return;
+        }
+        long now = System.currentTimeMillis();
+        if (now - letterAt.getOrDefault(p.getUniqueId(), 0L) < 5_000) {
+            Msg.send(p, "&c[📬] 편지는 5초에 한 통만 보낼 수 있습니다.");
+            return;
+        }
+        String text = String.join(" ", java.util.Arrays.copyOfRange(a, 2, a.length));
+        if (text.length() > LETTER_MAX) {
+            Msg.send(p, "&c[📬] 편지는 " + LETTER_MAX + "자까지 쓸 수 있습니다. &7(지금 " + text.length() + "자)");
+            return;
+        }
+        letterAt.put(p.getUniqueId(), now);
+        send(t.getUniqueId(), letterItem(p.getName(), text));
+        Msg.send(p, "&e[📬] §f" + t.getName() + "님에게 편지를 보냈습니다!");
+        notifyArrived(t);
+    }
+
+    /** 편지 아이템: 보낸 사람 · 날짜 · 내용(24자씩 줄바꿈) */
+    public static ItemStack letterItem(String from, String text) {
+        java.util.List<String> lines = new java.util.ArrayList<>();
+        lines.add("&7보낸 사람 : &f" + Msg.esc(from));
+        lines.add("&7" + java.time.LocalDate.now());
+        lines.add("");
+        for (int i = 0; i < text.length(); i += 24) lines.add("&f" + Msg.esc(text.substring(i, Math.min(text.length(), i + 24))));
+        return It.of(org.bukkit.Material.PAPER).name("&e&l[편지] &f" + Msg.esc(from)).lore(lines.toArray(new String[0])).build();
+    }
+
+    /** 우편이 도착했다고 알림 (접속 중일 때만) */
+    private void notifyArrived(OfflinePlayer t) {
         if (t.getPlayer() != null) {
             Player r = t.getPlayer();
             Msg.send(r, "");

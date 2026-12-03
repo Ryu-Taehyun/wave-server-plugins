@@ -5167,6 +5167,24 @@ public class WaveTest {
         assertTrue(a.performCommand("친구 선물 FrB 아이템"));
         assertEquals(mail + 1, db.mailbox.size(), "아이템은 우편함으로");
         assertTrue(a.getInventory().getItemInMainHand().getType().isAir());
+        // 편지: 글만 적어 우편함으로 (5초에 한 통)
+        int before = db.mailbox.size();
+        assertTrue(a.performCommand("메일 편지 FrB 안녕하세요 반가워요"));
+        assertEquals(before + 1, db.mailbox.size());
+        var letter = db.mailbox.get(db.mailbox.size() - 1);
+        assertEquals(Material.PAPER, letter.getType());
+        assertTrue(Msg.name(letter).contains("[편지]") && letter.getItemMeta().lore().stream().map(Msg::plain).anyMatch(l -> l.contains("안녕하세요 반가워요")));
+        a.performCommand("메일 편지 FrB 또 보내기");
+        assertEquals(before + 1, db.mailbox.size(), "5초 안에 다시 보내면 막힘");
+        // 플레이어 정보: Ace 랭크 이상부터
+        da.ranks.clear();
+        a.performCommand("친구");
+        click(a, 0, ClickType.LEFT);
+        click(a, 11, ClickType.LEFT);
+        assertTrue(title(a).contains("친구 · FrB"), "랭크 없으면 정보를 못 봄: " + title(a));
+        da.ranks.add("ace");
+        click(a, 11, ClickType.LEFT);
+        assertTrue(title(a).contains("플레이어 정보"), title(a));
         // 하루 한도
         da.money = 10_000_000;
         da.giftToday = 0;
