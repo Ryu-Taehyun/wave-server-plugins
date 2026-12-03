@@ -267,17 +267,17 @@ public class RankingModule extends Module {
         return best == null ? null : Map.entry(best, bestRank);
     }
 
-    /** 입장 태그 (예: 👑 부의 제왕 1위) */
-    public static String joinTag(Cat c, int r) {
+    /** 입장 태그 (예: [👑] S1 부의 제왕 1위) */
+    public static String joinTag(Cat c, int r, String season) {
         String medal = medal(r);
-        return "<b>" + bracket(c, medal) + " <gradient:" + titleColors(c, r) + ">" + c.titleName + " " + r + "위</gradient></b>";
+        return "<b>" + bracket(c, medal) + " <gradient:" + titleColors(c, r) + ">" + season + " " + c.titleName + " " + r + "위</gradient></b>";
     }
 
     /** 실제 입장 메시지 한 줄 (%name% 자리에 이름) */
-    public static String joinLine(Cat c, int r) {
+    public static String joinLine(Cat c, int r, String season) {
         // 칭호 | 이름님이 접속했습니다. (1 · 2 · 3위는 순위 색, 4~10위는 회색)
         String tail = r <= 3 ? c.grad("님이 접속했습니다.") : "<gray>님이 접속했습니다.</gray>";
-        return Module.joinLine(joinTag(c, r), "%name%", tail);
+        return Module.joinLine(joinTag(c, r, season), "%name%", tail);
     }
 
     /**
@@ -325,7 +325,7 @@ public class RankingModule extends Module {
         CoreModule core = plugin.module(CoreModule.class);
         var name = core == null ? Msg.c(nickName(d.nickColor, p.getName(), "&f")) : core.nameTag(p, nickName(d.nickColor, p.getName(), "&f"));
         // 짧게, 강조만: 순위가 높을수록 글자 · 효과가 강해짐
-        e.joinMessage(Msg.fill(joinLine(c, r), "%name%", name));
+        e.joinMessage(Msg.fill(joinLine(c, r, seasonName(defaultSeason())), "%name%", name));
         later(5, () -> {
             if (!p.isOnline()) return;
             if (r == 1) {
@@ -558,7 +558,7 @@ public class RankingModule extends Module {
                 plugin.store().saveAuto(d);
                 Player online = op.getPlayer();
                 if (online != null) {
-                    Msg.send(online, joinTag(c, rank) + " &f시즌 순위 보상이 &e우편함&f으로 도착했습니다!");
+                    Msg.send(online, joinTag(c, rank, season) + " &f시즌 순위 보상이 &e우편함&f으로 도착했습니다!");
                     Msg.send(online, "&7순위 칭호 " + titleText(titleKey(season, c, rank)) + " &7획득! &8(프로필 → 칭호)");
                     Msg.sound(online, "ui.toast.challenge_complete", 0.8f, 1.2f);
                 }
