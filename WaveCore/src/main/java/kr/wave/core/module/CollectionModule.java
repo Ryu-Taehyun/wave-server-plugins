@@ -323,6 +323,10 @@ public class CollectionModule extends Module {
         d.collectionAnnounced[a.idx()] = true;
         plugin.store().save(d);
         kr.wave.core.util.Fanfare.broadcast(p, got, a.name(), a.colors(), a.title(), "&e" + p.getName() + " &f님이", a.josa());
+        // 컬렉션 획득 연출 (공지 통일 때 빠졌던 것): 번개 · 큰 충격파 · 신호기 소리 (빛기둥 · 토템은 Fanfare 가 함)
+        Msg.soundAt(p.getLocation(), "block.beacon.activate", 10, 1);
+        Fx.lightning(p.getLocation());
+        Fx.shockwave(p.getLocation().add(0, 0.1, 0), Fx.rgb(Integer.parseInt(a.colors().substring(1, 7), 16)), 6, 14);
         Msg.send(p, "&6&l[!] &a&l컬렉션 아이템 " + a.name() + " &a&l" + a.josa() + " 획득했습니다! /collection을 입력하여 수집 진도를 확인하세요.");
     }
 
