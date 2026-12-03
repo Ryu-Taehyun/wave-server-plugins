@@ -280,7 +280,7 @@ public final class Items {
     public static ItemStack legendVoucher() {
         return It.of(Material.PAPER).ench(Enchantment.INFINITY, 1).hide()
                 .name("<b><gradient:#29FF00:#EEEEEE><italic:false>[👑] Legendary 무기 교환권</gradient></b>")
-                .lore("&7등급 : <gradient:#29FF00:#EEEEEE>Legendary</gradient>",
+                .lore("&7등급 : <gradient:#29FF00:#EEEEEE><b>Legendary</b></gradient>",
                         "&8──────────────────",
                         "&7오버 로드의 다섯 번째 별에 새겨진 증표.",
                         "&7지난 시즌의 장비 하나를 골라 되찾을 수 있습니다.",
