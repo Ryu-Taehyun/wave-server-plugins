@@ -307,6 +307,7 @@ public class RankingModule extends Module {
         return switch (d.joinStyle) {
             case "overlord" -> hasOl ? "overlord" : "basic";
             case "ranking" -> hasRank ? "ranking" : "basic";
+            case "ultimate" -> d.ranks.contains("ultimate") ? "ultimate" : "basic";
             default -> "basic";
         };
     }

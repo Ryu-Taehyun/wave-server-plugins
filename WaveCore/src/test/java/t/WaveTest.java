@@ -4832,14 +4832,16 @@ public class WaveTest {
         assertTrue(d.ranks.contains("ultimate") && d.ranks.contains("peerless"), "Peerless 도 가지고 있어 오버 로드도 열림");
         assertTrue(d.titles.contains("ultimate"));
         assertTrue(plugin.module(kr.wave.core.module.OverlordModule.class).unlocked(d));
-        int keys = 0;
-        boolean paper = false;
-        for (var it : d.mailbox) {
-            if (Msg.name(it).contains("룰렛 키")) keys += it.getAmount();
-            if (Msg.name(it).contains("닉네임 색상 변경권") && Msg.plain(it.getItemMeta().lore().get(1)).contains("Ultimate")) paper = true;
-        }
-        assertEquals(8, keys, "무기 룰렛 키 5 + 천국과 지옥 룰렛 키 3");
-        assertTrue(paper, "Gradient Gold 닉네임 색상 변경권");
+        assertEquals("ultimate", d.joinStyle, "입장 메시지는 받으면 바로 Ultimate");
+        server.getScheduler().performTicks(25);
+        long checks = d.mailbox.stream().filter(it -> Msg.name(it).contains("캐시 수표")).count();
+        assertEquals(1, checks, "이번 주 우편 1통");
+        assertFalse(d.mailbox.stream().anyMatch(it -> Msg.name(it).contains("룰렛 키") || Msg.name(it).contains("Gradient Gold")), "룰렛 키 · Gradient Gold 닉네임 색상권은 없음");
+        server.getScheduler().performTicks(25);
+        assertEquals(1, d.mailbox.stream().filter(it -> Msg.name(it).contains("캐시 수표")).count(), "같은 주에는 한 번만");
+        d.ultimateWeek = "2000-01-03";
+        server.getScheduler().performTicks(25);
+        assertEquals(2, d.mailbox.stream().filter(it -> Msg.name(it).contains("캐시 수표")).count(), "다음 주에 또 한 통");
         String chat = dumpChat(watcher, "ult_rank.jsonl");
         assertTrue(chat.contains("✦ RANK UP ✦") && chat.contains("Ultimate") && chat.contains("UltiPlayer"), chat);
         assertEquals("<b><gradient:#FFE259:#FFA751>[👑] Ultimate</gradient></b>", kr.wave.core.module.ProfileModule.rankLabel(d));
@@ -4879,8 +4881,46 @@ public class WaveTest {
         click(p, 10, ClickType.LEFT);   // 칭호 설정
         server.getScheduler().performTicks(2);
         assertTrue(allText(p.getOpenInventory().getTopInventory()).contains("Ultimate"));
-        // 팀 이름 글자: 금색 그라데이션 JSON
-        String js = kr.wave.core.module.RankModule.gradientPrefixForTest("[👑] Ultimate");
-        assertTrue(js.startsWith("[{\"text\":\"[\",\"color\":\"#FFE259\"") && js.contains("#FFA751") && js.endsWith("\"bold\":false}]"), js);
+        // 예약 입장: 꽉 차서 거절돼도 Ultimate 는 통과
+        var full = new org.bukkit.event.player.PlayerLoginEvent(p, "localhost", java.net.InetAddress.getLoopbackAddress());
+        full.disallow(org.bukkit.event.player.PlayerLoginEvent.Result.KICK_FULL, net.kyori.adventure.text.Component.text("full"));
+        server.getPluginManager().callEvent(full);
+        assertEquals(org.bukkit.event.player.PlayerLoginEvent.Result.ALLOWED, full.getResult());
+        var plainFull = new org.bukkit.event.player.PlayerLoginEvent(watcher, "localhost", java.net.InetAddress.getLoopbackAddress());
+        plainFull.disallow(org.bukkit.event.player.PlayerLoginEvent.Result.KICK_FULL, net.kyori.adventure.text.Component.text("full"));
+        server.getPluginManager().callEvent(plainFull);
+        assertEquals(org.bukkit.event.player.PlayerLoginEvent.Result.KICK_FULL, plainFull.getResult(), "다른 랭크는 그대로 거절");
+        // 입장 메시지
+        var join = new org.bukkit.event.player.PlayerJoinEvent(p, net.kyori.adventure.text.Component.text("x"));
+        join.joinMessage(net.kyori.adventure.text.Component.text("x"));   // (진짜 첫 접속 처리는 따로 비움)
+        assertEquals("ultimate", plugin.module(kr.wave.core.module.RankingModule.class).resolveJoin(p));
+        plugin.module(kr.wave.core.module.RankModule.class).onJoin(join);
+        assertTrue(Msg.plain(join.joinMessage()).contains("ULTIMATE") && Msg.plain(join.joinMessage()).contains("UltiPlayer"), Msg.plain(join.joinMessage()));
+        // 출석 +30%
+        var at = plugin.module(kr.wave.core.module.AttendanceModule.class);
+        long base = at.reward(1);
+        d.attendDay = "";
+        long before = d.money;
+        at.check(p, java.time.LocalDate.now());
+        assertEquals(base + base * 30 / 100, d.money - before, "출석 보상 +30%");
+        // 경매 우대
+        var g = plugin.store().global();
+        g.auctions.clear();
+        d.money = 0;
+        p.getInventory().setItemInMainHand(new ItemStack(Material.DIAMOND, 2));
+        p.performCommand("경매 등록 1000 72");
+        assertEquals(1, g.auctions.size(), "72시간까지 가능");
+        PlayerMock plain = server.addPlayer("UltiPlain");
+        server.getScheduler().performTicks(5);
+        plain.getInventory().setItemInMainHand(new ItemStack(Material.DIAMOND, 2));
+        plain.performCommand("경매 등록 1000 72");
+        assertEquals(1, g.auctions.size(), "일반 랭크는 48시간까지");
+        plugin.store().get(plain).money = 100_000;
+        g.auctions.get(0).bid = 100_000;
+        g.auctions.get(0).bidder = plain.getUniqueId();
+        g.auctions.get(0).bidderName = "UltiPlain";
+        g.auctions.get(0).endsAt = 1;
+        plugin.module(kr.wave.core.module.AuctionModule.class).settle();
+        assertEquals(98_000, d.money, "Ultimate 판매자 수수료 2%");
     }
 }

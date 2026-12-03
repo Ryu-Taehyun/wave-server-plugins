@@ -49,8 +49,6 @@ public class RankModule extends Module {
             console("minecraft:team modify supreme prefix '§a[💎] §bSupreme §7- '");
             console("minecraft:team modify exceed prefix '§a[💎] §6Exceed §7- '");
             console("minecraft:team modify peerles prefix '§4[💎] §cPeerless §7- '");
-            console("minecraft:team add ultimate");
-            console("minecraft:team modify ultimate prefix " + gradientPrefix("[👑] Ultimate", 0xFFE259, 0xFFA751));
             console("minecraft:scoreboard objectives add showhealth health '§c♥'");
         });
     }
@@ -60,27 +58,6 @@ public class RankModule extends Module {
     public static final long ULTIMATE_CASH = 400_000;
     public static final String ULTIMATE_COLORS = "#FFE259:#FFA751";
     public static final String ULTIMATE_LABEL = "<b><gradient:" + ULTIMATE_COLORS + ">[👑] Ultimate</gradient></b>";
-
-    /** 팀 이름 앞에 붙는 글자(JSON): text 를 from → to 색으로 한 글자씩 칠하고 뒤에 회색 " - " */
-    public static String gradientPrefixForTest(String text) {
-        return gradientPrefix(text, 0xFFE259, 0xFFA751);
-    }
-
-    static String gradientPrefix(String text, int from, int to) {
-        StringBuilder sb = new StringBuilder("[");
-        int n = text.codePointCount(0, text.length());
-        int i = 0;
-        for (int off = 0; off < text.length(); ) {
-            int cp = text.codePointAt(off);
-            double t = n <= 1 ? 0 : (double) i++ / (n - 1);
-            int r = (int) Math.round(((from >> 16) & 255) * (1 - t) + ((to >> 16) & 255) * t);
-            int g = (int) Math.round(((from >> 8) & 255) * (1 - t) + ((to >> 8) & 255) * t);
-            int b = (int) Math.round((from & 255) * (1 - t) + (to & 255) * t);
-            sb.append(String.format("{\"text\":\"%s\",\"color\":\"#%02X%02X%02X\",\"bold\":true},", new String(Character.toChars(cp)), r, g, b));
-            off += Character.charCount(cp);
-        }
-        return sb.append("{\"text\":\" - \",\"color\":\"gray\",\"bold\":false}]").toString();
-    }
 
     private void rankUp(Player t, String rank) {
         String label, colors;
@@ -164,15 +141,61 @@ public class RankModule extends Module {
                 d.titles.add("peerless");
                 mail.send(p.getUniqueId(), Items.nickPaper("red", "Peerless 랭크 달성 보상입니다."));
             }
+            if (d.ranks.contains("ultimate")) weeklyMail(p, d);
             if (total >= ULTIMATE_CASH && !d.ranks.contains("ultimate")) {
                 rankUp(p, "ultimate");
-                console("minecraft:team join ultimate " + p.getName());
                 d.titles.add("ultimate");
-                mail.send(p.getUniqueId(), Items.nickPaper("gradient", "Ultimate 랭크 달성 보상입니다."));
-                mail.send(p.getUniqueId(), Items.weaponKey(5, null));
-                mail.send(p.getUniqueId(), Items.heavenKey(3, null));
+                if (d.joinStyle.equals("basic")) d.joinStyle = "ultimate";   // 받으면 바로 사용 (이미 고른 입장 메시지가 있으면 그대로, 프로필 → 입장 메시지에서 바꿀 수 있음)
             }
         }
+    }
+
+    /* ======================= Ultimate 혜택 ======================= */
+
+    /** 입장 메시지 한 줄 (%name% 자리에 이름) */
+    public static String joinLine(String name) {
+        return "<gold><obf>D</obf></gold> <b><gradient:" + ULTIMATE_COLORS + ">[👑] ULTIMATE</gradient></b> <dark_gray>|</dark_gray> " + name
+                + " <gradient:" + ULTIMATE_COLORS + ">님이 접속하셨습니다.</gradient> <gold><obf>D</obf></gold>";
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onJoin(org.bukkit.event.player.PlayerJoinEvent e) {
+        Player p = e.getPlayer();
+        PlayerData d = data(p);
+        if (!d.ranks.contains("ultimate") || e.joinMessage() == null) return;
+        RankingModule rk = plugin.module(RankingModule.class);
+        if (rk != null && !rk.resolveJoin(p).equals("ultimate")) return;   // 프로필 설정 → 입장 메시지 (하나만)
+        CoreModule core = plugin.module(CoreModule.class);
+        String nick = nickName(d.nickColor, p.getName(), "&f");
+        net.kyori.adventure.text.Component name = core == null ? Msg.c(nick) : core.nameTag(p, nick);
+        e.joinMessage(Msg.fill(joinLine("%name%"), "%name%", name));
+        later(10, () -> {
+            if (!p.isOnline()) return;
+            Fx.shockwave(p.getLocation().add(0, 0.1, 0), Fx.rgb(0xFFC233), 3.0, 12);
+            Fx.burst(p.getLocation().add(0, 1.2, 0), Particle.TOTEM_OF_UNDYING, 40, 0.4);
+            for (Player o : Bukkit.getOnlinePlayers()) Msg.sound(o, "block.bell.use", 0.4f, 1.3f);
+        });
+    }
+
+    /** 서버가 꽉 찼을 때도 Ultimate 는 들어올 수 있음 (예약 입장) */
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onLogin(org.bukkit.event.player.PlayerLoginEvent e) {
+        if (e.getResult() != org.bukkit.event.player.PlayerLoginEvent.Result.KICK_FULL) return;
+        if (plugin.store().get(e.getPlayer().getUniqueId()).ranks.contains("ultimate")) e.allow();
+    }
+
+    /** 이번 주 Ultimate 우편 (접속 중일 때 한 번): 캐시 수표 */
+    private void weeklyMail(Player p, PlayerData d) {
+        String week = java.time.LocalDate.now().with(java.time.DayOfWeek.MONDAY).toString();
+        if (week.equals(d.ultimateWeek)) return;
+        d.ultimateWeek = week;
+        long cash = plugin.getConfig().getLong("ultimate.weekly-cash", 30_000);
+        if (cash > 0) {
+            plugin.module(MailModule.class).send(p.getUniqueId(), Items.check(cash, "Ultimate 주간 우편"));
+            Msg.send(p, "<b><gradient:" + ULTIMATE_COLORS + ">[ Ultimate ]</gradient></b> &f이번 주 Ultimate 우편이 도착했습니다! &7(캐시 수표 " + Msg.num(cash) + "원 · /우편함)");
+            Msg.sound(p, "entity.player.levelup", 0.6f, 1.6f);
+        }
+        plugin.store().save(d);
     }
 
     /* ======================= 킬 특수 효과 ======================= */

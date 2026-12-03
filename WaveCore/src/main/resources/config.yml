@@ -175,6 +175,14 @@ auction:
   anti-snipe-seconds: 60     # 마감 이 시간 안에 입찰이 들어오면 그만큼 연장 (0 = 끔)
   max-per-player: 5          # 한 사람이 동시에 올릴 수 있는 개수
   broadcast-min: 1000000     # 이 금액 이상 낙찰되면 전체 알림
+  ultimate-fee-percent: 2    # Ultimate 랭크 판매자 수수료 %
+  ultimate-max-per-player: 10   # Ultimate 랭크 동시에 올릴 수 있는 개수
+  ultimate-max-hours: 72     # Ultimate 랭크 최대 경매 시간
+
+# Ultimate 랭크 혜택 (누적 유료 캐시 400,000 이상)
+ultimate:
+  attendance-bonus-percent: 30   # 출석 보상 추가 %
+  weekly-cash: 30000             # 매주 우편으로 오는 캐시 수표 (0 = 없음)
 
 # 바카라 (/바카라). 베팅 범위는 위 gamble 값을 같이 씀
 baccarat:

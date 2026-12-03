@@ -252,6 +252,7 @@ public class MenuModule extends Module {
         return switch (style) {
             case "overlord" -> "OVER LORD";
             case "ranking" -> "순위";
+            case "ultimate" -> "Ultimate";
             default -> "기본";
         };
     }
@@ -275,6 +276,7 @@ public class MenuModule extends Module {
         opts.add(new Object[]{"basic", Material.PAPER, "&f&l기본", basic});
         if (hasOl) opts.add(new Object[]{"overlord", Material.GOLDEN_HELMET, "<b><gradient:#FFF176:#FFB732>OVER LORD</gradient></b>", olLine});
         if (top != null) opts.add(new Object[]{"ranking", Material.GOLD_INGOT, "&6&l순위", rkLine});
+        if (d.ranks.contains("ultimate")) opts.add(new Object[]{"ultimate", Material.NETHERITE_INGOT, "<b><gradient:" + RankModule.ULTIMATE_COLORS + ">[👑] Ultimate</gradient></b>", RankModule.joinLine(nick)});
         int[] slots = g.inner();
         for (int n = 0; n < opts.size() && n < slots.length; n++) {
             Object[] o = opts.get(n);
@@ -429,7 +431,7 @@ public class MenuModule extends Module {
                 {12, "gold", 2, "&6닉네임 색상 &7- &6&lGold", "The Astral Fate 올 수집 보상입니다.", "&6"},
                 {14, "purple", 3, "&6닉네임 색상 &7- &5&lPurple", "End Rusher 이벤트 달성 보상입니다.", "&5"},
                 {16, "magenta", 4, "&6닉네임 색상 &7- &d&lMagenta", "Pre-Order Package 4 보상입니다.", "&d"},
-                {20, "gradient", 5, "&6닉네임 색상 &7- <b><gradient:#FFF176:#FFB732>Gradient Gold</gradient></b>", "Pre-Order 시작의 룰렛 · Ultimate 랭크 달성 보상입니다.", ""},
+                {20, "gradient", 5, "&6닉네임 색상 &7- <b><gradient:#FFF176:#FFB732>Gradient Gold</gradient></b>", "Pre-Order 시작의 룰렛 보상입니다.", ""},
                 {24, "glacier", 6, "&6닉네임 색상 &7- <b><gradient:#39C7FF:#C2FFF5>Glacier</gradient></b>", "S6 Glacier Storm 보상입니다.", ""},
         };
         for (Object[] c : colors) {
@@ -480,7 +482,7 @@ public class MenuModule extends Module {
                 + (d.ranks.contains("exceed") ? done : notYet)).build());
         g.set(14, It.of(Material.DIAMOND).name("&4[💎] &7[Rank] &cPeerless").lore("%nl%&e&l획득 조건 : 200,000 Cash 이상 누적 획득%nl%%nl%&7달성 보상:%nl%&6킬 특수 효과 &7- &6Explosion%nl%&4[💎] &cRank Peerless 달성 룰렛%nl%&esethome 개수 증가 &7(1 → 3)%nl%&a&l닉네임 색상 변경권 &c&l(Red)"
                 + (d.ranks.contains("peerless") ? done : notYet)).build());
-        g.set(15, It.of(Material.NETHERITE_INGOT).name("<b><gradient:" + RankModule.ULTIMATE_COLORS + "><italic:false>[👑] [Rank] Ultimate</gradient></b>").lore("%nl%&e&l획득 조건 : " + Msg.num(RankModule.ULTIMATE_CASH) + " Cash 이상 누적 획득%nl%%nl%&7달성 보상:%nl%&6킬 특수 효과 &7- <b><gradient:" + RankModule.ULTIMATE_COLORS + ">Ultimate</gradient></b>%nl%<b><gradient:" + RankModule.ULTIMATE_COLORS + ">[👑] Ultimate</gradient></b> &7칭호%nl%&a&l닉네임 색상 변경권 <b><gradient:#FFF176:#FFB732>(Gradient Gold)</gradient></b>%nl%<b><gradient:#67BFE8:#755C6E>무기 룰렛 키</gradient></b> &fx 5%nl%<b><gradient:#F83131:#00FF4F>천국과 지옥 룰렛 키</gradient></b> &fx 3%nl%&7승급 시 채팅 · 팀 이름이 금색 그라데이션으로 바뀝니다."
+        g.set(15, It.of(Material.NETHERITE_INGOT).name("<b><gradient:" + RankModule.ULTIMATE_COLORS + "><italic:false>[👑] [Rank] Ultimate</gradient></b>").lore("%nl%&e&l획득 조건 : " + Msg.num(RankModule.ULTIMATE_CASH) + " Cash 이상 누적 획득%nl%%nl%&7달성 보상:%nl%&6킬 특수 효과 &7- <b><gradient:" + RankModule.ULTIMATE_COLORS + ">Ultimate</gradient></b>%nl%<b><gradient:" + RankModule.ULTIMATE_COLORS + ">[👑] Ultimate</gradient></b> &7칭호%nl%&e경매 우대 &7(수수료 2% · 동시 10개 · 최대 72시간)%nl%&e서버가 꽉 차도 &f예약 입장%nl%&e출석 보상 &f+30%%nl%&eUltimate 입장 메시지%nl%&e매주 &fUltimate 우편 &7(캐시 수표)"
                 + (d.ranks.contains("ultimate") ? done : notYet)).build());
         g.nav(p, () -> profile(p)).fill().open(p);
     }
