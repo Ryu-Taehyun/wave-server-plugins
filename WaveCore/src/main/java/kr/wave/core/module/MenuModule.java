@@ -368,6 +368,7 @@ public class MenuModule extends Module {
                 {10, "&6킬 특수 효과 &7- &7Lightning", "supreme", 1, "Lightning", "Supreme", "&7처치 시 번개가 내리칩니다."},
                 {12, "&6킬 특수 효과 &7- &eFirework (Red, White)", "exceed", 2, "Firework", "Exceed", "&7처치 시 빨강·하양 폭죽이 터집니다."},
                 {14, "&6킬 특수 효과 &7- &6Explosion", "peerless", 3, "Explosion", "Peerless", "&7처치 시 폭발 효과가 일어납니다."},
+                {16, "&6킬 특수 효과 &7- <b><gradient:" + RankModule.ULTIMATE_COLORS + ">Ultimate</gradient></b>", "ultimate", 4, "Ultimate", "Ultimate", "&7처치 시 황금 번개와 빛이 터집니다."},
         };
         for (Object[] f : fx) {
             boolean has = d.ranks.contains((String) f[2]);
@@ -401,7 +402,7 @@ public class MenuModule extends Module {
             Msg.sound(p, d.crownKill ? "entity.player.levelup" : "block.note_block.bass", 0.6f, d.crownKill ? 1.8f : 1f);
             later(1, () -> killEffects(p));
         });
-        if (n == 0) g.set(22, none("킬 특수 효과", "Supreme · Exceed · Peerless 랭크, 오버 로드 ⭐8 에서 얻을 수 있습니다."));
+        if (n == 0) g.set(22, none("킬 특수 효과", "Supreme · Exceed · Peerless · Ultimate 랭크, 오버 로드 ⭐8 에서 얻을 수 있습니다."));
         g.nav(p, () -> profile(p)).border().open(p);
     }
 
@@ -428,7 +429,7 @@ public class MenuModule extends Module {
                 {12, "gold", 2, "&6닉네임 색상 &7- &6&lGold", "The Astral Fate 올 수집 보상입니다.", "&6"},
                 {14, "purple", 3, "&6닉네임 색상 &7- &5&lPurple", "End Rusher 이벤트 달성 보상입니다.", "&5"},
                 {16, "magenta", 4, "&6닉네임 색상 &7- &d&lMagenta", "Pre-Order Package 4 보상입니다.", "&d"},
-                {20, "gradient", 5, "&6닉네임 색상 &7- <b><gradient:#FFF176:#FFB732>Gradient Gold</gradient></b>", "Pre-Order 시작의 룰렛 보상입니다.", ""},
+                {20, "gradient", 5, "&6닉네임 색상 &7- <b><gradient:#FFF176:#FFB732>Gradient Gold</gradient></b>", "Pre-Order 시작의 룰렛 · Ultimate 랭크 달성 보상입니다.", ""},
                 {24, "glacier", 6, "&6닉네임 색상 &7- <b><gradient:#39C7FF:#C2FFF5>Glacier</gradient></b>", "S6 Glacier Storm 보상입니다.", ""},
         };
         for (Object[] c : colors) {
@@ -471,14 +472,16 @@ public class MenuModule extends Module {
         }
         String done = "%nl%%nl%&a&l달성했습니다!";
         String notYet = "%nl%%nl%&c&l아직 달성 조건을 만족하지 못했습니다.";
-        g.set(10, It.of(Material.COPPER_INGOT).name("&7[Rank] &aAce").lore("%nl%&e&l획득 조건 : 30,000 Cash 이상 누적 획득%nl%%nl%&7달성 보상:%nl%&e&l미지의 구역 입장 가능%nl%&f네더라이트 주괴 x 10%nl%&f네더라이트 업그레이드 형판 x 10"
+        g.set(11, It.of(Material.COPPER_INGOT).name("&7[Rank] &aAce").lore("%nl%&e&l획득 조건 : 30,000 Cash 이상 누적 획득%nl%%nl%&7달성 보상:%nl%&e&l미지의 구역 입장 가능%nl%&f네더라이트 주괴 x 10%nl%&f네더라이트 업그레이드 형판 x 10"
                 + (d.ranks.contains("ace") ? done : notYet)).build());
         g.set(12, It.of(Material.IRON_INGOT).name("&e[💎] &7[Rank] &bSupreme").lore("%nl%&e&l획득 조건 : 70,000 Cash 이상 누적 획득%nl%%nl%&7달성 보상:%nl%&6킬 특수 효과 &7- Lightning%nl%&e[💎] &6Rank Supreme 달성 룰렛"
                 + (d.ranks.contains("supreme") ? done : notYet)).build());
-        g.set(14, It.of(Material.GOLD_INGOT).name("&a[💎] &7[Rank] &6Exceed").lore("%nl%&e&l획득 조건 : 130,000 Cash 이상 누적 획득%nl%%nl%&7달성 보상:%nl%&6킬 특수 효과 &7- &eFirework (Red, White)%nl%&e[💎] &6Rank Exceed 달성 룰렛%nl%&esethome 개수 증가 &7(1 → 2)"
+        g.set(13, It.of(Material.GOLD_INGOT).name("&a[💎] &7[Rank] &6Exceed").lore("%nl%&e&l획득 조건 : 130,000 Cash 이상 누적 획득%nl%%nl%&7달성 보상:%nl%&6킬 특수 효과 &7- &eFirework (Red, White)%nl%&e[💎] &6Rank Exceed 달성 룰렛%nl%&esethome 개수 증가 &7(1 → 2)"
                 + (d.ranks.contains("exceed") ? done : notYet)).build());
-        g.set(16, It.of(Material.DIAMOND).name("&4[💎] &7[Rank] &cPeerless").lore("%nl%&e&l획득 조건 : 200,000 Cash 이상 누적 획득%nl%%nl%&7달성 보상:%nl%&6킬 특수 효과 &7- &6Explosion%nl%&4[💎] &cRank Peerless 달성 룰렛%nl%&esethome 개수 증가 &7(1 → 3)%nl%&a&l닉네임 색상 변경권 &c&l(Red)"
+        g.set(14, It.of(Material.DIAMOND).name("&4[💎] &7[Rank] &cPeerless").lore("%nl%&e&l획득 조건 : 200,000 Cash 이상 누적 획득%nl%%nl%&7달성 보상:%nl%&6킬 특수 효과 &7- &6Explosion%nl%&4[💎] &cRank Peerless 달성 룰렛%nl%&esethome 개수 증가 &7(1 → 3)%nl%&a&l닉네임 색상 변경권 &c&l(Red)"
                 + (d.ranks.contains("peerless") ? done : notYet)).build());
+        g.set(15, It.of(Material.NETHERITE_INGOT).name("<b><gradient:" + RankModule.ULTIMATE_COLORS + "><italic:false>[👑] [Rank] Ultimate</gradient></b>").lore("%nl%&e&l획득 조건 : " + Msg.num(RankModule.ULTIMATE_CASH) + " Cash 이상 누적 획득%nl%%nl%&7달성 보상:%nl%&6킬 특수 효과 &7- <b><gradient:" + RankModule.ULTIMATE_COLORS + ">Ultimate</gradient></b>%nl%<b><gradient:" + RankModule.ULTIMATE_COLORS + ">[👑] Ultimate</gradient></b> &7칭호%nl%&a&l닉네임 색상 변경권 <b><gradient:#FFF176:#FFB732>(Gradient Gold)</gradient></b>%nl%<b><gradient:#67BFE8:#755C6E>무기 룰렛 키</gradient></b> &fx 5%nl%<b><gradient:#F83131:#00FF4F>천국과 지옥 룰렛 키</gradient></b> &fx 3%nl%&7승급 시 채팅 · 팀 이름이 금색 그라데이션으로 바뀝니다."
+                + (d.ranks.contains("ultimate") ? done : notYet)).build());
         g.nav(p, () -> profile(p)).fill().open(p);
     }
 
@@ -493,6 +496,7 @@ public class MenuModule extends Module {
                 {11, "supreme", "&a[💎] &bSupreme", "&7획득 방법 : 랭크 &a[💎] &bSupreme &7을 달성하기", "\"&a[💎] &bSupreme\""},
                 {12, "exceed", "&a[💎] &6Exceed", "&7획득 방법 : 랭크 &a[💎] &6Exceed &7를 달성하기", "\"&a[💎] &6Exceed\""},
                 {13, "peerless", "&4[💎] &cPeerless", "&7획득 방법 : 랭크 &4[💎] &cPeerless &7를 달성하기", "\"&4[💎] &cPeerless\""},
+                {14, "ultimate", "<b><gradient:" + RankModule.ULTIMATE_COLORS + "><italic:false>[👑] Ultimate</gradient></b>", "&7획득 방법 : 랭크 [👑] Ultimate 를 달성하기", "\"" + RankModule.ULTIMATE_LABEL + "\""},
                 {19, "sealed", "<b><gradient:#00E7FF:#FFFFFF><italic:false>[✦] 얼어붙은 제왕</gradient></b>", "&7획득 방법 :%nl%&7Sealed Master Power 컬렉션의 모든 아이템을 수집하세요.", "\"<b><gradient:#00E7FF:#FFFFFF>[✦] 얼어붙은 제왕</gradient></b>\""},
                 {20, "destroy", "<b><gradient:#FF0000:#530427><italic:false>[✦] 파멸의 지배자</gradient></b>", "&7획득 방법 :%nl%&7The Ruiner's Grudge 컬렉션의 모든 아이템을 수집하세요.", "\"<b><gradient:#FF0000:#530427>[✦] 파멸의 지배자</gradient></b>\""},
                 {16, "nether", "<b><gradient:#670B0B:#FD4141><italic:false><b>[✧] 네더 로드</b></gradient></b>", "&7획득 방법 :%nl%&c???", "\"<b><gradient:#670B0B:#FD4141><italic:false><b>[✧] 네더 로드</b></gradient></b>\""},

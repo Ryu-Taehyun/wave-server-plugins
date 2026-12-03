@@ -36,7 +36,7 @@ public class RankModule extends Module {
         cmd("랭크업", ADMIN, (s, l, a) -> {
             Player t = Cmd.online(Cmd.arg(a, 0));
             if (t == null || a.length < 2) {
-                Msg.send(s, "&c/랭크업 <플레이어> <Ace|supreme|exceed|peerless>");
+                Msg.send(s, "&c/랭크업 <플레이어> <Ace|supreme|exceed|peerless|ultimate>");
                 return;
             }
             rankUp(t, a[1].toLowerCase());
@@ -49,8 +49,37 @@ public class RankModule extends Module {
             console("minecraft:team modify supreme prefix '§a[💎] §bSupreme §7- '");
             console("minecraft:team modify exceed prefix '§a[💎] §6Exceed §7- '");
             console("minecraft:team modify peerles prefix '§4[💎] §cPeerless §7- '");
+            console("minecraft:team add ultimate");
+            console("minecraft:team modify ultimate prefix " + gradientPrefix("[👑] Ultimate", 0xFFE259, 0xFFA751));
             console("minecraft:scoreboard objectives add showhealth health '§c♥'");
         });
+    }
+
+    /** Ultimate: 금색 그라데이션 (Ace 의 연한 노랑과 구분되는 진한 금색) */
+    /** Ultimate 승급에 필요한 누적 유료 캐시 */
+    public static final long ULTIMATE_CASH = 400_000;
+    public static final String ULTIMATE_COLORS = "#FFE259:#FFA751";
+    public static final String ULTIMATE_LABEL = "<b><gradient:" + ULTIMATE_COLORS + ">[👑] Ultimate</gradient></b>";
+
+    /** 팀 이름 앞에 붙는 글자(JSON): text 를 from → to 색으로 한 글자씩 칠하고 뒤에 회색 " - " */
+    public static String gradientPrefixForTest(String text) {
+        return gradientPrefix(text, 0xFFE259, 0xFFA751);
+    }
+
+    static String gradientPrefix(String text, int from, int to) {
+        StringBuilder sb = new StringBuilder("[");
+        int n = text.codePointCount(0, text.length());
+        int i = 0;
+        for (int off = 0; off < text.length(); ) {
+            int cp = text.codePointAt(off);
+            double t = n <= 1 ? 0 : (double) i++ / (n - 1);
+            int r = (int) Math.round(((from >> 16) & 255) * (1 - t) + ((to >> 16) & 255) * t);
+            int g = (int) Math.round(((from >> 8) & 255) * (1 - t) + ((to >> 8) & 255) * t);
+            int b = (int) Math.round((from & 255) * (1 - t) + (to & 255) * t);
+            sb.append(String.format("{\"text\":\"%s\",\"color\":\"#%02X%02X%02X\",\"bold\":true},", new String(Character.toChars(cp)), r, g, b));
+            off += Character.charCount(cp);
+        }
+        return sb.append("{\"text\":\" - \",\"color\":\"gray\",\"bold\":false}]").toString();
     }
 
     private void rankUp(Player t, String rank) {
@@ -71,6 +100,10 @@ public class RankModule extends Module {
             case "peerless" -> {
                 label = "&cPeerless";
                 colors = "#EF9A9A:#E53935";
+            }
+            case "ultimate" -> {
+                label = ULTIMATE_LABEL;
+                colors = ULTIMATE_COLORS;
             }
             default -> {
                 return;
@@ -131,6 +164,14 @@ public class RankModule extends Module {
                 d.titles.add("peerless");
                 mail.send(p.getUniqueId(), Items.nickPaper("red", "Peerless 랭크 달성 보상입니다."));
             }
+            if (total >= ULTIMATE_CASH && !d.ranks.contains("ultimate")) {
+                rankUp(p, "ultimate");
+                console("minecraft:team join ultimate " + p.getName());
+                d.titles.add("ultimate");
+                mail.send(p.getUniqueId(), Items.nickPaper("gradient", "Ultimate 랭크 달성 보상입니다."));
+                mail.send(p.getUniqueId(), Items.weaponKey(5, null));
+                mail.send(p.getUniqueId(), Items.heavenKey(3, null));
+            }
         }
     }
 
@@ -162,6 +203,12 @@ public class RankModule extends Module {
                 Fx.p(loc, Particle.EXPLOSION_EMITTER, 20, 1, 1, 1, 0.1);
                 Msg.sound(killer, "entity.wither.spawn", 2, 1);
                 Msg.sound(killer, "entity.dragon_fireball.explode", 2, 1.5f);
+            }
+            case 4 -> {   // Ultimate: 황금 번개 + 토템 빛 + 금빛 파동
+                Fx.lightning(loc);
+                Fx.burst(loc.clone().add(0, 1, 0), Particle.TOTEM_OF_UNDYING, 60, 0.5);
+                Fx.shockwave(loc.clone().add(0, 0.1, 0), Fx.rgb(0xFFC233), 3.0, 10);
+                Msg.sound(killer, "ui.toast.challenge_complete", 1, 1.6f);
             }
             default -> {
             }

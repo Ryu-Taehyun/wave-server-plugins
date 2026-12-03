@@ -565,7 +565,7 @@ public class CoreModule extends Module {
 
     private void titleCmd(CommandSender s, String l, String[] a) {
         if (a.length < 2) {
-            Msg.send(s, "&c/title <플레이어> <reset|supreme|exceed|peerless|slayer>");
+            Msg.send(s, "&c/title <플레이어> <reset|supreme|exceed|peerless|ultimate|slayer>");
             return;
         }
         String target = a[0];
@@ -587,6 +587,10 @@ public class CoreModule extends Module {
             case "peerless" -> {
                 group = "peerless";
                 msg = "&c레전드 &7로 설정되었습니다.";
+            }
+            case "ultimate" -> {
+                group = "ultimate";
+                msg = "&6얼티밋 &7으로 설정되었습니다.";
             }
             case "slayer" -> {
                 group = "slayer";

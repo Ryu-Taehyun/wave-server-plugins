@@ -34,13 +34,13 @@ public class PlayerData {
     public int nickColor;
     /** 보유한 닉네임 색상 변경권: red, gold, purple, magenta */
     public final Set<String> nickPapers = new HashSet<>();
-    /** 보유 칭호: ace, supreme, exceed, peerless, sealed, destroy, nether, 7days */
+    /** 보유 칭호: ace, supreme, exceed, peerless, ultimate, sealed, destroy, nether, 7days */
     public final Set<String> titles = new HashSet<>();
     /** 지금 적용 중인 칭호 (titles 의 키, 없으면 null) */
     public String activeTitle;
     /** 상자 가상 키 (상자 이름 -> 개수) */
     public final java.util.Map<String, Integer> crateKeys = new java.util.HashMap<>();
-    /** 달성 랭크: ace, supreme, exceed, peerless */
+    /** 달성 랭크: ace, supreme, exceed, peerless, ultimate */
     public final Set<String> ranks = new HashSet<>();
     /** 킬 특수 효과 0 없음, 1 번개, 2 폭죽, 3 폭발 */
     public int killEffect;

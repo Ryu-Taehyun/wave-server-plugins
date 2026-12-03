@@ -4815,4 +4815,72 @@ public class WaveTest {
         assertTrue(lv.contains("✦ LEVEL UP ✦") && lv.contains("우편함으로 레벨업 보상"), lv);
         assertFalse(lv.contains("[Level UP]"), "예전 형식은 없음");
     }
+
+    @Test
+    void ultimateRankPromotionRewardsAndMenus() {
+        PlayerMock p = server.addPlayer("UltiPlayer");
+        PlayerMock watcher = server.addPlayer("UltiWatcher");
+        server.getScheduler().performTicks(5);
+        var d = plugin.store().get(p);
+        d.exMoneyTotal = kr.wave.core.module.RankModule.ULTIMATE_CASH - 1;
+        server.getScheduler().performTicks(25);
+        assertFalse(d.ranks.contains("ultimate"), "400,000 미만은 아님");
+        assertTrue(d.ranks.contains("peerless"), "그 아래 랭크는 받음");
+        dumpChat(watcher, "ult_drop.jsonl");
+        d.exMoneyTotal = kr.wave.core.module.RankModule.ULTIMATE_CASH;
+        server.getScheduler().performTicks(25);
+        assertTrue(d.ranks.contains("ultimate") && d.ranks.contains("peerless"), "Peerless 도 가지고 있어 오버 로드도 열림");
+        assertTrue(d.titles.contains("ultimate"));
+        assertTrue(plugin.module(kr.wave.core.module.OverlordModule.class).unlocked(d));
+        int keys = 0;
+        boolean paper = false;
+        for (var it : d.mailbox) {
+            if (Msg.name(it).contains("룰렛 키")) keys += it.getAmount();
+            if (Msg.name(it).contains("닉네임 색상 변경권") && Msg.plain(it.getItemMeta().lore().get(1)).contains("Ultimate")) paper = true;
+        }
+        assertEquals(8, keys, "무기 룰렛 키 5 + 천국과 지옥 룰렛 키 3");
+        assertTrue(paper, "Gradient Gold 닉네임 색상 변경권");
+        String chat = dumpChat(watcher, "ult_rank.jsonl");
+        assertTrue(chat.contains("✦ RANK UP ✦") && chat.contains("Ultimate") && chat.contains("UltiPlayer"), chat);
+        assertEquals("<b><gradient:#FFE259:#FFA751>[👑] Ultimate</gradient></b>", kr.wave.core.module.ProfileModule.rankLabel(d));
+        // 두 번째 승급은 없음
+        server.getScheduler().performTicks(25);
+        assertFalse(dumpChat(watcher, "ult_again.jsonl").contains("RANK UP"));
+        // 킬 특수 효과 메뉴에 Ultimate 가 나오고 켜짐
+        p.performCommand("메뉴");
+        click(p, 22, ClickType.LEFT);
+        server.getScheduler().performTicks(2);
+        click(p, 14, ClickType.LEFT);   // 킬 특수 효과
+        server.getScheduler().performTicks(2);
+        assertEquals("킬 특수 효과 설정", title(p));
+        var inv = p.getOpenInventory().getTopInventory();
+        int slot = -1;
+        for (int i = 0; i < inv.getSize(); i++) if (inv.getItem(i) != null && Msg.name(inv.getItem(i)).contains("Ultimate")) slot = i;
+        assertTrue(slot >= 0, allText(inv));
+        click(p, slot, ClickType.LEFT);
+        server.getScheduler().performTicks(2);
+        assertEquals(4, d.killEffect);
+        // 랭크 화면: 5개 랭크 + 오버 로드(22)
+        p.closeInventory();
+        p.performCommand("메뉴");
+        click(p, 22, ClickType.LEFT);
+        server.getScheduler().performTicks(2);
+        click(p, 16, ClickType.LEFT);   // 랭크 확인
+        server.getScheduler().performTicks(2);
+        var ri = p.getOpenInventory().getTopInventory();
+        assertTrue(Msg.name(ri.getItem(15)).contains("Ultimate") && Msg.name(ri.getItem(14)).contains("Peerless") && Msg.name(ri.getItem(22)).contains("OVER LORD"));
+        assertTrue(allText(ri).contains("달성했습니다"));
+        GuiSnapshot.save(p, "ult_ranks.json");
+        // 칭호 목록
+        p.closeInventory();
+        p.performCommand("메뉴");
+        click(p, 22, ClickType.LEFT);
+        server.getScheduler().performTicks(2);
+        click(p, 10, ClickType.LEFT);   // 칭호 설정
+        server.getScheduler().performTicks(2);
+        assertTrue(allText(p.getOpenInventory().getTopInventory()).contains("Ultimate"));
+        // 팀 이름 글자: 금색 그라데이션 JSON
+        String js = kr.wave.core.module.RankModule.gradientPrefixForTest("[👑] Ultimate");
+        assertTrue(js.startsWith("[{\"text\":\"[\",\"color\":\"#FFE259\"") && js.contains("#FFA751") && js.endsWith("\"bold\":false}]"), js);
+    }
 }
