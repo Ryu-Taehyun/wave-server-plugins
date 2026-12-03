@@ -719,10 +719,10 @@ public final class Items {
 
     public static ItemStack[] titleBooks() {
         return new ItemStack[]{
-                It.of(Material.BOOK).name("&7[칭호] &e[Ace]").lore("&7휙득 방법 : 랭크 &e[Ace] &7를 달성하기%nl%%nl%&7우클릭 시 적용됩니다").build(),
-                It.of(Material.BOOK).name("&7[칭호] &b[💎] Supreme").lore("&7휙득 방법 : 랭크 &b[💎] Supreme &7을 달성하기%nl%%nl%&7우클릭 시 적용됩니다").build(),
-                It.of(Material.BOOK).name("&7[칭호] &6[💎] Exceed").lore("&7휙득 방법 : 랭크 &6[💎] Exceed &7를 달성하기%nl%%nl%&7우클릭 시 적용됩니다").build(),
-                It.of(Material.BOOK).name("&7[칭호] &c[💎] Peerless").lore("&7휙득 방법 : 랭크 &c[💎] Peerless &7를 달성하기%nl%%nl%&7우클릭 시 적용됩니다").build(),
+                It.of(Material.BOOK).name("&7[칭호] " + kr.wave.core.module.RankModule.title("ace")).lore("&7휙득 방법 : 랭크 " + kr.wave.core.module.RankModule.title("ace") + " &7를 달성하기%nl%%nl%&7우클릭 시 적용됩니다").build(),
+                It.of(Material.BOOK).name("&7[칭호] " + kr.wave.core.module.RankModule.title("supreme")).lore("&7휙득 방법 : 랭크 " + kr.wave.core.module.RankModule.title("supreme") + " &7을 달성하기%nl%%nl%&7우클릭 시 적용됩니다").build(),
+                It.of(Material.BOOK).name("&7[칭호] " + kr.wave.core.module.RankModule.title("exceed")).lore("&7휙득 방법 : 랭크 " + kr.wave.core.module.RankModule.title("exceed") + " &7를 달성하기%nl%%nl%&7우클릭 시 적용됩니다").build(),
+                It.of(Material.BOOK).name("&7[칭호] " + kr.wave.core.module.RankModule.title("peerless")).lore("&7휙득 방법 : 랭크 " + kr.wave.core.module.RankModule.title("peerless") + " &7를 달성하기%nl%%nl%&7우클릭 시 적용됩니다").build(),
                 It.of(Material.BOOK).name("&7[칭호] <b><italic:false><gradient:#00E7FF:#FFFFFF><italic:false>[✦] 얼어붙은 제왕</gradient></b>").lore("&7휙득 방법 :%nl%&7Sealed Master Power 컬렉션의 모든 아이템을 수집하세요.%nl%%nl%&7우클릭 시 적용됩니다").build(),
                 It.of(Material.BOOK).name("&7[칭호] <b><italic:false><gradient:#FF0000:#530427><italic:false>[✦] 파멸의 지배자</gradient></b>").lore("&7휙득 방법 :%nl%&7The Ruiner's Grudge 컬렉션의 모든 아이템을 수집하세요.%nl%%nl%&7우클릭 시 적용됩니다").build(),
                 It.of(Material.BOOK).name("&7[칭호] <b><italic:false><color:#C29D9D><b>[✧]</b></color> <gradient:#670B0B:#FD4141><italic:false><b>네더 로드</b></gradient></b>").lore("%nl%&e&lS1 시즌 한정 칭호입니다.%nl%%nl%&7휙득 방법 :%nl%&7스폰의 미스터리 상점에서 교환할 수 있습니다.%nl%%nl%&7우클릭 시 적용됩니다").build(),

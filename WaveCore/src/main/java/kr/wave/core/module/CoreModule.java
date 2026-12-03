@@ -498,10 +498,10 @@ public class CoreModule extends Module {
         // 칭호 책
         String[][] titles = {
                 {"[칭호] [💦] 파수꾼", "\"&e&l[💦] 파수꾼\"", "7days"},
-                {"[칭호] [Ace]", "&e[Ace]", "ace"},
-                {"[칭호] [💎] Supreme", "\"&b[💎] Supreme\"", "supreme"},
-                {"[칭호] [💎] Exceed", "\"&6[💎] Exceed\"", "exceed"},
-                {"[칭호] [💎] Peerless", "\"&c[💎] Peerless\"", "peerless"},
+                {"[칭호] [Ace]", "\"" + RankModule.title("ace") + "\"", "ace"},
+                {"[칭호] [💎] Supreme", "\"" + RankModule.title("supreme") + "\"", "supreme"},
+                {"[칭호] [💎] Exceed", "\"" + RankModule.title("exceed") + "\"", "exceed"},
+                {"[칭호] [💎] Peerless", "\"" + RankModule.title("peerless") + "\"", "peerless"},
         };
         for (String[] t : titles) {
             if (n.equals(t[0])) {

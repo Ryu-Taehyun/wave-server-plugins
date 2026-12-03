@@ -370,7 +370,7 @@ public class MenuModule extends Module {
                 {10, "&6킬 특수 효과 &7- &7Lightning", "supreme", 1, "Lightning", "Supreme", "&7처치 시 번개가 내리칩니다."},
                 {12, "&6킬 특수 효과 &7- &eFirework (Red, White)", "exceed", 2, "Firework", "Exceed", "&7처치 시 빨강·하양 폭죽이 터집니다."},
                 {14, "&6킬 특수 효과 &7- &6Explosion", "peerless", 3, "Explosion", "Peerless", "&7처치 시 폭발 효과가 일어납니다."},
-                {16, "&6킬 특수 효과 &7- <b><gradient:" + RankModule.ULTIMATE_COLORS + ">Ultimate</gradient></b>", "ultimate", 4, "Ultimate", "Ultimate", "&7처치 시 황금 번개와 빛이 터집니다."},
+                {16, "&6킬 특수 효과 &7- <gradient:" + RankModule.ULTIMATE_COLORS + ">Ultimate</gradient>", "ultimate", 4, "Ultimate", "Ultimate", "&7처치 시 황금 번개와 빛이 터집니다."},
         };
         for (Object[] f : fx) {
             boolean has = d.ranks.contains((String) f[2]);
@@ -457,12 +457,9 @@ public class MenuModule extends Module {
         g.nav(p, () -> profile(p)).border().open(p);
     }
 
-    /** 랭크 설명 머리: 획득 조건 + "달성 보상:" */
-    private static String rankHead(String rank, PlayerData d) {
-        long need = RankPerks.cash(rank), have = d.exMoneyTotal;
-        String prog = have >= need ? "&a" + Msg.num(have) + " &7/ &f" + Msg.num(need) + " Cash"
-                : "&c" + Msg.num(have) + " &7/ &f" + Msg.num(need) + " Cash &8(" + Msg.num(need - have) + " 남음)";
-        return "%nl%&e&l획득 조건 : 유료 캐시 " + Msg.num(need) + " Cash 이상 누적 획득%nl%&7현재 / 필요 : " + prog + "%nl%%nl%&7달성 보상:";
+    /** 랭크 설명 머리: 필요 유료 캐시 + "달성 보상:" */
+    private static String rankHead(String rank) {
+        return "%nl%&7필요 : " + Msg.num(RankPerks.cash(rank)) + " 유료 캐시%nl%%nl%&7달성 보상:";
     }
 
     /** 랭크별 혜택 줄 (config ranks:) — 그 랭크가 실제로 받는 값 중, 기본보다 좋은 것만 */
@@ -498,16 +495,16 @@ public class MenuModule extends Module {
         }
         String done = "%nl%%nl%&a&l달성했습니다!";
         String notYet = "%nl%%nl%&c&l아직 달성 조건을 만족하지 못했습니다.";
-        g.set(11, It.of(Material.COPPER_INGOT).name("&7[Rank] &aAce").lore(rankHead("ace", d) + "%nl%&e&l미지의 구역 입장 가능%nl%&f네더라이트 주괴 x 10%nl%&f네더라이트 업그레이드 형판 x 10%nl%&e[Ace] &7칭호"
+        g.set(11, It.of(Material.COPPER_INGOT).name("<gradient:#F9A825:#FFF9C4>[Rank] Ace</gradient>").lore(rankHead("ace") + "%nl%&e&l미지의 구역 입장 가능%nl%&f네더라이트 주괴 x 10%nl%&f네더라이트 업그레이드 형판 x 10%nl%" + RankModule.title("ace") + " &7칭호"
                 + perkLines("ace") + (d.ranks.contains("ace") ? done : notYet)).build());
-        g.set(12, It.of(Material.IRON_INGOT).name("&b[💎] &7[Rank] &bSupreme").lore(rankHead("supreme", d) + "%nl%&6킬 특수 효과 &7- Lightning%nl%&b[💎] Supreme &7칭호"
+        g.set(12, It.of(Material.IRON_INGOT).name("<gradient:#00838F:#B2EBF2>[💎] [Rank] Supreme</gradient>").lore(rankHead("supreme") + "%nl%&6킬 특수 효과 &7- Lightning%nl%" + RankModule.title("supreme") + " &7칭호"
                 + perkLines("supreme") + (d.ranks.contains("supreme") ? done : notYet)).build());
-        g.set(13, It.of(Material.GOLD_INGOT).name("&6[💎] &7[Rank] &6Exceed").lore(rankHead("exceed", d) + "%nl%&6킬 특수 효과 &7- &eFirework (Red, White)%nl%&esethome 개수 증가 &7(1 → 2)%nl%&6[💎] Exceed &7칭호"
+        g.set(13, It.of(Material.GOLD_INGOT).name("<gradient:#E65100:#FFE0B2>[💎] [Rank] Exceed</gradient>").lore(rankHead("exceed") + "%nl%&6킬 특수 효과 &7- &eFirework (Red, White)%nl%&esethome 개수 증가 &7(1 → 2)%nl%" + RankModule.title("exceed") + " &7칭호"
                 + perkLines("exceed") + (d.ranks.contains("exceed") ? done : notYet)).build());
-        g.set(14, It.of(Material.DIAMOND).name("&c[💎] &7[Rank] &cPeerless").lore(rankHead("peerless", d) + "%nl%&6킬 특수 효과 &7- &6Explosion%nl%&esethome 개수 증가 &7(1 → 3)%nl%&a&l닉네임 색상 변경권 &c&l(Red)%nl%&c[💎] Peerless &7칭호"
+        g.set(14, It.of(Material.DIAMOND).name("<gradient:#B71C1C:#FFCDD2>[💎] [Rank] Peerless</gradient>").lore(rankHead("peerless") + "%nl%&6킬 특수 효과 &7- &6Explosion%nl%&esethome 개수 증가 &7(1 → 3)%nl%&a&l닉네임 색상 변경권 &c&l(Red)%nl%" + RankModule.title("peerless") + " &7칭호"
                 + perkLines("peerless") + (d.ranks.contains("peerless") ? done : notYet)).build());
-        g.set(15, It.of(Material.NETHERITE_INGOT).name("<b><gradient:" + RankModule.ULTIMATE_COLORS + ">[👑] [Rank] Ultimate</gradient></b>").lore(rankHead("ultimate", d)
-                + "%nl%&6킬 특수 효과 &7- <b><gradient:" + RankModule.ULTIMATE_COLORS + ">Ultimate</gradient></b>%nl%" + RankModule.ULTIMATE_LABEL + " &7칭호%nl%&e오버 로드 해제%nl%&e서버가 꽉 차도 &f예약 입장%nl%&eUltimate 입장 메시지"
+        g.set(15, It.of(Material.NETHERITE_INGOT).name("<gradient:" + RankModule.ULTIMATE_COLORS + ">[👑] [Rank] Ultimate</gradient>").lore(rankHead("ultimate")
+                + "%nl%&6킬 특수 효과 &7- <gradient:" + RankModule.ULTIMATE_COLORS + ">Ultimate</gradient>%nl%" + RankModule.ULTIMATE_LABEL + " &7칭호%nl%&e오버 로드 해제%nl%&e서버가 꽉 차도 &f예약 입장%nl%&eUltimate 입장 메시지"
                 + perkLines("ultimate")
                 + (d.ranks.contains("ultimate") ? done : notYet)).build());
         g.nav(p, () -> profile(p)).fill().open(p);
@@ -515,10 +512,10 @@ public class MenuModule extends Module {
 
     /** 칭호 표: {칸, 키, 표시, 획득 방법, LuckPerms 접두사 인자} */
     private static final Object[][] TITLE_TABLE = {
-            {10, "ace", "&e[Ace]", "&7획득 방법 : 랭크 &e[Ace] &7를 달성하기", "&e[Ace]"},
-            {11, "supreme", "&b[💎] Supreme", "&7획득 방법 : 랭크 &b[💎] Supreme &7을 달성하기", "\"&b[💎] Supreme\""},
-            {12, "exceed", "&6[💎] Exceed", "&7획득 방법 : 랭크 &6[💎] Exceed &7를 달성하기", "\"&6[💎] Exceed\""},
-            {13, "peerless", "&c[💎] Peerless", "&7획득 방법 : 랭크 &c[💎] Peerless &7를 달성하기", "\"&c[💎] Peerless\""},
+            {10, "ace", RankModule.title("ace"), "&7획득 방법 : 랭크 "+RankModule.title("ace")+" &7를 달성하기", "\""+RankModule.title("ace")+"\""},
+            {11, "supreme", RankModule.title("supreme"), "&7획득 방법 : 랭크 "+RankModule.title("supreme")+" &7을 달성하기", "\""+RankModule.title("supreme")+"\""},
+            {12, "exceed", RankModule.title("exceed"), "&7획득 방법 : 랭크 "+RankModule.title("exceed")+" &7를 달성하기", "\""+RankModule.title("exceed")+"\""},
+            {13, "peerless", RankModule.title("peerless"), "&7획득 방법 : 랭크 "+RankModule.title("peerless")+" &7를 달성하기", "\""+RankModule.title("peerless")+"\""},
             {14, "ultimate", RankModule.ULTIMATE_LABEL, "&7획득 방법 : 랭크 [👑] Ultimate 를 달성하기", "\"" + RankModule.ULTIMATE_LABEL + "\""},
             {19, "sealed", "<b><italic:false><gradient:#00E7FF:#FFFFFF><italic:false>[✦] 얼어붙은 제왕</gradient></b>", "&7획득 방법 :%nl%&7Sealed Master Power 컬렉션의 모든 아이템을 수집하세요.", "\"<b><gradient:#00E7FF:#FFFFFF>[✦] 얼어붙은 제왕</gradient></b>\""},
             {20, "destroy", "<b><italic:false><gradient:#FF0000:#530427><italic:false>[✦] 파멸의 지배자</gradient></b>", "&7획득 방법 :%nl%&7The Ruiner's Grudge 컬렉션의 모든 아이템을 수집하세요.", "\"<b><gradient:#FF0000:#530427>[✦] 파멸의 지배자</gradient></b>\""},

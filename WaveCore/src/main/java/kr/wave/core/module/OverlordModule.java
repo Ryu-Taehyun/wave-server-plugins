@@ -29,21 +29,31 @@ public class OverlordModule extends Module {
 
     private static final String TITLE = "<b><gradient:#FFF176:#FFB732>OVER LORD</gradient></b>";
 
-    /** ★ 단계별 보상 (이름, 아이콘) */
-    private record Star(int n, String name, Material icon) {
+    /** ★ 단계별 보상 (이름, 아이콘, 설명 두 줄) */
+    private record Star(int n, String name, Material icon, String... desc) {
     }
 
     private static final Star[] STARS = {
-            new Star(1, "&e500,000 캐시", Material.GOLD_INGOT),
-            new Star(2, "&e천공의 제단 이동권 &f10개", Material.PAPER),
-            new Star(3, "<gradient:#F5E400:#95FFBE>The Echoes of Natural</gradient> &f키 30개", Material.LIME_DYE),
-            new Star(4, "&a배낭 슬롯 증가 &f1줄 &7(2줄 → 3줄)", Material.CHEST),
-            new Star(5, "<gradient:#29FF00:#EEEEEE>Legendary 무기 교환권</gradient>", Material.DIAMOND_SWORD),
-            new Star(6, "&e750,000 캐시", Material.GOLD_BLOCK),
-            new Star(7, "<gradient:#FFF176:#FFB732>오버 로드 - 전용 입장 메시지</gradient>", Material.OAK_SIGN),
-            new Star(8, "<gradient:#FFF176:#FFB732>오버 로드 - 크라운 킬 알림 표식</gradient>", Material.GOLDEN_HELMET),
-            new Star(9, "<gradient:#FFF176:#FFB732>오버 로드 닉네임 색상 - Gradient Gold (영구)</gradient>", Material.NAME_TAG),
-            new Star(10, "<gradient:#FFF176:#FFB732>전설의 무기 교환권</gradient>", Material.NETHER_STAR),
+            new Star(1, "&e500,000 캐시", Material.GOLD_INGOT,
+                    "&7왕좌에 오른 첫걸음을 기념하는 축하금.", "&f받는 즉시 &e캐시 &f로 들어옵니다."),
+            new Star(2, "&e천공의 제단 이동권 &f10개", Material.PAPER,
+                    "&7구름 위 <gradient:#FFF200:#FFFCD4>천공의 제단</gradient>&7으로 언제든 날아가세요.", "&e이동권 &f10장을 받습니다."),
+            new Star(3, "<gradient:#F5E400:#95FFBE>The Echoes of Natural</gradient> &f키 30개", Material.LIME_DYE,
+                    "&7숲의 메아리가 잠든 상자의 열쇠.", "&f상자를 &a30번 &f열 수 있습니다."),
+            new Star(4, "&a배낭 슬롯 증가 &f1줄 &7(2줄 → 3줄)", Material.CHEST,
+                    "&7더 많은 전리품을 짊어지고 다니세요.", "&f배낭이 &a3줄 &f로 늘어납니다. &8(영구)"),
+            new Star(5, "<gradient:#29FF00:#EEEEEE>Legendary 무기 교환권</gradient>", Material.DIAMOND_SWORD,
+                    "&7네 전설 세트 중 마음에 드는 하나를 고르세요.", "&f무기 · 방어구 8종 중 &a1개 &f선택."),
+            new Star(6, "&e750,000 캐시", Material.GOLD_BLOCK,
+                    "&7여섯 번째 휘장, 금고가 한층 무거워집니다.", "&f받는 즉시 &e캐시 &f로 들어옵니다."),
+            new Star(7, "<gradient:#FFF176:#FFB732>OVER LORD - 전용 입장 메시지</gradient>", Material.OAK_SIGN,
+                    "&7접속하는 순간 서버 전체가 알게 됩니다.", "&6황금 파동 &f· &e빛기둥 &f· &6종소리&f와 함께 강림."),
+            new Star(8, "<gradient:#FFF176:#FFB732>OVER LORD - 크라운 킬 알림 표식</gradient>", Material.GOLDEN_HELMET,
+                    "&7처치 알림 맨 앞에 &6👑 &7왕관이 새겨집니다.", "&f좌표까지 금빛으로 빛나는 &6왕관 연출&f."),
+            new Star(9, "<gradient:#FFF176:#FFB732>OVER LORD 닉네임 색상 - Gradient Gold (영구)</gradient>", Material.NAME_TAG,
+                    "&7이름 자체가 황금빛으로 물듭니다.", "&f닉네임 색상이 <gradient:#FFF176:#FFB732>Gradient Gold</gradient>&f로."),
+            new Star(10, "<gradient:#FFF176:#FFB732>전설의 무기 교환권</gradient>", Material.NETHER_STAR,
+                    "&7마지막 휘장, 가장 강한 무기를 손에 넣으세요.", "&c전설 무기 3종 &f중 &a1개 &f선택."),
     };
     private static final int[] SLOTS = {11, 12, 13, 14, 15, 20, 21, 22, 23, 24};
 
@@ -107,7 +117,7 @@ public class OverlordModule extends Module {
             String state = claimed ? "&a수령 완료" : ready ? "&e수령 가능" : !unlocked ? "&c잠김 (Ultimate 랭크 필요)" : "&c휘장 " + st.n() + "개 필요 &7(보유 " + have + "개)";
             It b = It.of(claimed ? Material.LIME_DYE : st.icon())
                     .name((claimed ? "&a" : ready ? "<gradient:#FFF176:#FFB732>" : "&7") + "★" + st.n() + (ready ? "</gradient>" : ""))
-                    .lore("", st.name(), "", "&7상태 : " + state, ready ? "&e클릭하여 수령" : "");
+                    .lore("", st.name(), "", st.desc()[0], st.desc()[1], "", "&7상태 : " + state, ready ? "&e클릭하여 수령" : "");
             if (ready) b.ench(Enchantment.UNBREAKING, 1);
             g.set(SLOTS[i], b.hide().build(), e -> claim(p, st));
         }
