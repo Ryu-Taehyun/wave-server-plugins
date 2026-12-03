@@ -46,7 +46,7 @@ import java.util.regex.Pattern;
  * 문 위 표지판 첫 줄("개인집 A-1" / "T1 팀집")로 집을 알아봄 (좌표 설정 없음, 스케매틱 그대로)
  * - 빈 집 표지판 우클릭 → 구매: 개인집 30,000 유료 캐시 / 300,000 캐시 (한 사람 한 채),
  *   팀집 40,000 유료 캐시 / 400,000 캐시 (팀 마스터, 팀원 5명 이상, 팀마다 한 채, 팀 소유)
- * - 철문: 주인(개인집 최대 2명) · 팀원만 열고 닫음. 안쪽에서는 누구나 열 수 있음 (갇히지 않게)
+ * - 철문(2칸, 같이 열림): 주인(개인집 최대 2명) · 팀원만 열고 닫음. 안쪽에서는 누구나 열 수 있음 (갇히지 않게)
  * - /집 · /집 공동주인 <닉네임> · /집 공동주인해제 · 관리자 /집 회수 <A-1|T1>
  */
 public class HouseModule extends Module {
@@ -220,34 +220,43 @@ public class HouseModule extends Module {
         }
         if (b.getType() != Material.IRON_DOOR || !(b.getBlockData() instanceof Door d)) return;
         Block lower = d.getHalf() == Bisected.Half.TOP ? b.getRelative(BlockFace.DOWN) : b;
-        Block above = lower.getRelative(BlockFace.UP, 2);
+        // 2칸 문: 옆의 같은 방향 철문도 한 짝. 표지판은 한쪽 위에만 있음
+        List<Block> leaves = new ArrayList<>(List.of(lower));
         for (BlockFace f : SIDES) {
-            Block n = above.getRelative(f);
-            if (!Tag.WALL_SIGNS.isTagged(n.getType()) || !(n.getBlockData() instanceof WallSign ws) || ws.getFacing() != f) continue;
-            if (!(n.getState() instanceof Sign s)) continue;
-            String id = idOf(s);
-            if (id == null) continue;
-            e.setCancelled(true);
-            // 표지판(바깥) 반대편에 서 있으면 안쪽: 누구나 열 수 있음
-            double out = (p.getX() - lower.getX() - 0.5) * f.getModX() + (p.getZ() - lower.getZ() - 0.5) * f.getModZ();
-            if (out >= 0 && !isOwner(p, id) && !p.hasPermission(ADMIN)) {
-                Msg.actionBar(p, "&c" + label(id) + " &7문은 " + (isTeam(id) ? "팀원" : "주인") + "만 열 수 있습니다.");
-                Gui.denySound(p);
+            Block n = lower.getRelative(f);
+            if (n.getBlockData() instanceof Door nd && n.getType() == Material.IRON_DOOR && nd.getHalf() == Bisected.Half.BOTTOM && nd.getFacing() == d.getFacing()) leaves.add(n);
+        }
+        for (Block leaf : leaves) {
+            Block above = leaf.getRelative(BlockFace.UP, 2);
+            for (BlockFace f : SIDES) {
+                Block n = above.getRelative(f);
+                if (!Tag.WALL_SIGNS.isTagged(n.getType()) || !(n.getBlockData() instanceof WallSign ws) || ws.getFacing() != f) continue;
+                if (!(n.getState() instanceof Sign s)) continue;
+                String id = idOf(s);
+                if (id == null) continue;
+                e.setCancelled(true);
+                // 표지판(바깥) 반대편에 서 있으면 안쪽: 누구나 열 수 있음
+                double out = (p.getX() - leaf.getX() - 0.5) * f.getModX() + (p.getZ() - leaf.getZ() - 0.5) * f.getModZ();
+                if (out >= 0 && !isOwner(p, id) && !p.hasPermission(ADMIN)) {
+                    Msg.actionBar(p, "&c" + label(id) + " &7문은 " + (isTeam(id) ? "팀원" : "주인") + "만 열 수 있습니다.");
+                    Gui.denySound(p);
+                    return;
+                }
+                toggle(leaves, !((Door) lower.getBlockData()).isOpen());
                 return;
             }
-            toggle(lower);
-            return;
         }
     }
 
-    private static void toggle(Block lower) {
-        boolean open = !((Door) lower.getBlockData()).isOpen();
-        for (Block x : new Block[]{lower, lower.getRelative(BlockFace.UP)}) {
-            if (!(x.getBlockData() instanceof Door dd)) continue;
-            dd.setOpen(open);
-            x.setBlockData(dd, false);
-        }
-        lower.getWorld().playSound(lower.getLocation().add(0.5, 1, 0.5), open ? Sound.BLOCK_IRON_DOOR_OPEN : Sound.BLOCK_IRON_DOOR_CLOSE, 1f, 1f);
+    static void toggle(List<Block> leaves, boolean open) {
+        for (Block lower : leaves)
+            for (Block x : new Block[]{lower, lower.getRelative(BlockFace.UP)}) {
+                if (!(x.getBlockData() instanceof Door dd)) continue;
+                dd.setOpen(open);
+                x.setBlockData(dd, false);
+            }
+        Block l = leaves.get(0);
+        l.getWorld().playSound(l.getLocation().add(0.5, 1, 0.5), open ? Sound.BLOCK_IRON_DOOR_OPEN : Sound.BLOCK_IRON_DOOR_CLOSE, 1f, 1f);
     }
 
     private void clickSign(Player p, String id) {

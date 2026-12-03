@@ -212,11 +212,12 @@ def place(B, ox, oy, oz, d, flip):
     for (x, y, z), s in B.items():
         if flip:
             z = d - 1 - z
-            s = re.sub(r"facing=(north|south)|type=(left|right)", lambda mo: FLIP[mo.group(0)], s)
+            s = re.sub(r"facing=(north|south)|type=(left|right)|hinge=(left|right)", lambda mo: FLIP[mo.group(0)], s)
         put(ox + x, oy + y, oz + z, s)
 
 
-FLIP = {"facing=north": "facing=south", "facing=south": "facing=north", "type=left": "type=right", "type=right": "type=left"}
+FLIP = {"facing=north": "facing=south", "facing=south": "facing=north", "type=left": "type=right", "type=right": "type=left",
+        "hinge=left": "hinge=right", "hinge=right": "hinge=left"}
 
 
 class Stamp(dict):
@@ -268,10 +269,11 @@ def team_house(w, d, col, large):
                 if (x + z) % 2 == 0:
                     B.p(x, roof + 2, z, "stone_brick_slab[type=bottom]")
     # 문 · 창
-    B.p(m, 1, d - 1, "iron_door[facing=north,half=lower,hinge=left]")
-    B.p(m, 2, d - 1, "iron_door[facing=north,half=upper,hinge=left]")
-    B.p(m, 1, 0, "iron_door[facing=south,half=lower,hinge=left]")     # 뒷문도 철문 (주인만 엶, 버튼 없음)
-    B.p(m, 2, 0, "iron_door[facing=south,half=upper,hinge=left]")
+    for x, hg in ((m, "left"), (m + 1, "right")):                  # 앞 · 뒤 모두 철문 2칸 (주인만 엶, 버튼 없음)
+        B.p(x, 1, d - 1, f"iron_door[facing=north,half=lower,hinge={hg}]")
+        B.p(x, 2, d - 1, f"iron_door[facing=north,half=upper,hinge={hg}]")
+        B.p(x, 1, 0, f"iron_door[facing=south,half=lower,hinge={'right' if hg == 'left' else 'left'}]")
+        B.p(x, 2, 0, f"iron_door[facing=south,half=upper,hinge={'right' if hg == 'left' else 'left'}]")
     for i, f in enumerate(lv):
         wy = f + 2
         for x in range(2, w - 2):
@@ -342,8 +344,9 @@ def personal_house(col):
     B.bx(0, 5, 0, 8, 5, 8, "spruce_planks")          # 평지붕 (-1, 위는 지상 흙)
     for x in (2, 6):                                  # 앞면 창 (옆 · 뒤는 옹벽 속이라 앞으로)
         B.bx(x, 2, 8, x, 3, 8, "light_blue_stained_glass_pane")
-    B.p(4, 1, 8, "iron_door[facing=north,half=lower,hinge=left]")     # 철문: 주인만 엶
-    B.p(4, 2, 8, "iron_door[facing=north,half=upper,hinge=left]")
+    for x, hg in ((4, "left"), (5, "right")):                       # 철문 2칸: 주인만 엶
+        B.p(x, 1, 8, f"iron_door[facing=north,half=lower,hinge={hg}]")
+        B.p(x, 2, 8, f"iron_door[facing=north,half=upper,hinge={hg}]")
     B.p(3, 1, 1, "chest[facing=south,type=right]")   # 보관 상자 (큰 상자: 남쪽을 볼 때 서쪽 = right)
     B.p(4, 1, 1, "chest[facing=south,type=left]")
     B.p(6, 1, 1, f"{col}_bed[facing=north,part=head]")
