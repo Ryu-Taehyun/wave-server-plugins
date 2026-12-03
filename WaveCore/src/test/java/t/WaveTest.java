@@ -3334,7 +3334,7 @@ public class WaveTest {
         assertFalse(d.seasonReportNew, "접속 중이면 바로 보여 주고 본 것으로 처리");
         drain(p);
         assertTrue(p.performCommand("시즌결산"));
-        assertTrue(drain(p).contains("시즌 결산"), "/시즌결산 으로 다시 보기");
+        assertTrue(dumpChat(p, "season_report.jsonl").contains("시즌 결산"), "/시즌결산 으로 다시 보기");
         assertEquals(1, d.mailbox.stream().filter(it -> Msg.name(it).contains("부의 제왕 트로피 · 1위")).count());
         assertTrue(d.titles.contains(kr.wave.core.module.RankingModule.titleKey("S1", kr.wave.core.module.RankingModule.Cat.MONEY, 1)), "끝난 시즌(1) 칭호");
         assertEquals(2, plugin.getConfig().getInt("season-reset.number"), "다음 시즌으로");
@@ -5102,7 +5102,7 @@ public class WaveTest {
         // 요청 → 받은 사람에게 버튼
         drain(b);
         assertTrue(a.performCommand("친구 추가 FrB"));
-        assertTrue(drain(b).contains("친구 요청"), "받은 사람에게 요청 안내");
+        assertTrue(dumpChat(b, "fr_request.jsonl").contains("친구 요청"), "받은 사람에게 요청 안내");
         assertTrue(b.performCommand("친구 수락 FrA"));
         var da = plugin.store().get(a);
         var db = plugin.store().get(b);
@@ -5114,12 +5114,13 @@ public class WaveTest {
         // 목록
         drain(a);
         a.performCommand("친구");
-        String list = drain(a);
+        String list = dumpChat(a, "fr_list.jsonl");
         assertTrue(list.contains("FrB") && list.contains("1/30"), list);
         // 이동 요청: 친구가 수락해야 이동
         b.teleport(new org.bukkit.Location(b.getWorld(), 100, 70, 100));
         a.teleport(new org.bukkit.Location(a.getWorld(), 0, 70, 0));
         assertTrue(a.performCommand("친구 텔레포트 FrB"));
+        dumpChat(b, "fr_tp.jsonl");
         assertTrue(a.getLocation().getX() < 1, "수락 전에는 안 움직임");
         assertTrue(b.performCommand("친구 tp수락 FrA"));
         assertEquals(100, a.getLocation().getX(), 1);
@@ -5129,7 +5130,7 @@ public class WaveTest {
         drain(b);
         a.reconnect();
         server.getScheduler().performTicks(3);
-        String note = drain(b);
+        String note = dumpChat(b, "fr_join.jsonl");
         assertTrue(note.contains("[ 친구 ] FrA"), "친구 접속 알림: " + note);
         // 삭제는 양쪽에서
         assertTrue(b.performCommand("친구 삭제 FrA"));
