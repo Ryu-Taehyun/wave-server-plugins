@@ -125,14 +125,14 @@ def make(m, outdir):
     shot("war_center.png", m.CX0 - 4, m.CZ0 - 4, m.CX1 + 4, m.CZ1 + 4, title="메인 집전장 · 핫플레이스 (120×120)", s=7,
          labels=[(MX, G + 12, MZ, "깃대 · 금 고리"), (m.CX0 + 5, G + 18, m.CZ0 + 5, "망루")])
     shot("war_spawn.png", m.SX0 - 4, 4, m.SX1 + 4, 64, title="안전 스폰 (상점 · 수리 · 창고, PVP 금지)", s=9,
-         labels=[(129, G + 7, 27, "수리"), (MX, G + 7, 17, "창고"), (221, G + 7, 27, "상점"), (MX, G + 11, 52, "입장")])
+         labels=[(MX - 36, G + 7, 27, "수리"), (MX, G + 7, 17, "창고"), (MX + 36, G + 7, 27, "상점"), (MX, G + 11, 52, "입장")])
     x0, z0 = m.SLOT_X[0], 6                        # T1 마당
-    hx, hz = x0 + 16 - m.TW // 2, z0 + 6
-    shot("war_team.png", x0 - 2, z0 - 2, x0 + 33, z0 + 38, title="T1 대형 팀집 (옥상 +12)", s=13,
-         labels=[(x0 + 16, G + 13, hz + 2, "옥상 (+12)"), (x0 + 16, G + 5, z0 + 35, "대문")])
+    hx, hz = x0 + 14 - m.TW // 2, z0 + 6
+    shot("war_team.png", x0 - 2, z0 - 2, x0 + 31, z0 + 38, title="T1 대형 팀집 (옥상 +12)", s=13,
+         labels=[(x0 + 14, G + 13, hz + 2, "옥상 (+12)"), (x0 + 14, G + 5, z0 + 35, "대문")])
     x1 = m.SLOT_X[1]
-    shot("war_team_normal.png", x1 - 2, z0 - 2, x1 + 33, z0 + 38, title="T2 일반 팀집 (옥상 +9)", s=13,
-         labels=[(x1 + 16, G + 10, hz + 2, "옥상 (+9)")])
+    shot("war_team_normal.png", x1 - 2, z0 - 2, x1 + 31, z0 + 38, title="T2 일반 팀집 (옥상 +9)", s=13,
+         labels=[(x1 + 14, G + 10, hz + 2, "옥상 (+9)")])
     for (nm, y1, t) in (("1f", G + 3, "1층 (보급 상자 · 작업대)"), ("2f", G + 7, "2층 (침대)"), ("3f", G + 11, "3층 (상자 · 양조)")):
         shot(f"war_team_{nm}.png", hx - 1, hz - 1, hx + 25, hz + 19, y1=y1, title=f"대형 팀집 {t}", s=18, scale=0.8)
     _, ax0, az0, ax1, az1 = m.PZONES[0]
@@ -148,7 +148,7 @@ def make(m, outdir):
          labels=[(hx + 4, FY + 1, az0 + 1, "보관 상자"), (hx + 6, FY + 2, az0 + 1, "침대"), (hx + 1, FY + 1, az0 + 6, "제작 · 화로"), (hx + 4, FY + 2, az0 + 8, "출입문")])
     shot("war_sewer.png", MX - 50, MZ - 38, MX + 50, MZ + 40, y0=SF - 3, y1=SF + 1, title="지하 교차로 (소규모 집전) · 하수구 (-12)", s=10,
          labels=[(MX, SF + 1, MZ, "지하 교차로")])
-    shot("war_field.png", 90, 44, 260, m.CZ0, title="북부 개방형 필드", s=6)
+    shot("war_field.png", m.CX0 - 10, 44, m.CX1 + 10, m.CZ0, title="북부 개방형 필드", s=6)
     shot("war_pit.png", m.PX0 - 4, m.PZ0 - 4, m.PX1 + 4, m.PZ1 + 4, y0=0, title="구덩이 필드 (-12 · 하수구 출구)", s=8,
          labels=[(MX - 12, G + 1, m.PZ0 + 1, "경사로"), (MX, SF + 1, m.PZ0 + 10, "하수구 출구"), (MX, SF + 1, m.PZM + 5, "바닥 (-12)")])
     for o in outs:

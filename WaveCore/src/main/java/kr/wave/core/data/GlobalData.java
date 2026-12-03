@@ -103,6 +103,8 @@ public class GlobalData {
     /** Soul Splitter 고유 번호 -> 킬 수 */
     public final Map<Integer, Integer> swordKills = new HashMap<>();
     public final Map<UUID, Ban> bans = new ConcurrentHashMap<>();
+    /** 집전 월드 집 주인: 집(A-1, T1) -> "uuid,uuid" (개인집) 또는 "team:팀id" (팀집) */
+    public final Map<String, String> houses = new LinkedHashMap<>();
 
     public Team teamOf(UUID uuid) {
         for (Team t : teams.values()) if (t.members.containsKey(uuid)) return t;
@@ -195,6 +197,8 @@ public class GlobalData {
                 kr.wave.core.util.Log.warn("global.yml: sword-kills 의 번호가 올바르지 않아 건너뜁니다: " + k);
             }
         }
+        s = y.getConfigurationSection("houses");
+        if (s != null) for (String k : s.getKeys(false)) houses.put(k, s.getString(k, ""));
         s = y.getConfigurationSection("bans");
         if (s != null) for (String u : s.getKeys(false)) {
             Ban b = new Ban();
@@ -262,6 +266,7 @@ public class GlobalData {
         }
         y.set("auctions", al);
         swordKills.forEach((k, v) -> y.set("sword-kills." + k, v));
+        houses.forEach((k, v) -> y.set("houses." + k, v));
         bans.forEach((u, b) -> {
             y.set("bans." + u + ".reason", b.reason);
             y.set("bans." + u + ".code", b.code);

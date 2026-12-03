@@ -135,7 +135,7 @@ public class WaveTest {
         assertTrue(d.ranks.contains("ace"));
         assertTrue(d.ranks.contains("supreme"));
         assertFalse(d.ranks.contains("exceed"));
-        assertEquals(4, d.mailbox.size(), "Ace 보상 2 + Supreme 룰렛 1 + Supreme 주간 우편 1");
+        assertEquals(3, d.mailbox.size(), "Ace 보상 2 + Supreme 주간 우편 1 (룰렛 보상은 없앰)");
     }
 
     @Test
@@ -4096,7 +4096,7 @@ public class WaveTest {
         plugin.store().get(ps.get(11)).joinStyle = "ranking";
         plugin.store().get(ps.get(5)).joinStyle = "ranking";
         String join = joinLine(ps.get(11));
-        assertTrue(join.contains("[👑] S1 부의 제왕 1위 | R12님이 접속했습니다.") && !join.contains("서버에"), "기본 줄을 바꿔 씀: " + join);
+        assertTrue(join.contains("[👑] S1 부의 제왕 1위 | R12 님이 접속했습니다.") && !join.contains("서버에"), "기본 줄을 바꿔 씀: " + join);
         assertTrue(!join.contains("!"), "느낌표 대신 마침표: " + join);
         // 4~10위는 Ranking #순위
         var jl = Msg.c(kr.wave.core.module.RankingModule.joinLine(kr.wave.core.module.RankingModule.Cat.MONEY, 1, "S1").replace("%name%", "X"));
@@ -4115,7 +4115,7 @@ public class WaveTest {
         String bt = String.join("", boldTexts);
         assertTrue(bt.contains("부의") && !bt.contains("NAMEX") && !bt.contains("접속"), "굵은 글자: " + bt);
         String join7 = joinLine(ps.get(5));
-        assertTrue(join7.contains("[★] S1 부의 제왕 7위 | R6님이 접속했습니다."), join7);
+        assertTrue(join7.contains("[★] S1 부의 제왕 7위 | R6 님이 접속했습니다."), join7);
         // 보상: 미리보기 -> 확인
         drain(admin);
         assertTrue(admin.performCommand("순위 보상"));
@@ -4851,7 +4851,7 @@ public class WaveTest {
         assertEquals(2, d.mailbox.stream().filter(it -> Msg.name(it).contains("캐시 수표")).count(), "다음 주에 또 한 통");
         String chat = dumpChat(watcher, "ult_rank.jsonl");
         assertTrue(chat.contains("✦ RANK UP ✦") && chat.contains("Ultimate") && chat.contains("UltiPlayer"), chat);
-        assertEquals("<b><gradient:#FFE259:#FFA751>[👑] Ultimate</gradient></b>", kr.wave.core.module.ProfileModule.rankLabel(d));
+        assertEquals("<b><color:#FFF3BD>[👑]</color> <gradient:#FFE259:#FFA751>Ultimate</gradient></b>", kr.wave.core.module.ProfileModule.rankLabel(d));
         // 두 번째 승급은 없음
         server.getScheduler().performTicks(25);
         assertFalse(dumpChat(watcher, "ult_again.jsonl").contains("RANK UP"));
@@ -4903,7 +4903,7 @@ public class WaveTest {
         d.joinStyle = "ultimate";   // 프로필 → 입장 메시지에서 고른 상태
         assertEquals("ultimate", plugin.module(kr.wave.core.module.RankingModule.class).resolveJoin(p));
         plugin.module(kr.wave.core.module.RankModule.class).onJoin(join);
-        assertTrue(Msg.plain(join.joinMessage()).contains("[👑] Ultimate | UltiPlayer님이 접속했습니다."), Msg.plain(join.joinMessage()));
+        assertTrue(Msg.plain(join.joinMessage()).contains("[👑] Ultimate | UltiPlayer 님이 접속했습니다."), Msg.plain(join.joinMessage()));
         // 출석 +30%
         var at = plugin.module(kr.wave.core.module.AttendanceModule.class);
         long base = at.reward(1);
@@ -5076,7 +5076,7 @@ public class WaveTest {
         d.joinStyle = "ultimate";
         je = new org.bukkit.event.player.PlayerJoinEvent(p, net.kyori.adventure.text.Component.text("x"));
         plugin.module(kr.wave.core.module.RankModule.class).onJoin(je);
-        assertTrue(Msg.plain(je.joinMessage()).contains("[👑] Ultimate | Rich_01님이 접속했습니다."), Msg.plain(je.joinMessage()));
+        assertTrue(Msg.plain(je.joinMessage()).contains("[👑] Ultimate | Rich_01 님이 접속했습니다."), Msg.plain(je.joinMessage()));
         dumpComponent(je.joinMessage(), "join_ultimate.jsonl");
         // 입장 메시지 고르기 화면
         p.performCommand("메뉴");
@@ -5091,7 +5091,7 @@ public class WaveTest {
         click(p, 12, ClickType.LEFT);
         server.getScheduler().performTicks(2);
         assertEquals("ultimate", d.joinStyle, "프로필 → 입장 메시지에서 Ultimate 선택");
-        assertTrue(allText(p.getOpenInventory().getTopInventory()).contains("[👑] Ultimate | Rich_01님이 접속했습니다."));
+        assertTrue(allText(p.getOpenInventory().getTopInventory()).contains("[👑] Ultimate | Rich_01 님이 접속했습니다."));
     }
 
     @Test
@@ -5203,5 +5203,54 @@ public class WaveTest {
         drain(a);
         a.performCommand("친구 텔레포트 FrB");
         assertTrue(drain(a).contains("친구에게만"));
+    }
+
+    @Test
+    void houseBuyRules() throws Exception {
+        var hm = plugin.module(kr.wave.core.module.HouseModule.class);
+        var buy = hm.getClass().getDeclaredMethod("buy", org.bukkit.entity.Player.class, String.class, boolean.class);
+        var cannot = hm.getClass().getDeclaredMethod("cannotBuy", org.bukkit.entity.Player.class, String.class);
+        var lines = hm.getClass().getDeclaredMethod("lines", String.class);
+        var idOf = hm.getClass().getDeclaredMethod("idOf", String.class);
+        for (var m : new java.lang.reflect.Method[]{buy, cannot, lines, idOf}) m.setAccessible(true);
+        assertEquals("A-1", idOf.invoke(null, "개인집 A-1"));
+        assertEquals("T12", idOf.invoke(null, "T12 팀집"));
+        assertNull(idOf.invoke(null, "구덩이"));
+        var g = plugin.store().global();
+        PlayerMock a = server.addPlayer("HouseA"), b = server.addPlayer("HouseB");
+        // 개인집: 캐시 부족 → 그대로, 충분 → 주인
+        plugin.store().get(a).money = 299_999;
+        buy.invoke(hm, a, "A-1", false);
+        assertFalse(g.houses.containsKey("A-1"));
+        plugin.store().get(a).exMoney = 30_000;
+        buy.invoke(hm, a, "A-1", true);
+        assertEquals(a.getUniqueId().toString(), g.houses.get("A-1"));
+        assertEquals(0, plugin.store().get(a).exMoney);
+        assertEquals("HouseA", Msg.plain(Msg.c(((String[]) lines.invoke(hm, "A-1"))[2])));
+        assertNotNull(cannot.invoke(hm, a, "A-2"), "한 사람 한 채");
+        assertNotNull(cannot.invoke(hm, b, "A-1"), "주인 있는 집");
+        // 공동 주인 최대 2명
+        server.dispatchCommand(a, "집 공동주인 HouseB");
+        assertEquals(a.getUniqueId() + "," + b.getUniqueId(), g.houses.get("A-1"));
+        PlayerMock c = server.addPlayer("HouseC");
+        server.dispatchCommand(a, "집 공동주인 HouseC");
+        assertEquals(2, g.houses.get("A-1").split(",").length);
+        // 팀집: 마스터 · 5명 이상
+        var team = new GlobalData.Team();
+        team.id = "hteam";
+        team.display = "hteam";
+        team.members.put(c.getUniqueId(), "마스터");
+        g.teams.put(team.id, team);
+        plugin.store().get(c).money = 400_000;
+        assertTrue(String.valueOf(cannot.invoke(hm, c, "T1")).contains("5명"));
+        for (int i = 0; i < 4; i++) team.members.put(UUID.randomUUID(), "팀원");
+        assertNull(cannot.invoke(hm, c, "T1"));
+        buy.invoke(hm, c, "T1", false);
+        assertEquals("team:hteam", g.houses.get("T1"));
+        assertEquals(0, plugin.store().get(c).money);
+        assertNotNull(cannot.invoke(hm, c, "T2"), "팀마다 한 채");
+        g.teams.remove("hteam");   // 팀이 없어지면 빈 집
+        assertTrue(Msg.plain(Msg.c(((String[]) lines.invoke(hm, "T1"))[1])).contains("구매 가능"));
+        assertFalse(g.houses.containsKey("T1"));
     }
 }

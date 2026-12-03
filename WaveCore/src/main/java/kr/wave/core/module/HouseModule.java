@@ -1,0 +1,402 @@
+package kr.wave.core.module;
+
+import kr.wave.core.WaveCore;
+import kr.wave.core.data.GlobalData;
+import kr.wave.core.data.PlayerData;
+import kr.wave.core.util.Gui;
+import kr.wave.core.util.It;
+import kr.wave.core.util.Msg;
+import org.bukkit.Bukkit;
+import org.bukkit.Chunk;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.Sound;
+import org.bukkit.Tag;
+import org.bukkit.World;
+import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
+import org.bukkit.block.BlockState;
+import org.bukkit.block.Sign;
+import org.bukkit.block.data.Bisected;
+import org.bukkit.block.data.type.Door;
+import org.bukkit.block.data.type.WallSign;
+import org.bukkit.block.sign.Side;
+import org.bukkit.block.sign.SignSide;
+import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.world.ChunkLoadEvent;
+import org.bukkit.inventory.EquipmentSlot;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * 집전 월드 집 구매 · 철문.
+ * 문 위 표지판 첫 줄("개인집 A-1" / "T1 팀집")로 집을 알아봄 (좌표 설정 없음, 스케매틱 그대로)
+ * - 빈 집 표지판 우클릭 → 구매: 개인집 30,000 유료 캐시 / 300,000 캐시 (한 사람 한 채),
+ *   팀집 40,000 유료 캐시 / 400,000 캐시 (팀 마스터, 팀원 5명 이상, 팀마다 한 채, 팀 소유)
+ * - 철문: 주인(개인집 최대 2명) · 팀원만 열고 닫음. 안쪽에서는 누구나 열 수 있음 (갇히지 않게)
+ * - /집 · /집 공동주인 <닉네임> · /집 공동주인해제 · 관리자 /집 회수 <A-1|T1>
+ */
+public class HouseModule extends Module {
+
+    private static final Pattern PERSONAL = Pattern.compile("^개인집 ([A-Z]-\\d+)$");
+    private static final Pattern TEAM = Pattern.compile("^(T\\d+) 팀집$");
+    private static final long PERSONAL_PAID = 30_000, PERSONAL_CASH = 300_000, TEAM_PAID = 40_000, TEAM_CASH = 400_000;
+    private static final int TEAM_MIN = 5, MAX_OWNERS = 2;
+    private static final BlockFace[] SIDES = {BlockFace.NORTH, BlockFace.SOUTH, BlockFace.EAST, BlockFace.WEST};
+
+    /** 집 → 지금까지 본 표지판 위치 (청크를 불러올 때 채움). 주인이 바뀌면 전부 다시 씀 */
+    private final Map<String, Set<Location>> signs = new HashMap<>();
+
+    public HouseModule(WaveCore plugin) {
+        super(plugin);
+    }
+
+    @Override
+    public void enable() {
+        cmd("집", null, this::command, "house");
+        for (World w : Bukkit.getWorlds()) for (Chunk c : w.getLoadedChunks()) scan(c);
+    }
+
+    /* ---------------- 집 이름 · 주인 ---------------- */
+
+    static String idOf(String firstLine) {
+        Matcher m = PERSONAL.matcher(firstLine.trim());
+        if (m.matches()) return m.group(1);
+        m = TEAM.matcher(firstLine.trim());
+        return m.matches() ? m.group(1) : null;
+    }
+
+    private static String idOf(Sign s) {
+        return idOf(Msg.plain(s.getSide(Side.FRONT).line(0)));
+    }
+
+    static boolean isTeam(String id) {
+        return id.startsWith("T");
+    }
+
+    private static String label(String id) {
+        return isTeam(id) ? id + " 팀집" : "개인집 " + id;
+    }
+
+    /** 팀집 주인 팀 (없어진 팀이면 집을 비움) */
+    private GlobalData.Team ownerTeam(String id) {
+        String v = global().houses.get(id);
+        if (v == null || !v.startsWith("team:")) return null;
+        GlobalData.Team t = global().teams.get(v.substring(5));
+        if (t == null) {
+            global().houses.remove(id);
+            plugin.store().saveGlobal();
+        }
+        return t;
+    }
+
+    /** 개인집 주인들 (첫 번째 = 산 사람) */
+    private List<UUID> owners(String id) {
+        List<UUID> out = new ArrayList<>();
+        String v = global().houses.get(id);
+        if (v == null || v.startsWith("team:")) return out;
+        for (String u : v.split(",")) {
+            try {
+                out.add(UUID.fromString(u));
+            } catch (IllegalArgumentException ignored) {
+            }
+        }
+        return out;
+    }
+
+    private boolean owned(String id) {
+        return isTeam(id) ? ownerTeam(id) != null : !owners(id).isEmpty();
+    }
+
+    private boolean isOwner(Player p, String id) {
+        if (!isTeam(id)) return owners(id).contains(p.getUniqueId());
+        GlobalData.Team t = ownerTeam(id);
+        return t != null && t.members.containsKey(p.getUniqueId());
+    }
+
+    /** 이 사람이 주인(공동 주인 포함)인 개인집, 없으면 null */
+    private String personalOf(UUID u) {
+        for (String id : global().houses.keySet()) if (!isTeam(id) && owners(id).contains(u)) return id;
+        return null;
+    }
+
+    private String teamHouseOf(GlobalData.Team t) {
+        for (Map.Entry<String, String> e : global().houses.entrySet()) if (e.getValue().equals("team:" + t.id)) return e.getKey();
+        return null;
+    }
+
+    private static String name(UUID u) {
+        String n = Bukkit.getOfflinePlayer(u).getName();
+        return n == null ? "?" : n;
+    }
+
+    private void setOwners(String id, List<UUID> list) {
+        if (list.isEmpty()) global().houses.remove(id);
+        else global().houses.put(id, String.join(",", list.stream().map(UUID::toString).toList()));
+        plugin.store().saveGlobal();
+        render(id);
+    }
+
+    /* ---------------- 표지판 ---------------- */
+
+    String[] lines(String id) {
+        String head = "&0&l" + label(id);
+        if (isTeam(id)) {
+            GlobalData.Team t = ownerTeam(id);
+            if (t != null) return new String[]{head, "&8팀 소유", "&1" + t.display, ""};
+            return new String[]{head, "&2구매 가능 (" + TEAM_MIN + "인+)", "&6" + Msg.num(TEAM_PAID) + " 유료캐시", "&8또는 " + Msg.num(TEAM_CASH) + " 캐시"};
+        }
+        List<UUID> o = owners(id);
+        if (!o.isEmpty()) return new String[]{head, "&8주인", "&1" + name(o.get(0)), o.size() > 1 ? "&1" + name(o.get(1)) : ""};
+        return new String[]{head, "&2구매 가능", "&6" + Msg.num(PERSONAL_PAID) + " 유료캐시", "&8또는 " + Msg.num(PERSONAL_CASH) + " 캐시"};
+    }
+
+    private void write(Sign s, String id) {
+        String[] l = lines(id);
+        SignSide f = s.getSide(Side.FRONT);
+        for (int i = 0; i < 4; i++) f.line(i, Msg.c(l[i]));
+        s.setWaxed(true);   // 손으로 고치지 못하게
+        s.update(false, false);
+    }
+
+    private void render(String id) {
+        for (Location l : signs.getOrDefault(id, Set.of())) {
+            if (!l.isChunkLoaded()) continue;   // 다음에 청크를 불러올 때 다시 씀
+            if (l.getBlock().getState() instanceof Sign s && id.equals(idOf(s))) write(s, id);
+        }
+    }
+
+    private void remember(Sign s, String id) {
+        signs.computeIfAbsent(id, k -> new HashSet<>()).add(s.getLocation());
+    }
+
+    private void scan(Chunk c) {
+        for (BlockState st : c.getTileEntities(b -> Tag.ALL_SIGNS.isTagged(b.getType()), false)) {
+            if (!(st instanceof Sign s)) continue;
+            String id = idOf(s);
+            if (id == null) continue;
+            remember(s, id);
+            Location l = s.getLocation();
+            later(1, () -> {   // 청크를 불러오는 도중에는 블록을 바꾸지 않음
+                if (l.isChunkLoaded() && l.getBlock().getState() instanceof Sign now && id.equals(idOf(now))) write(now, id);
+            });
+        }
+    }
+
+    @EventHandler
+    public void onChunk(ChunkLoadEvent e) {
+        scan(e.getChunk());
+    }
+
+    /* ---------------- 우클릭: 표지판 · 철문 ---------------- */
+
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onInteract(PlayerInteractEvent e) {
+        if (e.getHand() != EquipmentSlot.HAND || e.getAction() != Action.RIGHT_CLICK_BLOCK) return;
+        Block b = e.getClickedBlock();
+        if (b == null) return;
+        Player p = e.getPlayer();
+        if (Tag.ALL_SIGNS.isTagged(b.getType()) && b.getState() instanceof Sign s) {
+            String id = idOf(s);
+            if (id == null) return;
+            e.setCancelled(true);
+            remember(s, id);
+            write(s, id);
+            clickSign(p, id);
+            return;
+        }
+        if (b.getType() != Material.IRON_DOOR || !(b.getBlockData() instanceof Door d)) return;
+        Block lower = d.getHalf() == Bisected.Half.TOP ? b.getRelative(BlockFace.DOWN) : b;
+        Block above = lower.getRelative(BlockFace.UP, 2);
+        for (BlockFace f : SIDES) {
+            Block n = above.getRelative(f);
+            if (!Tag.WALL_SIGNS.isTagged(n.getType()) || !(n.getBlockData() instanceof WallSign ws) || ws.getFacing() != f) continue;
+            if (!(n.getState() instanceof Sign s)) continue;
+            String id = idOf(s);
+            if (id == null) continue;
+            e.setCancelled(true);
+            // 표지판(바깥) 반대편에 서 있으면 안쪽: 누구나 열 수 있음
+            double out = (p.getX() - lower.getX() - 0.5) * f.getModX() + (p.getZ() - lower.getZ() - 0.5) * f.getModZ();
+            if (out >= 0 && !isOwner(p, id) && !p.hasPermission(ADMIN)) {
+                Msg.actionBar(p, "&c" + label(id) + " &7문은 " + (isTeam(id) ? "팀원" : "주인") + "만 열 수 있습니다.");
+                Gui.denySound(p);
+                return;
+            }
+            toggle(lower);
+            return;
+        }
+    }
+
+    private static void toggle(Block lower) {
+        boolean open = !((Door) lower.getBlockData()).isOpen();
+        for (Block x : new Block[]{lower, lower.getRelative(BlockFace.UP)}) {
+            if (!(x.getBlockData() instanceof Door dd)) continue;
+            dd.setOpen(open);
+            x.setBlockData(dd, false);
+        }
+        lower.getWorld().playSound(lower.getLocation().add(0.5, 1, 0.5), open ? Sound.BLOCK_IRON_DOOR_OPEN : Sound.BLOCK_IRON_DOOR_CLOSE, 1f, 1f);
+    }
+
+    private void clickSign(Player p, String id) {
+        if (!owned(id)) {
+            buyMenu(p, id);
+            return;
+        }
+        if (isTeam(id)) {
+            GlobalData.Team t = ownerTeam(id);
+            Msg.send(p, "&7[집] &f" + label(id) + " &7: &f" + (t == null ? "?" : t.display) + " &7팀 소유" + (isOwner(p, id) ? " &a(우리 팀)" : ""));
+            return;
+        }
+        List<UUID> o = owners(id);
+        Msg.send(p, "&7[집] &f" + label(id) + " &7주인 : &f" + String.join("&7, &f", o.stream().map(HouseModule::name).toList()));
+        if (!o.isEmpty() && o.get(0).equals(p.getUniqueId()) && o.size() < MAX_OWNERS)
+            Msg.send(p, "&7공동 주인 추가 : &e/집 공동주인 <닉네임> &8(최대 " + MAX_OWNERS + "명)");
+    }
+
+    /* ---------------- 구매 ---------------- */
+
+    private void buyMenu(Player p, String id) {
+        PlayerData d = data(p);
+        boolean t = isTeam(id);
+        long paid = t ? TEAM_PAID : PERSONAL_PAID, cash = t ? TEAM_CASH : PERSONAL_CASH;
+        String cond = t ? "&7팀 마스터만, 팀원 " + TEAM_MIN + "명 이상 · 팀 소유" : "&7한 사람 한 채 · 공동 주인 최대 " + MAX_OWNERS + "명";
+        Gui g = new Gui(3, "&8&l" + label(id) + " 구매");
+        g.set(4, It.of(t ? Material.RED_BED : Material.WHITE_BED).name("&f&l" + label(id)).lore(cond, "&7철문은 " + (t ? "팀원" : "주인") + "만 열고 닫을 수 있습니다.").build());
+        g.set(11, It.of(Material.EMERALD).name("&6&l유료 캐시로 구매").lore("&7가격 : &6" + Msg.num(paid) + "원", "&7보유 : &6" + Msg.num(d.exMoney) + "원", "", "&e클릭하여 구매").build(),
+                e -> buy(p, id, true));
+        g.set(15, It.of(Material.GOLD_INGOT).name("&e&l캐시로 구매").lore("&7가격 : &e" + Msg.num(cash) + "원", "&7보유 : &e" + Msg.num(d.money) + "원", "", "&e클릭하여 구매").build(),
+                e -> buy(p, id, false));
+        g.fill().open(p);
+    }
+
+    /** 살 수 없는 이유 (살 수 있으면 null) */
+    String cannotBuy(Player p, String id) {
+        if (owned(id)) return "이미 주인이 있는 집입니다.";
+        if (!isTeam(id)) {
+            String mine = personalOf(p.getUniqueId());
+            return mine == null ? null : "개인집은 한 채만 가질 수 있습니다. &7(지금 " + mine + ")";
+        }
+        GlobalData.Team t = global().teamOf(p.getUniqueId());
+        if (t == null) return "팀에 속해 있어야 팀집을 살 수 있습니다.";
+        if (!"마스터".equals(t.members.get(p.getUniqueId()))) return "팀 마스터만 팀집을 살 수 있습니다.";
+        if (t.members.size() < TEAM_MIN) return "팀원이 " + TEAM_MIN + "명 이상이어야 합니다. &7(지금 " + t.members.size() + "명)";
+        String has = teamHouseOf(t);
+        return has == null ? null : "팀집은 팀마다 한 채만 가질 수 있습니다. &7(지금 " + has + ")";
+    }
+
+    private void buy(Player p, String id, boolean paid) {
+        p.closeInventory();
+        String why = cannotBuy(p, id);
+        if (why != null) {
+            Msg.send(p, "&c[!] " + why);
+            Gui.denySound(p);
+            return;
+        }
+        boolean t = isTeam(id);
+        long price = t ? (paid ? TEAM_PAID : TEAM_CASH) : (paid ? PERSONAL_PAID : PERSONAL_CASH);
+        if (!plugin.module(EconomyModule.class).take(p, price, paid, "집 구매 " + id)) {
+            Msg.send(p, "&c[!] " + (paid ? "유료 캐시" : "캐시") + "가 부족합니다. &7(" + Msg.num(price) + "원 필요)");
+            Gui.denySound(p);
+            return;
+        }
+        if (t) {
+            GlobalData.Team team = global().teamOf(p.getUniqueId());
+            global().houses.put(id, "team:" + team.id);
+            plugin.store().saveGlobal();
+            render(id);
+            for (UUID u : team.members.keySet()) {
+                Player m = Bukkit.getPlayer(u);
+                if (m != null) Msg.send(m, "&a[집] &f" + p.getName() + "&7님이 팀집 &f" + label(id) + "&7을 샀습니다. 팀원 모두 철문을 열 수 있습니다.");
+            }
+        } else {
+            setOwners(id, List.of(p.getUniqueId()));
+            Msg.send(p, "&a[집] &f" + label(id) + "&7을 샀습니다! 철문을 우클릭해 열고 닫으세요. &8(공동 주인 : /집 공동주인 <닉네임>)");
+        }
+        Msg.sound(p, "entity.player.levelup", 0.7f, 1.2f);
+    }
+
+    /* ---------------- 명령어 ---------------- */
+
+    private void command(CommandSender s, String label, String[] a) {
+        String sub = a.length == 0 ? "" : a[0];
+        if (sub.equals("회수") && s.hasPermission(ADMIN)) {
+            if (a.length < 2) {
+                Msg.send(s, "&c/집 회수 <A-1|T1>");
+                return;
+            }
+            String id = a[1].toUpperCase();
+            if (global().houses.remove(id) == null) {
+                Msg.send(s, "&c[!] 주인이 없는 집입니다: " + id);
+                return;
+            }
+            plugin.store().saveGlobal();
+            render(id);
+            Msg.send(s, "&a[집] " + id + " 을(를) 빈 집으로 돌렸습니다.");
+            return;
+        }
+        if (!(s instanceof Player p)) return;
+        String mine = personalOf(p.getUniqueId());
+        switch (sub) {
+            case "공동주인" -> {
+                if (a.length < 2) {
+                    Msg.send(p, "&c/집 공동주인 <닉네임>");
+                    return;
+                }
+                List<UUID> o = mine == null ? List.of() : owners(mine);
+                if (o.isEmpty() || !o.get(0).equals(p.getUniqueId())) {
+                    Msg.send(p, "&c[!] 개인집을 산 사람만 공동 주인을 정할 수 있습니다.");
+                    return;
+                }
+                if (o.size() >= MAX_OWNERS) {
+                    Msg.send(p, "&c[!] 주인은 최대 " + MAX_OWNERS + "명입니다. &7(/집 공동주인해제 후 다시)");
+                    return;
+                }
+                Player t = Bukkit.getPlayerExact(a[1]);
+                if (t == null || t == p) {
+                    Msg.send(p, "&c[!] 접속 중인 다른 플레이어만 공동 주인으로 정할 수 있습니다.");
+                    return;
+                }
+                String other = personalOf(t.getUniqueId());
+                if (other != null) {
+                    Msg.send(p, "&c[!] " + t.getName() + "님은 이미 개인집이 있습니다. &7(" + other + ")");
+                    return;
+                }
+                List<UUID> n = new ArrayList<>(o);
+                n.add(t.getUniqueId());
+                setOwners(mine, n);
+                Msg.send(p, "&a[집] &f" + t.getName() + "&7님을 " + label(mine) + " 공동 주인으로 정했습니다.");
+                Msg.send(t, "&a[집] &f" + p.getName() + "&7님이 당신을 " + label(mine) + " 공동 주인으로 정했습니다. 철문을 열 수 있습니다.");
+            }
+            case "공동주인해제" -> {
+                List<UUID> o = mine == null ? List.of() : owners(mine);
+                if (o.size() < 2 || !o.get(0).equals(p.getUniqueId())) {
+                    Msg.send(p, "&c[!] 해제할 공동 주인이 없습니다.");
+                    return;
+                }
+                String gone = name(o.get(1));
+                setOwners(mine, List.of(o.get(0)));
+                Msg.send(p, "&a[집] &f" + gone + "&7님을 공동 주인에서 뺐습니다.");
+            }
+            default -> {
+                GlobalData.Team t = global().teamOf(p.getUniqueId());
+                String th = t == null ? null : teamHouseOf(t);
+                Msg.send(p, "&7[집] 개인집 : &f" + (mine == null ? "없음" : mine + " &7(주인 " + String.join(", ", owners(mine).stream().map(HouseModule::name).toList()) + ")"));
+                Msg.send(p, "&7[집] 팀집 : &f" + (th == null ? "없음" : th));
+                Msg.send(p, "&8빈 집 문 위 표지판을 우클릭하면 살 수 있습니다. · /집 공동주인 <닉네임> · /집 공동주인해제");
+            }
+        }
+    }
+}

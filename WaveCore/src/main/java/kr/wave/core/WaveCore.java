@@ -88,6 +88,7 @@ public class WaveCore extends JavaPlugin {
         modules.add(new TutorialModule(this));
         modules.add(new FriendModule(this));         // 친구 (/친구)
         modules.add(new AchievementModule(this));    // 업적 (/업적)
+        modules.add(new HouseModule(this));          // 집전 월드 집 구매 · 철문 (/집)
         modules.add(new HotTimeModule(this));        // 핫타임 (보상 배율)      // 튜토리얼      // 오버 로드 (Peerless 이후 휘장 보상)         // 상자(뽑기): CrazyCrates 설정 파일 사용          // 보스 '천공의 심판자' + 주사위 분배
 
         for (Module m : modules) {
