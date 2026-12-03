@@ -220,7 +220,7 @@ public class HouseModule extends Module {
         }
         if (b.getType() != Material.IRON_DOOR || !(b.getBlockData() instanceof Door d)) return;
         Block lower = d.getHalf() == Bisected.Half.TOP ? b.getRelative(BlockFace.DOWN) : b;
-        // 2칸 문: 옆의 같은 방향 철문도 한 짝. 표지판은 한쪽 위에만 있음
+        // 2칸 문: 표지판은 한쪽 위에만 있어서 옆의 같은 방향 철문 위까지 찾음 (열리는 건 누른 한 짝만)
         List<Block> leaves = new ArrayList<>(List.of(lower));
         for (BlockFace f : SIDES) {
             Block n = lower.getRelative(f);
@@ -242,7 +242,7 @@ public class HouseModule extends Module {
                     Gui.denySound(p);
                     return;
                 }
-                toggle(leaves, !((Door) lower.getBlockData()).isOpen());
+                toggle(List.of(lower), !((Door) lower.getBlockData()).isOpen());
                 return;
             }
         }

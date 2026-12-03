@@ -326,7 +326,7 @@ def team_house(w, d, col, large):
 
 # ================================================================ 반지하 개인집 (9x9, 내부 7x7, 평지붕)
 def personal_house(col):
-    """바닥 ly=0, 벽 1~4, 지붕 5 (= 필드 -1). 앞문 lz=8. 큰 상자 4개만, 가운데 비움"""
+    """바닥 ly=0, 벽 1~4, 지붕 5 (= 필드 -1). 앞문 lz=8. 큰 상자 3개(3단) + 안쪽 쪽방(lz 1~2, 철문 2칸)"""
     B = Stamp()
     B.bx(0, 0, 0, 8, 0, 8, "stone_bricks")
     B.bx(1, 0, 1, 7, 0, 7, "birch_planks")
@@ -343,12 +343,15 @@ def personal_house(col):
     for x, hg in ((4, "left"), (5, "right")):                       # 철문 2칸: 주인만 엶
         B.p(x, 1, 8, f"iron_door[facing=north,half=lower,hinge={hg}]")
         B.p(x, 2, 8, f"iron_door[facing=north,half=upper,hinge={hg}]")
-    for x in (1, 3, 6):                               # 큰 상자 3개: 북쪽 벽 (남쪽을 볼 때 서쪽 = right)
-        B.p(x, 1, 1, "chest[facing=south,type=right]")
-        B.p(x + 1, 1, 1, "chest[facing=south,type=left]")
-    B.p(1, 1, 5, "chest[facing=east,type=left]")      # 큰 상자 1개: 서쪽 벽 (동쪽을 볼 때 북쪽 = left)
-    B.p(1, 1, 6, "chest[facing=east,type=right]")
-    B.p(4, 4, 4, "lantern[hanging=true]")
+    for y in (1, 2, 3):                               # 큰 상자 3개를 3단으로: 동쪽 벽 · 앞벽 모서리 (서쪽을 볼 때 남쪽 = left)
+        B.p(7, y, 6, "chest[facing=west,type=right]")
+        B.p(7, y, 7, "chest[facing=west,type=left]")
+    B.bx(1, 1, 3, 7, 4, 3, BRICK)                     # 쪽방 칸막이 (안쪽 lz 1~2), 철문 2칸 · 한 짝씩 열림
+    for x, hg in ((4, "left"), (5, "right")):
+        B.p(x, 1, 3, f"iron_door[facing=north,half=lower,hinge={hg}]")
+        B.p(x, 2, 3, f"iron_door[facing=north,half=upper,hinge={hg}]")
+    B.p(4, 4, 6, "lantern[hanging=true]")
+    B.p(4, 4, 1, "lantern[hanging=true]")
     B.p(0, 1, 9, "stone_brick_wall")                  # 문 옆 등불 기둥
     B.p(0, 2, 9, "lantern")
     return B
@@ -509,6 +512,7 @@ for (name, x0, z0, x1, z1) in PZONES:
             place(personal_house("white"), hx, FY, hz, 9, flip=not top)
             regions.append((f"house_{name.lower()}{k}", hx + 1, FY + 1, hz + 1, hx + 7, FY + 4, hz + 7))
             door_sign(hx + 4, FY + 3, hz + 9 if top else hz - 1, "south" if top else "north", [f"개인집 {name}-{k}"] + PERSONAL_SIGN[1:])
+            door_sign(hx + 4, FY + 3, hz + 4, "south" if top else "north", [f"개인집 {name}-{k}"] + PERSONAL_SIGN[1:])   # 쪽방 문 위 (주인만 엶)
             k += 1
     for _ in range(10):                            # 가운데 마당 엄폐물 · 등불
         x, z = R.randint(x0 + 16, x1 - 16), R.randint(nz - 16, nz + 16)
