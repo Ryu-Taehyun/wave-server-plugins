@@ -1412,7 +1412,7 @@ public class WeaponModule extends Module {
             // 순위 · 업적 칭호: 표시 형식이 바뀌었으면 새 형식으로 다시 적용 (예: [👑 S1 ...] -> [👑] S1 ...)
             String text = RankingModule.titleText(d.activeTitle);
             if (text == null) text = AchievementModule.titleText(d.activeTitle);
-            if (text != null && !Msg.plainOf(text).equals(Msg.plainOf(String.valueOf(plugin.hooks().prefix(p)))))
+            if (text != null && !text.equals(String.valueOf(plugin.hooks().prefix(p))))   // 색만 바뀌어도 다시 적용
                 plugin.module(CoreModule.class).applyTitle(p, "\"" + text + "\"");
             int n = a + b + c + t;
             if (n > 0) Msg.actionBar(p, "&7보유 중인 특수 아이템 &f" + n + "개&7의 이름과 설명이 최신으로 바뀌었습니다.");

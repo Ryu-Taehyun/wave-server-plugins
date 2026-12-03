@@ -109,9 +109,9 @@ public abstract class Module implements Listener {
         return nickColor(data(p).nickColor, "&f");
     }
 
-    /** 입장 메시지 공통 틀: 칭호 | 이름님이 접속했습니다. (tail = "님이 접속했습니다." 에 색을 입힌 글자) */
+    /** 입장 메시지 공통 틀: 칭호 | 이름 님이 접속했습니다. (tail = "님이 접속했습니다." 에 색을 입힌 글자) */
     public static String joinLine(String title, String name, String tail) {
-        return title + " <dark_gray>|</dark_gray> " + name + tail;
+        return title + " <dark_gray>|</dark_gray> " + name + " " + tail;
     }
 
     public static final String TAIL_PLAIN = "&f님이 접속했습니다.";

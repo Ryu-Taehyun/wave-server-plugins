@@ -47,7 +47,7 @@ public class OverlordModule extends Module {
     };
     private static final int[] SLOTS = {11, 12, 13, 14, 15, 20, 21, 22, 23, 24};
 
-    public static final String OVERLORD_TITLE = "<b><gradient:#FFF176:#FFB732>[👑] OVER LORD</gradient></b>";
+    public static final String OVERLORD_TITLE = "<b><color:#FFF9C8>[👑]</color> <gradient:#FFF176:#FFB732>OVER LORD</gradient></b>";
 
     public OverlordModule(WaveCore plugin) {
         super(plugin);
@@ -217,7 +217,7 @@ public class OverlordModule extends Module {
                 ItemStack got = opt.get();
                 It.give(p, got);
                 p.closeInventory();
-                Msg.send(p, "<gradient:#FFF176:#FFB732><b>[👑]</b></gradient> &f" + Items.describeShort(got) + " &f(으)로 교환했습니다!");
+                Msg.send(p, "<color:#FFF9C8><b>[👑]</b></color> &f" + Items.describeShort(got) + " &f(으)로 교환했습니다!");
                 BossModule boss = plugin.module(BossModule.class);
                 if (Msg.nameIs(got, Items.N_CLAYMORE_SD) && boss != null) {
                     // 제단에서 얻었을 때와 같은 연출

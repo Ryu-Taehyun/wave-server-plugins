@@ -497,11 +497,11 @@ public class CoreModule extends Module {
 
         // 칭호 책
         String[][] titles = {
-                {"[칭호] [💦] 파수꾼", "\"&e&l[💦] 파수꾼\"", "7days"},
+                {"[칭호] [💦] 파수꾼", "\"<b><color:#FFFFBB>[💦]</color></b> &e&l파수꾼\"", "7days"},
                 {"[칭호] [Ace]", "&e[Ace]", "ace"},
-                {"[칭호] [💎] Supreme", "\"&a[💎] &bSupreme\"", "supreme"},
-                {"[칭호] [💎] Exceed", "\"&a[💎] &6Exceed\"", "exceed"},
-                {"[칭호] [💎] Peerless", "\"&4[💎] &cPeerless\"", "peerless"},
+                {"[칭호] [💎] Supreme", "\"<color:#BBFFFF>[💎]</color> &bSupreme\"", "supreme"},
+                {"[칭호] [💎] Exceed", "\"<color:#FFDD99>[💎]</color> &6Exceed\"", "exceed"},
+                {"[칭호] [💎] Peerless", "\"<color:#FFBBBB>[💎]</color> &cPeerless\"", "peerless"},
         };
         for (String[] t : titles) {
             if (n.equals(t[0])) {
@@ -517,9 +517,9 @@ public class CoreModule extends Module {
             }
         }
         String[][] gradTitles = {
-                {"[✦] 얼어붙은 제왕", "\"<b><gradient:#00E7FF:#FFFFFF>[✦] 얼어붙은 제왕</gradient></b>\"", "sealed"},
-                {"[✦] 파멸의 지배자", "\"<b><gradient:#FF0000:#530427>[✦] 파멸의 지배자</gradient></b>\"", "destroy"},
-                {"[✧] 네더 로드", "\"<b><gradient:#670B0B:#FD4141><italic:false><b>[✧] 네더 로드</b></gradient></b>\"", "nether"},
+                {"[✦] 얼어붙은 제왕", "\"<b><color:#99F5FF>[✦]</color> <gradient:#00E7FF:#FFFFFF>얼어붙은 제왕</gradient></b>\"", "sealed"},
+                {"[✦] 파멸의 지배자", "\"<b><color:#FF9999>[✦]</color> <gradient:#FF0000:#530427>파멸의 지배자</gradient></b>\"", "destroy"},
+                {"[✧] 네더 로드", "\"<b><italic:false><color:#C29D9D><b>[✧]</b></color> <gradient:#670B0B:#FD4141><italic:false><b>네더 로드</b></gradient></b>\"", "nether"},
         };
         java.util.List<String[]> allTitles = new java.util.ArrayList<>(java.util.Arrays.asList(gradTitles));
         for (String[] ct : Items.COLLECTION_TITLES) allTitles.add(new String[]{Msg.plainOf(ct[1]), ct[2], ct[0]});

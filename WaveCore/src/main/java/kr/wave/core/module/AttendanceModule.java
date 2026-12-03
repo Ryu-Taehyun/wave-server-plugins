@@ -75,7 +75,7 @@ public class AttendanceModule extends Module {
         Msg.send(p, TAG + "&f오늘 출석 완료! &7(" + d.attendStreak + "일 연속 · 누적 " + d.attendTotal + "일)");
         Msg.send(p, "   &7" + bar(cycle) + " &e" + cycle + "/7일차");
         Msg.send(p, "   &7보상 : &e" + Msg.num(money) + "원" + (bonus > 0 ? " &6(랭크 보너스 +" + Msg.num(bonus) + ")" : "") + (cycle == 7 ? " &6&l+ 7일 보너스!" : " &8(내일 " + Msg.num(reward(d.attendStreak + 1)) + "원)"));
-        if (title) Msg.send(p, "   &6칭호 획득 : &e&l[💦] 파수꾼 &7(/메뉴 → 칭호)");
+        if (title) Msg.send(p, "   &6칭호 획득 : <b><color:#FFFFBB>[💦]</color></b> &e&l파수꾼 &7(/메뉴 → 칭호)");
         Msg.send(p, " ");
         Msg.sound(p, cycle == 7 ? "ui.toast.challenge_complete" : "entity.player.levelup", 0.6f, 1.4f);
         if (cycle == 7) Msg.title(p, "<gradient:#FFD84D:#FF9F1C><b>7일 연속 출석!</b></gradient>", "&f보너스 &e" + Msg.num(money) + "원", 5, 50, 15);
@@ -110,7 +110,7 @@ public class AttendanceModule extends Module {
             if (i == 7) m = done ? Material.NETHER_STAR : Material.CHEST;
             It it = It.of(m, i).name((done ? "&a&l" : next ? "&e&l" : "&7&l") + i + "일차" + (done ? " ✔" : ""))
                     .lore("&7보상 : &e" + Msg.num(money) + "원");
-            if (i == 7) it.lore("&6+ 칭호 &e&l[💦] 파수꾼 &8(처음 1번)");
+            if (i == 7) it.lore("&6+ 칭호 <b><color:#FFFFBB>[💦]</color></b> &e&l파수꾼 &8(처음 1번)");
             it.lore("", done ? "&a받음" : next ? (today ? "&e내일 받을 수 있음" : "&e다음 접속 때 받을 수 있음") : "&8아직");
             if (done && i == 7) it.ench(org.bukkit.enchantments.Enchantment.UNBREAKING, 1).hide();
             g.set(18 + i, it.build());
