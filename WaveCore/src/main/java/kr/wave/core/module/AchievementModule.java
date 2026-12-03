@@ -67,8 +67,7 @@ public class AchievementModule extends Module {
     }
 
     private static String ti(String colors, String text) {
-        int i = text.indexOf("] ");   // [이모지] 는 첫 색을 연하게 한 단색
-        return "<b>" + Msg.tag(text.substring(0, i + 1), colors) + " <gradient:" + colors + ">" + text.substring(i + 2) + "</gradient></b>";
+        return "<b><gradient:" + colors + ">" + text + "</gradient></b>";
     }
 
     /** 업적 목록 (GUI 순서 그대로) */

@@ -2932,7 +2932,7 @@ public class WaveTest {
         assertTrue(Msg.plainOf(Items.COLLECTION_TITLES[4][1]).contains("초승달의 서약자"));
         // 접속 시 다시 적용할 칭호 접두사: 메뉴 · 칭호책 · 컬렉션 표가 같은 값
         assertEquals(Items.COLLECTION_TITLES[4][2], kr.wave.core.module.MenuModule.titlePrefix("inscribed"));
-        assertTrue(kr.wave.core.module.MenuModule.titlePrefix("supreme").contains("<color:#BBFFFF>[💎]</color>"));
+        assertTrue(kr.wave.core.module.MenuModule.titlePrefix("supreme").contains("&b[💎] Supreme"));
         assertNull(kr.wave.core.module.MenuModule.titlePrefix("rank|S1|money|1"));
         // 상자 구성품 확률
         p.performCommand("상자");
@@ -4853,7 +4853,7 @@ public class WaveTest {
         assertEquals(2, d.mailbox.stream().filter(it -> Msg.name(it).contains("캐시 수표")).count(), "다음 주에 또 한 통");
         String chat = dumpChat(watcher, "ult_rank.jsonl");
         assertTrue(chat.contains("✦ RANK UP ✦") && chat.contains("Ultimate") && chat.contains("UltiPlayer"), chat);
-        assertEquals("<b><color:#FFF3BD>[👑]</color> <gradient:#FFE259:#FFA751>Ultimate</gradient></b>", kr.wave.core.module.ProfileModule.rankLabel(d));
+        assertEquals("<b><gradient:#FFE259:#FFA751>[👑] Ultimate</gradient></b>", kr.wave.core.module.ProfileModule.rankLabel(d));
         // 두 번째 승급은 없음
         server.getScheduler().performTicks(25);
         assertFalse(dumpChat(watcher, "ult_again.jsonl").contains("RANK UP"));

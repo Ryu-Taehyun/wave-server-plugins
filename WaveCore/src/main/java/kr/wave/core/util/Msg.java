@@ -241,12 +241,4 @@ public final class Msg {
     public static String num(long n) {
         return String.format("%,d", n);
     }
-
-    /** [이모지] 대괄호 단색: 그라데이션 첫 색(#RRGGBB:...)을 흰색 쪽으로 60% 연하게 */
-    public static String tag(String tag, String colors) {
-        int v = Integer.parseInt(colors.substring(1, 7), 16);
-        int[] c = {v >> 16 & 255, v >> 8 & 255, v & 255};
-        for (int i = 0; i < 3; i++) c[i] += Math.round((255 - c[i]) * 0.6f);
-        return String.format("<color:#%02X%02X%02X>%s</color>", c[0], c[1], c[2], tag);
-    }
 }

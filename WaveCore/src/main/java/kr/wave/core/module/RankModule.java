@@ -55,8 +55,7 @@ public class RankModule extends Module {
 
     /** Ultimate: 금색 그라데이션 (Ace 의 연한 노랑과 구분되는 진한 금색) */
     public static final String ULTIMATE_COLORS = "#FFE259:#FFA751";
-    public static final String ULTIMATE_TAG = Msg.tag("[👑]", ULTIMATE_COLORS);
-    public static final String ULTIMATE_LABEL = "<b>" + ULTIMATE_TAG + " <gradient:" + ULTIMATE_COLORS + ">Ultimate</gradient></b>";
+    public static final String ULTIMATE_LABEL = "<b><gradient:" + ULTIMATE_COLORS + ">[👑] Ultimate</gradient></b>";
 
     private void rankUp(Player t, String rank) {
         String label, colors;

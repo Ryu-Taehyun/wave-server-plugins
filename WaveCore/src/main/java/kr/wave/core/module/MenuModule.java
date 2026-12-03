@@ -489,7 +489,7 @@ public class MenuModule extends Module {
         if (ol != null) {
             boolean un = ol.unlocked(d);
             int have = ol.insignias(d);
-            It o = It.of(un ? Material.NETHER_STAR : Material.GRAY_DYE).name("<b><italic:false><color:#FFF9C8>[👑]</color> <gradient:#FFF176:#FFB732><italic:false>OVER LORD</gradient></b>")
+            It o = It.of(un ? Material.NETHER_STAR : Material.GRAY_DYE).name("<b><italic:false><gradient:#FFF176:#FFB732><italic:false>[👑] OVER LORD</gradient></b>")
                     .lore("", "&7Ultimate 랭크 달성 시 해제됩니다.", "&7Ultimate 달성 후 유료 캐시를 75,000 모을 때마다 휘장 한 개가 누적됩니다.", "",
                             "&f보유 휘장 : <gradient:#FFF176:#FFB732>" + "★".repeat(have) + "</gradient>&8" + "★".repeat(10 - have),
                             "", un ? "&e클릭하여 오버 로드 보상 보기" : "&c잠김 &7(클릭하여 보상 목록 보기)");
@@ -500,13 +500,13 @@ public class MenuModule extends Module {
         String notYet = "%nl%%nl%&c&l아직 달성 조건을 만족하지 못했습니다.";
         g.set(11, It.of(Material.COPPER_INGOT).name("&7[Rank] &aAce").lore(rankHead("ace", d) + "%nl%&e&l미지의 구역 입장 가능%nl%&f네더라이트 주괴 x 10%nl%&f네더라이트 업그레이드 형판 x 10%nl%&e[Ace] &7칭호"
                 + perkLines("ace") + (d.ranks.contains("ace") ? done : notYet)).build());
-        g.set(12, It.of(Material.IRON_INGOT).name("<color:#BBFFFF>[💎]</color> &7[Rank] &bSupreme").lore(rankHead("supreme", d) + "%nl%&6킬 특수 효과 &7- Lightning%nl%<color:#BBFFFF>[💎]</color> &bSupreme &7칭호"
+        g.set(12, It.of(Material.IRON_INGOT).name("&b[💎] &7[Rank] &bSupreme").lore(rankHead("supreme", d) + "%nl%&6킬 특수 효과 &7- Lightning%nl%&b[💎] Supreme &7칭호"
                 + perkLines("supreme") + (d.ranks.contains("supreme") ? done : notYet)).build());
-        g.set(13, It.of(Material.GOLD_INGOT).name("<color:#FFDD99>[💎]</color> &7[Rank] &6Exceed").lore(rankHead("exceed", d) + "%nl%&6킬 특수 효과 &7- &eFirework (Red, White)%nl%&esethome 개수 증가 &7(1 → 2)%nl%<color:#FFDD99>[💎]</color> &6Exceed &7칭호"
+        g.set(13, It.of(Material.GOLD_INGOT).name("&6[💎] &7[Rank] &6Exceed").lore(rankHead("exceed", d) + "%nl%&6킬 특수 효과 &7- &eFirework (Red, White)%nl%&esethome 개수 증가 &7(1 → 2)%nl%&6[💎] Exceed &7칭호"
                 + perkLines("exceed") + (d.ranks.contains("exceed") ? done : notYet)).build());
-        g.set(14, It.of(Material.DIAMOND).name("<color:#FFBBBB>[💎]</color> &7[Rank] &cPeerless").lore(rankHead("peerless", d) + "%nl%&6킬 특수 효과 &7- &6Explosion%nl%&esethome 개수 증가 &7(1 → 3)%nl%&a&l닉네임 색상 변경권 &c&l(Red)%nl%<color:#FFBBBB>[💎]</color> &cPeerless &7칭호"
+        g.set(14, It.of(Material.DIAMOND).name("&c[💎] &7[Rank] &cPeerless").lore(rankHead("peerless", d) + "%nl%&6킬 특수 효과 &7- &6Explosion%nl%&esethome 개수 증가 &7(1 → 3)%nl%&a&l닉네임 색상 변경권 &c&l(Red)%nl%&c[💎] Peerless &7칭호"
                 + perkLines("peerless") + (d.ranks.contains("peerless") ? done : notYet)).build());
-        g.set(15, It.of(Material.NETHERITE_INGOT).name("<b>" + RankModule.ULTIMATE_TAG + " <gradient:" + RankModule.ULTIMATE_COLORS + ">[Rank] Ultimate</gradient></b>").lore(rankHead("ultimate", d)
+        g.set(15, It.of(Material.NETHERITE_INGOT).name("<b><gradient:" + RankModule.ULTIMATE_COLORS + ">[👑] [Rank] Ultimate</gradient></b>").lore(rankHead("ultimate", d)
                 + "%nl%&6킬 특수 효과 &7- <b><gradient:" + RankModule.ULTIMATE_COLORS + ">Ultimate</gradient></b>%nl%" + RankModule.ULTIMATE_LABEL + " &7칭호%nl%&e오버 로드 해제%nl%&e서버가 꽉 차도 &f예약 입장%nl%&eUltimate 입장 메시지"
                 + perkLines("ultimate")
                 + (d.ranks.contains("ultimate") ? done : notYet)).build());
@@ -516,19 +516,19 @@ public class MenuModule extends Module {
     /** 칭호 표: {칸, 키, 표시, 획득 방법, LuckPerms 접두사 인자} */
     private static final Object[][] TITLE_TABLE = {
             {10, "ace", "&e[Ace]", "&7획득 방법 : 랭크 &e[Ace] &7를 달성하기", "&e[Ace]"},
-            {11, "supreme", "<color:#BBFFFF>[💎]</color> &bSupreme", "&7획득 방법 : 랭크 <color:#BBFFFF>[💎]</color> &bSupreme &7을 달성하기", "\"<color:#BBFFFF>[💎]</color> &bSupreme\""},
-            {12, "exceed", "<color:#FFDD99>[💎]</color> &6Exceed", "&7획득 방법 : 랭크 <color:#FFDD99>[💎]</color> &6Exceed &7를 달성하기", "\"<color:#FFDD99>[💎]</color> &6Exceed\""},
-            {13, "peerless", "<color:#FFBBBB>[💎]</color> &cPeerless", "&7획득 방법 : 랭크 <color:#FFBBBB>[💎]</color> &cPeerless &7를 달성하기", "\"<color:#FFBBBB>[💎]</color> &cPeerless\""},
+            {11, "supreme", "&b[💎] Supreme", "&7획득 방법 : 랭크 &b[💎] Supreme &7을 달성하기", "\"&b[💎] Supreme\""},
+            {12, "exceed", "&6[💎] Exceed", "&7획득 방법 : 랭크 &6[💎] Exceed &7를 달성하기", "\"&6[💎] Exceed\""},
+            {13, "peerless", "&c[💎] Peerless", "&7획득 방법 : 랭크 &c[💎] Peerless &7를 달성하기", "\"&c[💎] Peerless\""},
             {14, "ultimate", RankModule.ULTIMATE_LABEL, "&7획득 방법 : 랭크 [👑] Ultimate 를 달성하기", "\"" + RankModule.ULTIMATE_LABEL + "\""},
-            {19, "sealed", "<b><italic:false><color:#99F5FF>[✦]</color> <gradient:#00E7FF:#FFFFFF><italic:false>얼어붙은 제왕</gradient></b>", "&7획득 방법 :%nl%&7Sealed Master Power 컬렉션의 모든 아이템을 수집하세요.", "\"<b><color:#99F5FF>[✦]</color> <gradient:#00E7FF:#FFFFFF>얼어붙은 제왕</gradient></b>\""},
-            {20, "destroy", "<b><italic:false><color:#FF9999>[✦]</color> <gradient:#FF0000:#530427><italic:false>파멸의 지배자</gradient></b>", "&7획득 방법 :%nl%&7The Ruiner's Grudge 컬렉션의 모든 아이템을 수집하세요.", "\"<b><color:#FF9999>[✦]</color> <gradient:#FF0000:#530427>파멸의 지배자</gradient></b>\""},
+            {19, "sealed", "<b><italic:false><gradient:#00E7FF:#FFFFFF><italic:false>[✦] 얼어붙은 제왕</gradient></b>", "&7획득 방법 :%nl%&7Sealed Master Power 컬렉션의 모든 아이템을 수집하세요.", "\"<b><gradient:#00E7FF:#FFFFFF>[✦] 얼어붙은 제왕</gradient></b>\""},
+            {20, "destroy", "<b><italic:false><gradient:#FF0000:#530427><italic:false>[✦] 파멸의 지배자</gradient></b>", "&7획득 방법 :%nl%&7The Ruiner's Grudge 컬렉션의 모든 아이템을 수집하세요.", "\"<b><gradient:#FF0000:#530427>[✦] 파멸의 지배자</gradient></b>\""},
             {16, "nether", "<b><italic:false><color:#C29D9D><b>[✧]</b></color> <gradient:#670B0B:#FD4141><italic:false><b>네더 로드</b></gradient></b>", "&7획득 방법 :%nl%&c???", "\"<b><italic:false><color:#C29D9D><b>[✧]</b></color> <gradient:#670B0B:#FD4141><italic:false><b>네더 로드</b></gradient></b>\""},
-            {15, "7days", "&7[칭호] <b><color:#FFFFBB>[💦]</color></b> &e&l파수꾼", "%nl%&7획득 방법 :%nl%&77일 연속 출석하기", "\"<b><color:#FFFFBB>[💦]</color></b> &e&l파수꾼\""},
-            {21, "void", "<b><italic:false><color:#E7E7E7>[✦]</color> <gradient:#C2C2C2:#404247><italic:false>공허의 방랑자</gradient></b>", "&7획득 방법 :%nl%&7Whisper of the Void 컬렉션의 모든 아이템을 수집하세요.", "\"<b><color:#E7E7E7>[✦]</color> <gradient:#C2C2C2:#404247>공허의 방랑자</gradient></b>\""},
-            {22, "philosopher", "<b><italic:false><color:#A6D4DF>[✦]</color> <gradient:#2193b0:#E7F0F2><italic:false>사유의 현자</gradient></b>", "&7획득 방법 :%nl%&7The Philosopher's Literature 컬렉션의 모든 아이템을 수집하세요.", "\"<b><color:#A6D4DF>[✦]</color> <gradient:#2193b0:#E7F0F2>사유의 현자</gradient></b>\""},
-            {23, "inscribed", "<b><italic:false><color:#A5A8CF>[🌙]</color> <gradient:#1E2586:#FAD4D4><italic:false>초승달의 서약자</gradient></b>", "&7획득 방법 :%nl%&7Prologue of Inscribed 컬렉션의 모든 아이템을 수집하세요.", "\"<b><color:#A5A8CF>[🌙]</color> <gradient:#1E2586:#FAD4D4>초승달의 서약자</gradient></b>\""},
-            {24, "arbiter", "<b><italic:false><color:#FFFA99>[⚡]</color> <gradient:#FFF200:#FFFCD4><italic:false>천공의 심판자</gradient></b>", "&7획득 방법 :%nl%&7Arbiter of Heaven 컬렉션의 모든 아이템을 수집하세요.", "\"<b><color:#FFFA99>[⚡]</color> <gradient:#FFF200:#FFFCD4>천공의 심판자</gradient></b>\""},
-            {25, "glacier", "<b><italic:false><color:#B0E9FF>[❆]</color> <gradient:#39C7FF:#C2FFF5><italic:false>빙하의 군주</gradient></b>", "&7획득 방법 :%nl%&7Glacier Storm 컬렉션의 모든 아이템을 수집하세요.", "\"<b><color:#B0E9FF>[❆]</color> <gradient:#39C7FF:#C2FFF5>빙하의 군주</gradient></b>\""},
+            {15, "7days", "&7[칭호] &e&l[💦] 파수꾼", "%nl%&7획득 방법 :%nl%&77일 연속 출석하기", "\"&e&l[💦] 파수꾼\""},
+            {21, "void", "<b><italic:false><gradient:#C2C2C2:#404247><italic:false>[✦] 공허의 방랑자</gradient></b>", "&7획득 방법 :%nl%&7Whisper of the Void 컬렉션의 모든 아이템을 수집하세요.", "\"<b><gradient:#C2C2C2:#404247>[✦] 공허의 방랑자</gradient></b>\""},
+            {22, "philosopher", "<b><italic:false><gradient:#2193b0:#E7F0F2><italic:false>[✦] 사유의 현자</gradient></b>", "&7획득 방법 :%nl%&7The Philosopher's Literature 컬렉션의 모든 아이템을 수집하세요.", "\"<b><gradient:#2193b0:#E7F0F2>[✦] 사유의 현자</gradient></b>\""},
+            {23, "inscribed", "<b><italic:false><gradient:#1E2586:#FAD4D4><italic:false>[🌙] 초승달의 서약자</gradient></b>", "&7획득 방법 :%nl%&7Prologue of Inscribed 컬렉션의 모든 아이템을 수집하세요.", "\"<b><gradient:#1E2586:#FAD4D4>[🌙] 초승달의 서약자</gradient></b>\""},
+            {24, "arbiter", "<b><italic:false><gradient:#FFF200:#FFFCD4><italic:false>[⚡] 천공의 심판자</gradient></b>", "&7획득 방법 :%nl%&7Arbiter of Heaven 컬렉션의 모든 아이템을 수집하세요.", "\"<b><gradient:#FFF200:#FFFCD4>[⚡] 천공의 심판자</gradient></b>\""},
+            {25, "glacier", "<b><italic:false><gradient:#39C7FF:#C2FFF5><italic:false>[❆] 빙하의 군주</gradient></b>", "&7획득 방법 :%nl%&7Glacier Storm 컬렉션의 모든 아이템을 수집하세요.", "\"<b><gradient:#39C7FF:#C2FFF5>[❆] 빙하의 군주</gradient></b>\""},
     };
 
     /** 칭호 키 → LuckPerms 접두사 인자 (따옴표 포함일 수 있음). 표에 없으면 null */

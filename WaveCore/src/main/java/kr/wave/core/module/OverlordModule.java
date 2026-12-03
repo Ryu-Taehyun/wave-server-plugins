@@ -47,7 +47,7 @@ public class OverlordModule extends Module {
     };
     private static final int[] SLOTS = {11, 12, 13, 14, 15, 20, 21, 22, 23, 24};
 
-    public static final String OVERLORD_TITLE = "<b><color:#FFF9C8>[👑]</color> <gradient:#FFF176:#FFB732>OVER LORD</gradient></b>";
+    public static final String OVERLORD_TITLE = "<b><gradient:#FFF176:#FFB732>[👑] OVER LORD</gradient></b>";
 
     public OverlordModule(WaveCore plugin) {
         super(plugin);
