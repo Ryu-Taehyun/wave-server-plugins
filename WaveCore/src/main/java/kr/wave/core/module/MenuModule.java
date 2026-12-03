@@ -458,19 +458,29 @@ public class MenuModule extends Module {
         g.nav(p, () -> profile(p)).border().open(p);
     }
 
+    /** 랭크 설명 머리: 획득 조건 + "달성 보상:" */
+    private static String rankHead(String rank) {
+        return "%nl%&e&l획득 조건 : " + Msg.num(RankPerks.cash(rank)) + " Cash 이상 누적 획득%nl%%nl%&7달성 보상:";
+    }
+
+    /** 보상 한 줄: 항목은 노랑, 내용은 흰색 */
+    private static String reward(String what, String value) {
+        return "%nl%&e" + what + " &8: &f" + value;
+    }
+
     /** 랭크별 혜택 줄 (config ranks:) — 그 랭크가 실제로 받는 값 중, 기본보다 좋은 것만 */
     private static String perkLines(String rank) {
         var cfg = kr.wave.core.WaveCore.get().getConfig();
         StringBuilder sb = new StringBuilder();
         long baseFee = cfg.getLong("auction.fee-percent", 5), baseSlots = cfg.getLong("auction.max-per-player", 5), baseHours = cfg.getLong("auction.max-hours", 48);
         long fee = RankPerks.at(rank, "auction-fee-percent", baseFee), slots = RankPerks.at(rank, "auction-slots", baseSlots), hours = RankPerks.at(rank, "auction-max-hours", baseHours);
-        if (fee < baseFee) sb.append("%nl%&e경매 판매 수수료 &f").append(fee).append("%&7 (기본 ").append(baseFee).append("%)");
-        if (slots > baseSlots) sb.append("%nl%&e경매 동시 등록 &f").append(slots).append("개&7 (기본 ").append(baseSlots).append("개)");
-        if (hours > baseHours) sb.append("%nl%&e경매 최대 시간 &f").append(hours).append("시간&7 (기본 ").append(baseHours).append("시간)");
+        if (fee < baseFee) sb.append("%nl%&e경매 판매 수수료 &8: &f").append(fee).append("%&7 (기본 ").append(baseFee).append("%)");
+        if (slots > baseSlots) sb.append("%nl%&e경매 동시 등록 &8: &f").append(slots).append("개&7 (기본 ").append(baseSlots).append("개)");
+        if (hours > baseHours) sb.append("%nl%&e경매 최대 시간 &8: &f").append(hours).append("시간&7 (기본 ").append(baseHours).append("시간)");
         long att = RankPerks.at(rank, "attendance-bonus-percent", 0), ach = RankPerks.at(rank, "achievement-bonus-percent", 0), weekly = RankPerks.exact(rank, "weekly-cash");
-        if (att > 0) sb.append("%nl%&e출석 보상 &f+").append(att).append("%");
-        if (ach > 0) sb.append("%nl%&e업적 보상 &f+").append(ach).append("%");
-        if (weekly > 0) sb.append("%nl%&e주간 우편 &f캐시 수표 ").append(Msg.num(weekly)).append("원&7 (매주 첫 접속 때)");
+        if (att > 0) sb.append("%nl%&e출석 보상 &8: &f+").append(att).append("%");
+        if (ach > 0) sb.append("%nl%&e업적 보상 &8: &f+").append(ach).append("%");
+        if (weekly > 0) sb.append("%nl%&e주간 우편 &8: &f캐시 수표 ").append(Msg.num(weekly)).append("원&7 (매주 첫 접속 때)");
         return sb.toString();
     }
 
@@ -491,15 +501,22 @@ public class MenuModule extends Module {
         }
         String done = "%nl%%nl%&a&l달성했습니다!";
         String notYet = "%nl%%nl%&c&l아직 달성 조건을 만족하지 못했습니다.";
-        g.set(11, It.of(Material.COPPER_INGOT).name("&7[Rank] &aAce").lore("%nl%&e&l획득 조건 : " + Msg.num(RankPerks.cash("ace")) + " Cash 이상 누적 획득%nl%%nl%&7달성 보상:%nl%&e&l미지의 구역 입장 가능%nl%&f네더라이트 주괴 x 10%nl%&f네더라이트 업그레이드 형판 x 10"
+        g.set(11, It.of(Material.COPPER_INGOT).name("&7[Rank] &aAce").lore(rankHead("ace") + reward("칭호", "&e[Ace] &7(프로필 → 칭호 설정에서 선택)") + reward("미지의 구역", "입장 가능")
+                + reward("아이템", "네더라이트 주괴 x 10") + reward("아이템", "네더라이트 업그레이드 형판 x 10")
                 + perkLines("ace") + (d.ranks.contains("ace") ? done : notYet)).build());
-        g.set(12, It.of(Material.IRON_INGOT).name("&e[💎] &7[Rank] &bSupreme").lore("%nl%&e&l획득 조건 : " + Msg.num(RankPerks.cash("supreme")) + " Cash 이상 누적 획득%nl%%nl%&7달성 보상:%nl%&6킬 특수 효과 &7- Lightning%nl%&e[💎] &6Rank Supreme 달성 룰렛"
+        g.set(12, It.of(Material.IRON_INGOT).name("&e[💎] &7[Rank] &bSupreme").lore(rankHead("supreme") + reward("칭호", "&a[💎] &bSupreme") + reward("킬 특수 효과", "Lightning")
+                + reward("룰렛", "[💎] Rank Supreme 달성 룰렛")
                 + perkLines("supreme") + (d.ranks.contains("supreme") ? done : notYet)).build());
-        g.set(13, It.of(Material.GOLD_INGOT).name("&a[💎] &7[Rank] &6Exceed").lore("%nl%&e&l획득 조건 : 1" + Msg.num(RankPerks.cash("ace")) + " Cash 이상 누적 획득%nl%%nl%&7달성 보상:%nl%&6킬 특수 효과 &7- &eFirework (Red, White)%nl%&e[💎] &6Rank Exceed 달성 룰렛%nl%&esethome 개수 증가 &7(1 → 2)"
+        g.set(13, It.of(Material.GOLD_INGOT).name("&a[💎] &7[Rank] &6Exceed").lore(rankHead("exceed") + reward("칭호", "&a[💎] &6Exceed") + reward("킬 특수 효과", "&eFirework &7(Red, White)")
+                + reward("룰렛", "[💎] Rank Exceed 달성 룰렛") + reward("집 개수 (sethome)", "1개 → 2개")
                 + perkLines("exceed") + (d.ranks.contains("exceed") ? done : notYet)).build());
-        g.set(14, It.of(Material.DIAMOND).name("&4[💎] &7[Rank] &cPeerless").lore("%nl%&e&l획득 조건 : " + Msg.num(RankPerks.cash("peerless")) + " Cash 이상 누적 획득%nl%%nl%&7달성 보상:%nl%&6킬 특수 효과 &7- &6Explosion%nl%&4[💎] &cRank Peerless 달성 룰렛%nl%&esethome 개수 증가 &7(1 → 3)%nl%&a&l닉네임 색상 변경권 &c&l(Red)"
+        g.set(14, It.of(Material.DIAMOND).name("&4[💎] &7[Rank] &cPeerless").lore(rankHead("peerless") + reward("칭호", "&4[💎] &cPeerless") + reward("킬 특수 효과", "&6Explosion")
+                + reward("룰렛", "[💎] Rank Peerless 달성 룰렛") + reward("집 개수 (sethome)", "1개 → 3개") + reward("닉네임 색상 변경권", "&c&lRed")
                 + perkLines("peerless") + (d.ranks.contains("peerless") ? done : notYet)).build());
-        g.set(15, It.of(Material.NETHERITE_INGOT).name("<b><gradient:" + RankModule.ULTIMATE_COLORS + "><italic:false>[👑] [Rank] Ultimate</gradient></b>").lore("%nl%&e&l획득 조건 : " + Msg.num(RankPerks.cash("ultimate")) + " Cash 이상 누적 획득%nl%%nl%&7달성 보상:%nl%&6킬 특수 효과 &7- <b><gradient:" + RankModule.ULTIMATE_COLORS + ">Ultimate</gradient></b>%nl%<b><gradient:" + RankModule.ULTIMATE_COLORS + ">[👑] Ultimate</gradient></b> &7칭호%nl%&e예약 입장 &7(서버가 꽉 차도 접속 가능)%nl%&e전용 입장 메시지 &7(프로필 → 입장 메시지에서 선택)" + perkLines("ultimate")
+        g.set(15, It.of(Material.NETHERITE_INGOT).name("<b><gradient:" + RankModule.ULTIMATE_COLORS + "><italic:false>[👑] [Rank] Ultimate</gradient></b>").lore(rankHead("ultimate")
+                + reward("칭호", RankModule.ULTIMATE_LABEL) + reward("킬 특수 효과", "<b><gradient:" + RankModule.ULTIMATE_COLORS + ">Ultimate</gradient></b>")
+                + reward("오버 로드", "해제") + reward("예약 입장", "서버가 꽉 차도 접속 가능") + reward("입장 메시지", "Ultimate 전용 &7(프로필 → 입장 메시지에서 선택)")
+                + perkLines("ultimate")
                 + (d.ranks.contains("ultimate") ? done : notYet)).build());
         g.nav(p, () -> profile(p)).fill().open(p);
     }
