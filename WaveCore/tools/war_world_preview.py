@@ -22,6 +22,8 @@ EXTRA = {
     "cobweb": (235, 235, 235), "scaffolding": (170, 132, 73), "ladder": (150, 115, 60), "dirt": (134, 96, 67),
     "dark_oak_leaves": (58, 104, 30), "spruce_leaves": (52, 88, 56), "spruce_log": (58, 37, 16), "podzol": (91, 63, 24),
     "hay_block": (200, 170, 40), "green_wool": (84, 109, 27), "red_wool": (161, 39, 34), "light_blue_concrete": (36, 137, 199),
+    "azalea_leaves": (90, 120, 40), "birch_planks": (196, 179, 123), "brewing_stand": (170, 150, 120), "bricks": (150, 97, 83),
+    "light_blue_stained_glass_pane": (120, 190, 235), "lily_pad": (32, 128, 48), "smooth_sandstone": (223, 214, 170),
     "red_bed": (160, 40, 40), "blue_bed": (50, 60, 160), "lime_bed": (100, 170, 30), "yellow_bed": (230, 190, 40),
 }
 for k, v in EXTRA.items():
@@ -29,7 +31,7 @@ for k, v in EXTRA.items():
 WOOL = {c: iso_render.C.get(f"{c}_wool") for c in ("red", "blue", "lime", "yellow", "white", "cyan", "orange", "purple")}
 iso_render.SMALL.update({"stone_brick_wall": (0.25, 1.0, 0), "cobblestone_wall": (0.25, 1.0, 0), "mossy_cobblestone_wall": (0.25, 1.0, 0),
                          "dark_oak_fence": (0.12, 1.0, 0), "iron_bars": (0.08, 1.0, 0), "ladder": (0.45, 1.0, 0),
-                         "campfire": (0.45, 0.4, 0), "stone_button": (0.12, 0.15, 0), "end_rod": (0.06, 1.0, 0)})
+                         "campfire": (0.45, 0.4, 0), "lily_pad": (0.45, 0.06, 0), "brewing_stand": (0.3, 0.8, 0), "stone_button": (0.12, 0.15, 0), "end_rod": (0.06, 1.0, 0)})
 iso_render.HALF.update({"cobblestone_slab": 0.5, "deepslate_tile_slab": 0.5, "spruce_slab": 0.5, "red_carpet": 0.07,
                         "blue_carpet": 0.07, "lime_carpet": 0.07, "yellow_carpet": 0.07, "red_bed": 0.56, "blue_bed": 0.56,
                         "lime_bed": 0.56, "yellow_bed": 0.56, "dirt_path": 0.94})
@@ -71,8 +73,14 @@ def topdown(m, out, scale=2):
     rgb = np.clip(rgb * sh[..., None], 0, 255).astype(np.uint8)
     img = Image.fromarray(rgb).resize((m.W * scale, m.L * scale), Image.NEAREST)
     dr = ImageDraw.Draw(img, "RGBA")
+    for (x0, z0), (x1, z1) in m.TUNNELS:          # 지하 하수구 점선
+        n = int(np.hypot(x1 - x0, z1 - z0) // 4)
+        for i in range(0, n, 2):
+            a, b = i / n, (i + 1) / n
+            dr.line([((x0 + (x1 - x0) * a) * scale, (z0 + (z1 - z0) * a) * scale),
+                     ((x0 + (x1 - x0) * b) * scale, (z0 + (z1 - z0) * b) * scale)], fill=(90, 220, 235, 255), width=4)
     font = ImageFont.truetype(FONT, 15)
-    for (x, z, text) in m.labels:
+    for (x, z, text) in m.labels + [(m.MX + 80, m.NODES["C"][1] + 10, "지하로 (점선)")]:
         tw = dr.textlength(text, font=font)
         px, pz = x * scale, z * scale
         dr.rounded_rectangle([px - tw / 2 - 7, pz - 13, px + tw / 2 + 7, pz + 13], radius=6, fill=(18, 22, 32, 215), outline=(255, 214, 74, 255), width=2)
@@ -108,32 +116,35 @@ def iso(m, out, x0, z0, x1, z1, y0=None, y1=None, labels=(), title="", s=10, sca
 
 def make(m, outdir):
     os.makedirs(outdir, exist_ok=True)
-    G, MX, MZ = m.G, m.MX, m.MZ
+    G, MX, MZ, FY, SF = m.G, m.MX, m.MZ, m.FY, m.SF
     outs = [topdown(m, os.path.join(outdir, "war_world_map.png"), scale=2)]
 
     def shot(name, *a, **k):
         outs.append(iso(m, os.path.join(outdir, name), *a, **k))
 
-    shot("war_center.png", 171, 216, 328, 373, title="중앙 핫플레이스 · 대규모 집전장 (150×150)", s=8,
-         labels=[(MX, G + 12, MZ, "깃대 · 금 고리"), (180, G + 18, 225, "망루"), (212, G + 1, 233, "물웅덩이")])
-    shot("war_spawn.png", 170, 6, 331, 64, title="안전 스폰 (상점 · 수리 · 창고, PVP 금지)", s=9,
-         labels=[(197, G + 7, 29, "수리"), (MX, G + 7, 19, "창고"), (303, G + 7, 29, "상점"), (MX, G + 11, 54, "입장")])
-    shot("war_team.png", 15, 16, 64, 76, title="팀집 1 (담장 마당 + 25×19 집)", s=14,
-         labels=[(40, G + 6, 72, "대문"), (28, G + 25, 47, "팀 깃발")])
-    hx, hz = 28, 38
-    shot("war_team_1f.png", hx - 1, hz - 1, hx + 25, hz + 19, y1=G + 4, title="팀집 1층 (허리 위로 자름)", s=18, scale=0.8,
-         labels=[(hx + 5, G + 1, hz + 1, "보급 상자 6개"), (hx + 1, G + 4, hz + 13, "1칸 계단"), (hx + 12, G + 2, hz + 18, "철문")])
-    shot("war_team_2f.png", hx - 1, hz - 1, hx + 25, hz + 19, y1=G + 9, title="팀집 2층 (지붕 뺌)", s=18, scale=0.8,
-         labels=[(hx + 20, G + 7, hz + 7, "침대 6개"), (hx + 2, G + 7, hz + 12, "계단 구멍")])
-    shot("war_pzone.png", 10, 120, 130, 242, y0=m.G - m.PD - 3, title="개인집 A구역 (8채, 바닥 Y -6)", s=8,
-         labels=[(18, G - 2, 181, "경사로"), (70, G - 5, 181, "가운데 마당")])
-    shot("war_phouse.png", 48, 124, 64, 142, y0=m.G - m.PD - 2, title="개인집 (13×11, 2층)", s=22, scale=0.8,
-         labels=[(56, G + 3, 139, "철문")])
-    shot("war_field.png", 159, 82, 342, 208, title="북부 평야 필드 (대규모 개방형 교전)", s=7)
-    shot("war_forest.png", 159, 388, 342, 500, title="남부 숲 필드 (기습 · 추격전)", s=7)
-    shot("war_ruins.png", 11, 249, 129, 348, title="서부 폐허", s=9, labels=[(40, G + 14, 325, "무너진 탑")])
-    shot("war_pit.png", 189, 516, 311, 582, y0=0, title="구덩이 집전장 (Y -12 · 계단식)", s=9,
-         labels=[(MX, G + 1, 521, "경사로"), (MX, 5, 552, "바닥 (-12칸)")])
+    shot("war_center.png", 160, 210, 339, 389, title="메인 집전장 · 핫플레이스 (172×172)", s=7,
+         labels=[(MX, G + 12, MZ, "깃대 · 금 고리"), (169, G + 18, 219, "망루")])
+    shot("war_spawn.png", 182, 4, 318, 64, title="안전 스폰 (상점 · 수리 · 창고, PVP 금지)", s=9,
+         labels=[(204, G + 7, 27, "수리"), (MX, G + 7, 17, "창고"), (296, G + 7, 27, "상점"), (MX, G + 11, 52, "입장")])
+    hx, hz = 22, 31
+    shot("war_team.png", 10, 13, 59, 64, title="T1 대형 팀집 (옥상 +12)", s=13,
+         labels=[(34, G + 13, 33, "옥상 (+12)"), (34, G + 5, 60, "대문")])
+    shot("war_team_normal.png", 58, 13, 107, 64, title="T2 일반 팀집 (옥상 +9)", s=13,
+         labels=[(82, G + 10, 33, "옥상 (+9)")])
+    for (nm, y1, t) in (("1f", G + 3, "1층 (보급 상자 · 작업대)"), ("2f", G + 7, "2층 (침대)"), ("3f", G + 11, "3층 (상자 · 양조)")):
+        shot(f"war_team_{nm}.png", hx - 1, hz - 1, hx + 25, hz + 19, y1=y1, title=f"대형 팀집 {t}", s=18, scale=0.8)
+    nx, nz = m.NODES["A"]
+    shot("war_pzone.png", 12, 154, 131, 262, y0=FY - 3, title="반지하 개인집 A구역 (바닥 -6 · 지붕 -1)", s=8,
+         labels=[(nx, FY + 2, nz, "하수구 사다리"), (20, G - 1, nz, "계단식 비탈")])
+    shot("war_section.png", 12, 160, 131, nz, y0=0, title="반지하 단면 (개인집 → 사다리 → 하수구)", s=9,
+         labels=[(nx, FY + 2, nz, "사다리"), (nx, SF + 1, nz, "하수구 (-12)"), (60, FY + 6, 175, "지붕 -1")])
+    shot("war_phouse.png", 33, 170, 43, 182, y0=FY - 1, y1=FY + 2, title="개인집 내부 (9×9, 내부 7×7)", s=26, scale=0.8,
+         labels=[(38, FY + 1, 172, "보관 상자"), (40, FY + 2, 172, "침대"), (35, FY + 1, 177, "제작 · 화로"), (38, FY + 2, 179, "출입문")])
+    shot("war_sewer.png", 200, 262, 300, 340, y0=SF - 3, y1=SF + 1, title="지하 교차로 (소규모 집전) · 하수구 (-12)", s=10,
+         labels=[(MX, SF + 1, MZ, "지하 교차로")])
+    shot("war_field.png", 120, 64, 380, 212, title="북부 개방형 필드", s=6)
+    shot("war_pit.png", 184, 491, 316, 579, y0=0, title="구덩이 필드 (-12 · 하수구 출구)", s=8,
+         labels=[(MX - 12, G + 1, 496, "경사로"), (MX, SF + 1, 505, "하수구 출구"), (MX, SF + 1, 540, "바닥 (-12)")])
     for o in outs:
         print("preview:", o)
     return outs

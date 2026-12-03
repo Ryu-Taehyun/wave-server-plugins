@@ -1,11 +1,12 @@
 """
 집전 전용 월드 (500 x 600) 스케매틱 생성기
   python3 gen_war_world.py out.schem [미리보기폴더]
-구역: 안전 스폰(북) · 팀집 12개(위아래 6개씩) · 개인집 A~D(8채씩, Y -6) · 북부 평야 · 중앙 핫플레이스
-      · 서부/동부 폐허 · 남부 숲 · 구덩이 집전장(Y -12)
+구역: 안전 스폰(북) · 팀집 T1~T12(옥상 +9, 대형 +12) · 반지하 개인집 A~D(8채씩, 바닥 -6 · 지붕 -1)
+      · 북부/남부 개방형 필드 · 메인 집전장 · 구덩이 필드(-12) · 지하 하수구(-12, A~D · 교차로 · 구덩이 연결)
 x = 동쪽, z = 남쪽, y = 위. 땅 표면 블록 y = G, 서는 높이 y = G + 1
 """
 import math
+import re
 import os
 import random
 import sys
@@ -96,7 +97,6 @@ def sign(x, y, z, lines, rot=0, color="black"):
 BRICK = [("stone_bricks", 80), ("cracked_stone_bricks", 8), ("mossy_stone_bricks", 8), ("andesite", 4)]
 OLD = [("cobblestone", 40), ("mossy_cobblestone", 25), ("stone_bricks", 15), ("cracked_stone_bricks", 12), ("mossy_stone_bricks", 8)]
 ROAD = [("dirt_path", 62), ("gravel", 14), ("coarse_dirt", 16), ("packed_mud", 8)]
-OPP = {"north": "south", "south": "north"}
 
 # ================================================================ 지형 · 외벽
 A[:G - 3] = bid("stone")
@@ -115,7 +115,7 @@ used(W - 4, 0, W - 1, L - 1, 0)
 
 
 # ================================================================ 길
-def road(x0, z0, x1, z1, w):
+def road(x0, z0, x1, z1, w, mix=ROAD):
     bx0, bx1 = max(int(min(x0, x1) - w), 0), min(int(max(x0, x1) + w), W - 1)
     bz0, bz1 = max(int(min(z0, z1) - w), 0), min(int(max(z0, z1) + w), L - 1)
     X, Z = np.meshgrid(np.arange(bx0, bx1 + 1), np.arange(bz0, bz1 + 1))
@@ -123,8 +123,8 @@ def road(x0, z0, x1, z1, w):
     t = np.clip(((X - x0) * dx + (Z - z0) * dz) / max(dx * dx + dz * dz, 1e-9), 0, 1)
     d = np.hypot(X - (x0 + t * dx), Z - (z0 + t * dz))
     m = d <= w / 2
-    ids = np.array([bid(b) for b, _ in ROAD], np.uint16)
-    p = np.array([v for _, v in ROAD], float)
+    ids = np.array([bid(b) for b, _ in mix], np.uint16)
+    p = np.array([v for _, v in mix], float)
     sub = A[G, bz0:bz1 + 1, bx0:bx1 + 1]
     sub[m] = NR.choice(ids, size=int(m.sum()), p=p / p.sum())
     edge = m & (d > w / 2 - 1) & (NR.random(m.shape) < 0.5)
@@ -132,22 +132,20 @@ def road(x0, z0, x1, z1, w):
     USED[bz0:bz1 + 1, bx0:bx1 + 1] |= d <= w / 2 + 1
 
 
-MX = W // 2                        # 250: 가운데 세로 길
-LX, RX = 145, 354                  # 양옆 세로 길
-road(MX, 60, MX, 86, 11)           # 스폰 → 북부 평야
-road(MX, 204, MX, 222, 11)         # 평야 → 중앙
-road(MX, 367, MX, 392, 11)         # 중앙 → 남부 숲
-road(MX, 496, MX, 522, 11)         # 숲 → 구덩이
-road(LX, 74, LX, 520, 13)          # 서쪽 세로 길
-road(RX, 74, RX, 520, 13)          # 동쪽 세로 길
-road(124, 296, 177, 296, 11)       # 서부 폐허 ↔ 중앙
-road(322, 296, 377, 296, 11)       # 중앙 ↔ 동부 폐허
-for z in (181, 415):               # 개인집 구역 경사로 ↔ 세로 길
-    road(126, z, LX, z, 5)
-    road(RX, z, 375, z, 5)
+MX, MZ = W // 2, 300               # 가운데 세로 길 · 가로 길, 메인 집전장 중심 (250, 300)
+road(MX, 60, MX, 216, 13)          # 스폰 → 메인 집전장
+road(MX, 383, MX, 496, 13)         # 집전장 → 구덩이
+road(3, MZ, 166, MZ, 13)           # 서쪽 끝 ↔ 집전장
+road(334, MZ, W - 4, MZ, 13)       # 집전장 ↔ 동쪽 끝
+TRAIL = [("gravel", 3), ("dirt_path", 5), ("coarse_dirt", 2)]
+for pts in (((86, 112), (140, 134), (200, 124), (243, 140)), ((414, 112), (360, 134), (300, 124), (257, 140)),
+            ((150, 440), (200, 428), (243, 446)), ((350, 440), (300, 428), (257, 446)),
+            ((86, 506), (150, 470)), ((414, 506), (350, 470))):
+    for a, b in zip(pts, pts[1:]):     # 구불구불 오솔길
+        road(a[0], a[1], b[0], b[1], 3, TRAIL)
 
 
-# ================================================================ 공용: 정자 · 망루 · 중세 집
+# ================================================================ 공용: 정자 · 망루
 def pavilion(x0, z0, x1, z1, roof, back_wall=True):
     box(x0, G, z0, x1, G, z1, "spruce_planks")
     clear(x0, G + 1, z0, x1, G + 6, z1)
@@ -198,174 +196,203 @@ def tower(x0, z0, doors):
     put(x0 + 5, G + 7, z0 + 5, "lantern[hanging=true]")
 
 
-def house(w, d, col, beds, chests):
-    """w x d (d 홀수) 2층 중세 집. 앞(철문)은 lz=d-1 (남쪽). 반환: {(lx,ly,lz): 블록}"""
-    B = {}
-
-    def p(x, y, z, s):
-        B[(x, y, z)] = s
-
-    def bx(x0, y0, z0, x1, y1, z1, s):
-        for x in range(x0, x1 + 1):
-            for y in range(y0, y1 + 1):
-                for z in range(z0, z1 + 1):
-                    p(x, y, z, s)
-
-    K = (d - 1) // 2
-    m = w // 2
-    bx(0, 0, 0, w - 1, 0, d - 1, "cobblestone")
-    bx(1, 0, 1, w - 2, 0, d - 2, "spruce_planks")
-    bx(1, 1, 1, w - 2, 12 + K, d - 2, "air")
-    for x in range(w):
-        for z in range(d):
-            if x in (0, w - 1) or z in (0, d - 1):
-                for y in range(1, 6):
-                    p(x, y, z, pick(BRICK))
-                for y in range(7, 11):
-                    p(x, y, z, "white_terracotta")
-                p(x, 6, z, "stripped_dark_oak_log[axis=x]" if z in (0, d - 1) else "stripped_dark_oak_log[axis=z]")
-                if z in (0, d - 1):
-                    p(x, 11, z, "stripped_dark_oak_log[axis=x]")
-    for x in sorted(set(range(0, w, 5)) | {w - 1}):
-        for z in (0, d - 1):
-            for y in range(1, 11):
-                if x in (0, w - 1) or y >= 7:
-                    p(x, y, z, "dark_oak_log")
-    for x in (0, w - 1):
-        for y in range(7, 11):
-            p(x, y, K, "dark_oak_log")
-    bx(1, 6, 1, w - 2, 6, d - 2, "dark_oak_planks")
-    # 지붕 (용마루가 동서 방향) + 박공벽
-    for k in range(K + 1):
-        y = 11 + k
-        for x in range(-1, w + 1):
-            p(x, y, -1 + k, "deepslate_tile_stairs[facing=south,half=bottom]")
-            p(x, y, d - k, "deepslate_tile_stairs[facing=north,half=bottom]")
-        for z in range(max(k, 1), min(d - k, d - 1)):
-            p(0, y, z, "white_terracotta")
-            p(w - 1, y, z, "white_terracotta")
-    for x in range(-1, w + 1):
-        p(x, 11 + K, K, "deepslate_tiles")
-        p(x, 12 + K, K, "deepslate_tile_slab[type=bottom]")
-    p(0, 13, K, "iron_bars")
-    p(w - 1, 13, K, "iron_bars")
-    # 문: 앞 철문(안쪽 버튼만) · 뒤 가문비 문
-    p(m, 1, d - 1, "iron_door[facing=north,half=lower,hinge=left]")
-    p(m, 2, d - 1, "iron_door[facing=north,half=upper,hinge=left]")
-    p(m + 1, 2, d - 2, "stone_button[face=wall,facing=north]")
-    p(m, 3, d - 1, "chiseled_stone_bricks")
-    p(m, 1, 0, "spruce_door[facing=south,half=lower,hinge=left]")
-    p(m, 2, 0, "spruce_door[facing=south,half=upper,hinge=left]")
-    # 창 (쇠창살 틈)
-    for x in range(2, w - 2):
-        for z in (0, d - 1):
-            if x % 5 in (2, 3) and abs(x - m) > 1:
-                bx(x, 2, z, x, 3, z, "iron_bars")
-            if x % 5 == 2:
-                bx(x, 8, z, x, 9, z, "iron_bars")
-    for z in (3, d - 4):
-        for x in (0, w - 1):
-            bx(x, 2, z, x, 3, z, "iron_bars")
-            p(x, 8, z, "iron_bars")
-    # 1층: 보급 상자 · 통 · 작업대
-    for x in range(3, 3 + chests):
-        p(x, 1, 1, "chest[facing=south]")
-    for x in range(m + 1, m + 4):
-        p(x, 1, 1, "barrel[facing=up]")
-    p(w - 2, 1, d - 3, "crafting_table")
-    p(w - 2, 1, d - 4, "furnace[facing=west]")
-    p(w - 2, 1, d - 5, "anvil[facing=north]")
-    p(w // 4, 5, K, "lantern[hanging=true]")
-    p(3 * w // 4, 5, K, "lantern[hanging=true]")
-    # 1칸 계단 (서쪽 벽 따라 북쪽으로 오름)
-    for k in range(5):
-        p(1, 1 + k, d - 3 - k, "stone_brick_stairs[facing=north,half=bottom]")
-        for kk in range(k):
-            p(1, 1 + kk, d - 3 - k, "stone_bricks")
-    for z in range(d - 7, d - 2):
-        p(1, 6, z, "air")
-        p(2, 7, z, "spruce_fence")
-    # 2층: 침대 · 상자 · 카펫
-    for z in list(range(3, d - 1, 2))[:beds]:
-        p(w - 5, 7, z, f"{col}_bed[facing=east,part=foot]")
-        p(w - 4, 7, z, f"{col}_bed[facing=east,part=head]")
-    for x in (4, 5):
-        p(x, 7, 1, "chest[facing=south]")
-    p(6, 7, 1, "barrel[facing=up]")
-    bx(4, 7, K - 2, w - 7, 7, K + 2, f"{col}_carpet")
-    p(3, 7, d - 2, "lantern")
-    p(w - 2, 7, K, "lantern")
-    # 굴뚝
-    bx(w - 3, 1, 1, w - 2, 13 + K, 2, "cobblestone")
-    p(w - 3, 14 + K, 1, "campfire[lit=true]")
-    # 깃발 (용마루 서쪽 끝) · 문 옆 현수막
-    for y in range(12 + K, 16 + K):
-        p(1, y, K, "dark_oak_fence")
-    bx(2, 14 + K, K, 4, 15 + K, K, f"{col}_wool")
-    p(m - 3, 4, d, f"{col}_wall_banner[facing=south]")
-    p(m + 3, 4, d, f"{col}_wall_banner[facing=south]")
-    return B
-
-
-def place_house(B, ox, oy, oz, d, flip):
-    """flip: 앞이 북쪽을 보게 (z 뒤집고 north/south 바꿈)"""
+def place(B, ox, oy, oz, d, flip):
+    """B: {(lx,ly,lz): 블록}. flip: 앞(lz=d-1)이 북쪽을 보게 z 뒤집기 (방향 · 큰 상자 좌우도 바꿈)"""
     for (x, y, z), s in B.items():
         if flip:
             z = d - 1 - z
-            for k, v in OPP.items():
-                if f"facing={k}" in s:
-                    s = s.replace(f"facing={k}", f"facing={v}")
-                    break
+            s = re.sub(r"facing=(north|south)|type=(left|right)", lambda mo: FLIP[mo.group(0)], s)
         put(ox + x, oy + y, oz + z, s)
 
 
+FLIP = {"facing=north": "facing=south", "facing=south": "facing=north", "type=left": "type=right", "type=right": "type=left"}
+
+
+class Stamp(dict):
+    def p(self, x, y, z, s):
+        self[(x, y, z)] = s
+
+    def bx(self, x0, y0, z0, x1, y1, z1, s):
+        for x in range(x0, x1 + 1):
+            for y in range(y0, y1 + 1):
+                for z in range(z0, z1 + 1):
+                    self[(x, y, z)] = pick(s) if isinstance(s, list) else s
+
+
+# ================================================================ 지상 팀집 (옥상형: 일반 +9, 대형 +12)
+def team_house(w, d, col, large):
+    """앞(철문)은 lz=d-1. 1층 돌, 위층 흰 벽 + 짙은 참나무 틀, 평평한 옥상 + 성가퀴"""
+    B = Stamp()
+    lv = [0, 4, 8] if large else [0, 5]          # 층 바닥 높이
+    roof = 12 if large else 9
+    m = w // 2
+    B.bx(0, 0, 0, w - 1, 0, d - 1, "cobblestone")
+    B.bx(1, 0, 1, w - 2, 0, d - 2, "spruce_planks")
+    B.bx(1, 1, 1, w - 2, roof - 1, d - 2, "air")
+    for x in range(w):
+        for z in range(d):
+            if x in (0, w - 1) or z in (0, d - 1):
+                for y in range(1, roof):
+                    B.p(x, y, z, pick(BRICK) if y < lv[1] else "white_terracotta")
+                for f in lv[1:]:
+                    B.p(x, f, z, "stripped_dark_oak_log[axis=x]" if z in (0, d - 1) else "stripped_dark_oak_log[axis=z]")
+                if (x in (0, w - 1) and z in (0, d - 1)) or (x % 5 == 0 and z in (0, d - 1)) or (z % 6 == 0 and x in (0, w - 1)):
+                    for y in range(lv[1] + 1, roof):
+                        B.p(x, y, z, "dark_oak_log")
+    for (x, z) in ((0, 0), (w - 1, 0), (0, d - 1), (w - 1, d - 1)):
+        for y in range(1, lv[1]):
+            B.p(x, y, z, "polished_andesite")
+    for f in lv[1:]:
+        B.bx(1, f, 1, w - 2, f, d - 2, "dark_oak_planks")
+        B.p(w // 4, f - 1, d // 2, "lantern[hanging=true]")
+        B.p(3 * w // 4, f - 1, d // 2, "lantern[hanging=true]")
+    B.p(w // 4, roof - 1, d // 2, "lantern[hanging=true]")
+    B.p(3 * w // 4, roof - 1, d // 2, "lantern[hanging=true]")
+    # 옥상 + 성가퀴
+    B.bx(0, roof, 0, w - 1, roof, d - 1, "stone_bricks")
+    for x in range(w):
+        for z in range(d):
+            if x in (0, w - 1) or z in (0, d - 1):
+                B.p(x, roof + 1, z, "stone_bricks")
+                if (x + z) % 2 == 0:
+                    B.p(x, roof + 2, z, "stone_brick_slab[type=bottom]")
+    # 문 · 창
+    B.p(m, 1, d - 1, "iron_door[facing=north,half=lower,hinge=left]")
+    B.p(m, 2, d - 1, "iron_door[facing=north,half=upper,hinge=left]")
+    B.p(m + 1, 2, d - 2, "stone_button[face=wall,facing=north]")
+    B.p(m, 1, 0, "spruce_door[facing=south,half=lower,hinge=left]")
+    B.p(m, 2, 0, "spruce_door[facing=south,half=upper,hinge=left]")
+    for i, f in enumerate(lv):
+        wy = f + 2
+        for x in range(2, w - 2):
+            if x % 5 in (2, 3) and abs(x - m) > 1:
+                for z in (0, d - 1):
+                    B.bx(x, wy, z, x, wy + 1, z, "iron_bars")
+        for z in (3, d - 4):
+            for x in (0, w - 1):
+                B.bx(x, wy, z, x, wy + 1, z, "iron_bars")
+    # 층 사이 1칸 계단 (층마다 서쪽 / 동쪽 벽 번갈아)
+    for i in range(len(lv) - 1):
+        cur, nxt = lv[i], lv[i + 1]
+        xs, rail = (1, 2) if i % 2 == 0 else (w - 2, w - 3)
+        n = nxt - cur - 1
+        for k in range(n):
+            z = d - 3 - k
+            B.p(xs, cur + 1 + k, z, "stone_brick_stairs[facing=north,half=bottom]")
+            for y in range(cur + 1, cur + 1 + k):
+                B.p(xs, y, z, "stone_bricks")
+            B.p(xs, nxt, z, "air")
+            B.p(rail, nxt + 1, z, "spruce_fence")
+    # 옥상 사다리 (맨 위층 북쪽 벽)
+    for y in range(lv[-1] + 1, roof + 1):
+        B.p(m, y, 1, "ladder[facing=south]")
+    # 1층: 보급 상자 · 작업대 / 2층: 침대 / 3층(대형): 상자 · 양조
+    for x in range(3, 9):
+        B.p(x, 1, 1, "chest[facing=south]")
+    for x in range(m + 2, m + 5):
+        B.p(x, 1, 1, "barrel[facing=up]")
+    B.p(w - 2, 1, d - 3, "crafting_table")
+    B.p(w - 2, 1, d - 4, "furnace[facing=west]")
+    B.p(w - 2, 1, d - 5, "anvil[facing=north]")
+    f2 = lv[1]
+    for z in range(3, d - 3, 2):
+        B.p(w - 6, f2 + 1, z, f"{col}_bed[facing=east,part=foot]")
+        B.p(w - 5, f2 + 1, z, f"{col}_bed[facing=east,part=head]")
+    B.bx(4, f2 + 1, d // 2 - 2, w - 9, f2 + 1, d // 2 + 2, f"{col}_carpet")
+    if large:
+        f3 = lv[2]
+        for x in range(4, 10):
+            B.p(x, f3 + 1, 1, "chest[facing=south]")
+        B.p(w - 4, f3 + 1, 2, "brewing_stand")
+        B.p(w - 5, f3 + 1, 2, "enchanting_table")
+    # 바깥: 화로 받침 · 현수막 · 옥상 깃발
+    for x in (m - 3, m + 3):
+        B.p(x, 1, d + 1, "polished_andesite")
+        B.p(x, 2, d + 1, "campfire[lit=true]")
+        B.p(x, 4, d, f"{col}_wall_banner[facing=south]")
+    for y in range(roof + 1, roof + 6):
+        B.p(2, y, 2, "dark_oak_fence")
+    B.bx(3, roof + 4, 2, 5, roof + 5, 2, f"{col}_wool")
+    return B, roof
+
+
+# ================================================================ 반지하 개인집 (9x9, 내부 7x7, 평지붕)
+def personal_house(col):
+    """바닥 ly=0, 벽 1~4, 지붕 5 (= 필드 -1). 앞문 lz=8. 상자 · 침대 · 제작대 · 화로만, 가운데 비움"""
+    B = Stamp()
+    B.bx(0, 0, 0, 8, 0, 8, "stone_bricks")
+    B.bx(1, 0, 1, 7, 0, 7, "birch_planks")
+    B.bx(1, 1, 1, 7, 4, 7, "air")
+    for x in range(9):
+        for z in range(9):
+            if x in (0, 8) or z in (0, 8):
+                B.bx(x, 1, z, x, 4, z, BRICK)
+    for (x, z) in ((0, 0), (8, 0), (0, 8), (8, 8)):
+        B.bx(x, 1, z, x, 4, z, "stripped_spruce_log")
+    B.bx(0, 5, 0, 8, 5, 8, "spruce_planks")          # 밟을 수 있는 평지붕
+    for x in range(9):
+        for z in range(9):
+            if x in (0, 8) or z in (0, 8):
+                B.p(x, 5, z, "spruce_slab[type=top]" if (x + z) % 2 else "spruce_planks")
+    for x in (0, 8):                                  # 양옆 창
+        B.bx(x, 2, 3, x, 3, 5, "light_blue_stained_glass_pane")
+    B.p(4, 1, 8, "spruce_door[facing=north,half=lower,hinge=left]")
+    B.p(4, 2, 8, "spruce_door[facing=north,half=upper,hinge=left]")
+    B.p(3, 1, 1, "chest[facing=south,type=right]")   # 보관 상자 (큰 상자: 남쪽을 볼 때 서쪽 = right)
+    B.p(4, 1, 1, "chest[facing=south,type=left]")
+    B.p(6, 1, 1, f"{col}_bed[facing=north,part=head]")
+    B.p(6, 1, 2, f"{col}_bed[facing=north,part=foot]")
+    B.p(1, 1, 6, "furnace[facing=east]")
+    B.p(2, 1, 6, "crafting_table")
+    B.p(4, 4, 4, "lantern[hanging=true]")
+    B.p(2, 1, 9, "stone_brick_wall")                  # 문 옆 등불 기둥
+    B.p(2, 2, 9, "lantern")
+    return B
+
+
 # ================================================================ 안전 스폰 (북쪽 가운데) : 상점 · 수리 · 창고
-SX0, SZ0, SX1, SZ1 = 174, 12, 327, 59
+SX0, SZ0, SX1, SZ1 = 186, 8, 314, 58
 boxm(SX0, G, SZ0, SX1, G, SZ1, [("smooth_stone", 6), ("polished_andesite", 4)])
 for x in range(SX0, SX1 + 1):
     for z in range(SZ0, SZ1 + 1):
         if x in (SX0, SX1) or z in (SZ0, SZ1):
             put(x, G, z, "cyan_terracotta")
-        elif (x - MX) % 10 == 0 or (z - 36) % 10 == 0:
+        elif (x - MX) % 10 == 0 or (z - 33) % 10 == 0:
             put(x, G, z, "stone_bricks")
 used(SX0, SZ0, SX1, SZ1, 3)
 for x in range(SX0 - 2, SX1 + 3):             # 안전구역 경계 (하늘색 띠, 입구 자리 비움)
     for z in range(SZ0 - 2, SZ1 + 3):
-        if (x in (SX0 - 2, SX1 + 2) or z in (SZ0 - 2, SZ1 + 2)) and not (MX - 5 <= x <= MX + 5 and z == SZ1 + 2):
+        if (x in (SX0 - 2, SX1 + 2) or z in (SZ0 - 2, SZ1 + 2)) and not (MX - 6 <= x <= MX + 6 and z == SZ1 + 2):
             put(x, G, z, "light_blue_concrete")
-# 분수
-for x in range(MX - 7, MX + 7):
-    for z in range(28, 43):
-        r = math.hypot(x + 0.5 - MX, z + 0.5 - 35)
+for x in range(MX - 7, MX + 7):               # 분수
+    for z in range(26, 41):
+        r = math.hypot(x + 0.5 - MX, z + 0.5 - 33)
         if r <= 5:
             put(x, G - 1, z, "stone_bricks")
             put(x, G, z, "water")
         elif r <= 6.2:
             put(x, G, z, "quartz_bricks")
             put(x, G + 1, z, "quartz_slab")
-box(MX - 1, G - 1, 34, MX, G + 3, 35, "quartz_pillar")
-box(MX - 1, G + 4, 34, MX, G + 4, 35, "sea_lantern")
-box(MX - 3, G, 45, MX + 3, G, 49, "chiseled_quartz_block")
-box(MX - 1, G, 46, MX + 1, G, 48, "gold_block")
-labels.append((MX, 38, "안전 스폰"))
-# 수리소 (서)
-pavilion(182, 18, 212, 40, "cyan_wool")
-for i, x in enumerate(range(186, 210, 3)):
-    put(x, G + 1, 28, "anvil[facing=north]" if i % 2 == 0 else "grindstone[face=floor,facing=north]")
-    put(x, G + 1, 34, "smithing_table" if i % 2 == 0 else "crafting_table")
-sign(197, G + 1, 42, ["수리소", "모루 · 숫돌", "장비 수리", ""], 0)
-labels.append((197, 29, "수리"))
-# 창고 (가운데 뒤): 엔더 상자 · 상자 줄
-pavilion(230, 14, 270, 24, "blue_wool")
+box(MX - 1, G - 1, 32, MX, G + 3, 33, "quartz_pillar")
+box(MX - 1, G + 4, 32, MX, G + 4, 33, "sea_lantern")
+box(MX - 3, G, 43, MX + 3, G, 47, "chiseled_quartz_block")
+box(MX - 1, G, 44, MX + 1, G, 46, "gold_block")
+labels.append((MX, 36, "안전 스폰"))
+pavilion(192, 16, 216, 38, "cyan_wool")       # 수리소 (서)
+for i, x in enumerate(range(195, 214, 3)):
+    put(x, G + 1, 26, "anvil[facing=north]" if i % 2 == 0 else "grindstone[face=floor,facing=north]")
+    put(x, G + 1, 32, "smithing_table" if i % 2 == 0 else "crafting_table")
+sign(204, G + 1, 40, ["수리소", "모루 · 숫돌", "장비 수리", ""], 0)
+labels.append((204, 27, "수리"))
+pavilion(230, 12, 270, 22, "blue_wool")        # 창고 (가운데 뒤)
 for x in range(232, 269, 2):
-    put(x, G + 1, 16, "ender_chest[facing=south]")
-    put(x, G + 1, 21, "chest[facing=south]" if x % 4 else "barrel[facing=up]")
-sign(MX, G + 1, 26, ["창고", "엔더 상자", "개인 보관함", ""], 0)
-labels.append((MX, 19, "창고"))
-# 상점 (동)
-pavilion(288, 18, 318, 40, "yellow_wool", back_wall=False)
-for x, col in zip(range(291, 318, 7), ("red", "blue", "lime", "orange")):
-    for z0 in (21, 32):
+    put(x, G + 1, 14, "ender_chest[facing=south]")
+    put(x, G + 1, 19, "chest[facing=south]" if x % 4 else "barrel[facing=up]")
+sign(MX, G + 1, 24, ["창고", "엔더 상자", "개인 보관함", ""], 0)
+labels.append((MX, 17, "창고"))
+pavilion(284, 16, 308, 38, "yellow_wool", back_wall=False)   # 상점 (동)
+for x, col in zip(range(287, 306, 7), ("red", "blue", "lime")):
+    for z0 in (19, 30):
         for xx in range(x, x + 5):
             for zz in range(z0, z0 + 5):
                 put(xx, G + 4, zz, f"{col}_wool" if (xx - x) % 2 == 0 else "white_wool")
@@ -374,35 +401,35 @@ for x, col in zip(range(291, 318, 7), ("red", "blue", "lime", "orange")):
         for xx in range(x + 1, x + 4):
             put(xx, G + 1, z0 + 4, "barrel[facing=up]")
         put(x + 2, G + 1, z0 + 1, "chest[facing=south]")
-sign(303, G + 1, 42, ["상점", "구매 · 판매", "", ""], 0)
-labels.append((303, 29, "상점"))
-# 입장 문
-for x0 in (MX - 8, MX + 6):
-    boxm(x0, G + 1, 53, x0 + 2, G + 9, 56, BRICK)
-    box(x0, G + 10, 53, x0 + 2, G + 10, 56, "chiseled_stone_bricks")
-    put(x0 + 1, G + 11, 54, "lantern")
-boxm(MX - 5, G + 7, 53, MX + 5, G + 9, 56, BRICK)
-box(MX - 5, G + 7, 53, MX + 5, G + 7, 53, "cyan_wool")
-box(MX - 5, G + 7, 56, MX + 5, G + 7, 56, "cyan_wool")
-sign(MX - 7, G + 1, 60, ["입장", "↓ 집전 구역", "PVP 시작", ""], 0, "dark_red")
-sign(MX, G + 1, 51, ["안전 스폰", "PVP 금지", "상점 · 수리 · 창고", ""], 0, "dark_aqua")
+sign(296, G + 1, 40, ["상점", "구매 · 판매", "", ""], 0)
+labels.append((296, 27, "상점"))
+for x0 in (MX - 8, MX + 6):                   # 입장 문
+    boxm(x0, G + 1, 51, x0 + 2, G + 9, 54, BRICK)
+    box(x0, G + 10, 51, x0 + 2, G + 10, 54, "chiseled_stone_bricks")
+    put(x0 + 1, G + 11, 52, "lantern")
+boxm(MX - 5, G + 7, 51, MX + 5, G + 9, 54, BRICK)
+box(MX - 5, G + 7, 51, MX + 5, G + 7, 51, "cyan_wool")
+box(MX - 5, G + 7, 54, MX + 5, G + 7, 54, "cyan_wool")
+sign(MX - 9, G + 1, 61, ["입장", "↓ 집전 구역", "PVP 시작", ""], 0, "dark_red")
+sign(MX, G + 1, 49, ["안전 스폰", "PVP 금지", "상점 · 수리 · 창고", ""], 0, "dark_aqua")
 regions.append(("safe_spawn", SX0 - 2, 0, SZ0 - 2, SX1 + 2, H - 1, SZ1 + 2))
 
 
-# ================================================================ 팀집 12개 (위아래 6개씩)
+# ================================================================ 팀집 T1~T12 (위아래 6개씩)
 TEAM_COLS = ["red", "orange", "yellow", "lime", "green", "cyan", "light_blue", "blue", "purple", "magenta", "pink", "brown"]
-SLOT_X = [19, 66, 113, 341, 388, 435]
-TW, TD = 25, 19                                   # 팀집 건물 크기
+SLOT_X = [14, 62, 110, 345, 392, 440]
+LARGE = {0, 5, 6, 11}                              # 대형 팀집: 네 모서리 T1 · T6 · T7 · T12
+TW, TD = 25, 17
 for n in range(12):
     top = n < 6
     x0 = SLOT_X[n % 6]
-    x1, (z0, z1) = x0 + 41, ((20, 72) if top else (522, 574))
+    x1, (z0, z1) = x0 + 41, ((17, 60) if top else (535, 578))
     col = TEAM_COLS[n]
     used(x0, z0, x1, z1, 2)
     boxm(x0 + 1, G, z0 + 1, x1 - 1, G, z1 - 1, [("grass_block", 5), ("coarse_dirt", 3), ("gravel", 2)])
-    gz = z1 if top else z0                        # 문 쪽 (가운데 길 방향)
+    gz = z1 if top else z0                         # 문 쪽 (가운데 방향)
     cx = (x0 + x1) // 2
-    for x in range(x0, x1 + 1):                   # 마당 담 (3칸 + 성가퀴)
+    for x in range(x0, x1 + 1):                    # 마당 담 (3칸 + 성가퀴)
         for z in range(z0, z1 + 1):
             if x not in (x0, x1) and z not in (z0, z1):
                 continue
@@ -412,172 +439,91 @@ for n in range(12):
             if (x + z) % 2 == 0:
                 put(x, G + 4, z, "stone_bricks")
             put(x, G, z, f"{col}_concrete")
-    for x in (cx - 3, cx + 3):                    # 대문 기둥
+    for x in (cx - 3, cx + 3):                     # 대문 기둥
         box(x, G + 1, gz, x, G + 5, gz, f"{col}_concrete")
         put(x, G + 6, gz, "lantern")
-    hx, hz = cx - TW // 2, (z0 + 18 if top else z1 - 18 - TD + 1)
-    place_house(house(TW, TD, col, beds=6, chests=6), hx, G, hz, TD, flip=not top)
-    for z in (range(hz + TD, gz) if top else range(gz + 1, hz)):   # 집 앞 → 대문 길
+    hx, hz = cx - TW // 2, (z0 + 14 if top else z1 - 14 - TD + 1)
+    B, roof = team_house(TW, TD, col, n in LARGE)
+    place(B, hx, G, hz, TD, flip=not top)
+    for z in (range(hz + TD + 2, gz) if top else range(gz + 1, hz - 2)):   # 집 앞 → 대문 길
         for x in range(cx - 1, cx + 2):
             put(x, G, z, "cobblestone" if R.random() < 0.7 else "gravel")
     for (x, z) in ((x0 + 3, z0 + 4), (x1 - 3, z0 + 4), (x0 + 3, z1 - 4), (x1 - 3, z1 - 4)):
-        put(x, G + 1, z, R.choice(["barrel[facing=up]", "hay_block", "barrel[facing=up]"]))
-    sign(cx + 3, G + 1, gz + (1 if top else -1), [f"팀집 {n + 1}", "", "", ""], 0 if top else 8)
-    labels.append((cx, (z0 + z1) // 2, f"팀집 {n + 1}"))
+        put(x, G + 1, z, R.choice(["barrel[facing=up]", "hay_block"]))
+    sign(cx + 4, G + 1, gz + (1 if top else -1), [f"T{n + 1} 팀집", "대형 (옥상 +12)" if n in LARGE else "옥상 +9", "", ""], 0 if top else 8)
+    labels.append((cx, (z0 + z1) // 2, f"T{n + 1}" + (" 대형" if n in LARGE else "")))
     regions.append((f"team_{n + 1}_yard", x0, 0, z0, x1, H - 1, z1))
-    regions.append((f"team_{n + 1}_house", hx + 1, G + 1, hz + 1, hx + TW - 2, G + 11 + TD // 2, hz + TD - 2))
+    regions.append((f"team_{n + 1}_house", hx + 1, G + 1, hz + 1, hx + TW - 2, G + roof - 1, hz + TD - 2))
 
 
-# ================================================================ 개인집 A~D (8채씩, 바닥 Y -6)
-PD = 6                                            # 함몰 깊이
-PW, PDP = 13, 11                                  # 개인집 크기
-PZONES = [("A", 14, 124, 126, 238), ("B", 375, 124, 487, 238), ("C", 14, 358, 126, 473), ("D", 375, 358, 487, 473)]
+# ================================================================ 개인집 A~D (반지하: 계단식 비탈, 바닥 -6, 지붕 -1)
+PD = 6
+FY = G - PD                                        # 개인집 구역 바닥 블록 높이
+PZONES = [("A", 16, 158, 127, 258), ("B", 373, 158, 484, 258), ("C", 16, 366, 127, 467), ("D", 373, 366, 484, 467)]
+NODES = {}
 for (name, x0, z0, x1, z1) in PZONES:
-    fy = G - PD                                   # 바닥 블록 높이
-    zm = (z0 + z1) // 2
     used(x0, z0, x1, z1, 2)
-    clear(x0, fy + 1, z0, x1, G + 4, z1)
-    boxm(x0, fy, z0, x1, fy, z1, [("grass_block", 6), ("coarse_dirt", 2), ("gravel", 1)])
-    boxm(x0, fy + 1, z0, x1, G, z0, BRICK)        # 옹벽
-    boxm(x0, fy + 1, z1, x1, G, z1, BRICK)
-    boxm(x0, fy + 1, z0, x0, G, z1, BRICK)
-    boxm(x1, fy + 1, z0, x1, G, z1, BRICK)
-    for x in range(x0, x1 + 1):
-        for z in range(z0, z1 + 1):
-            if x in (x0, x1) or z in (z0, z1):
+    nx, nz = (x0 + x1) // 2, (z0 + z1) // 2
+    NODES[name] = (nx, nz)
+    for x in range(x0 - 1, x1 + 2):                # 가장자리 테두리
+        for z in range(z0 - 1, z1 + 2):
+            if x in (x0 - 1, x1 + 1) or z in (z0 - 1, z1 + 1):
                 put(x, G, z, "chiseled_stone_bricks")
-                put(x, G + 1, z, "stone_brick_wall")
-    # 양옆 경사로 (폭 5, 2칸마다 1칸 내려감)
-    for side in (-1, 1):
-        ex = x0 if side < 0 else x1
-        for i in range(2 * PD):
-            x = ex - side * i
-            dep = (i + 1) // 2
-            for z in range(zm - 2, zm + 3):
-                box(x, fy, z, x, G - dep - 1, z, "stone_bricks")
-                clear(x, G - dep + 1, z, x, G + 4, z)
-                face = "west" if side < 0 else "east"
-                put(x, G - dep, z, f"stone_brick_stairs[facing={face}]" if i % 2 == 1 else "stone_bricks")
-            for z in (zm - 3, zm + 3):          # 경사로 옆벽 + 난간
-                box(x, fy, z, x, G - dep, z, "stone_bricks")
-                put(x, G - dep + 1, z, "stone_brick_wall")
+                box(x, G - 2, z, x, G - 1, z, "stone_bricks")
+    for x in range(x0, x1 + 1):                    # 2칸마다 1칸 내려가는 비탈 (어디서든 걸어서 내려감)
+        for z in range(z0, z1 + 1):
+            d = min(x - x0, x1 - x, z - z0, z1 - z)
+            dep = min(PD, d // 2 + 1)
+            top = G - dep
+            clear(x, top + 1, z, x, G + 4, z)
+            if dep == PD:
+                put(x, top, z, pick([("grass_block", 6), ("coarse_dirt", 2), ("moss_block", 1), ("dirt_path", 1)]))
+            else:
+                put(x, top - 1, z, "stone_bricks")
+                put(x, top, z, pick([("stone_bricks", 5), ("mossy_stone_bricks", 3), ("moss_block", 1), ("cracked_stone_bricks", 1)]))
+                if R.random() < 0.03:
+                    put(x, top + 1, z, "azalea_leaves[persistent=true]")
     # 집 8채: 위 줄은 남쪽, 아래 줄은 북쪽 (가운데 마당) 을 봄
     k = 1
     for top in (True, False):
         for i in range(4):
-            cx = x0 + (x1 - x0) * (2 * i + 1) // 8
-            hx = cx - PW // 2
-            hz = z0 + 5 if top else z1 - 5 - PDP + 1
-            place_house(house(PW, PDP, "white", beds=2, chests=2), hx, fy, hz, PDP, flip=not top)
-            regions.append((f"house_{name.lower()}{k}", hx + 1, fy + 1, hz + 1, hx + PW - 2, fy + 11 + PDP // 2, hz + PDP - 2))
-            sign(hx + PW // 2 + 2, fy + 1, hz + PDP if top else hz - 1, [f"개인집 {name}-{k}", "", "", ""], 0 if top else 8)
+            cx = x0 + 12 + (x1 - x0 - 24) * (2 * i + 1) // 8
+            hx = cx - 4
+            hz = z0 + 13 if top else z1 - 13 - 8
+            place(personal_house("white"), hx, FY, hz, 9, flip=not top)
+            regions.append((f"house_{name.lower()}{k}", hx + 1, FY + 1, hz + 1, hx + 7, FY + 4, hz + 7))
+            sign(hx + 5, FY + 1, hz + 9 if top else hz - 1, [f"개인집 {name}-{k}", "", "", ""], 0 if top else 8)
             k += 1
-    # 가운데 마당 엄폐물 · 등불
-    for _ in range(10):
-        x, z = R.randint(x0 + 14, x1 - 14), R.randint(zm - 18, zm + 18)
-        if abs(z - zm) > 3:
-            boxm(x, fy + 1, z, x + R.randint(0, 3), fy + R.randint(1, 2), z, OLD)
-    for x in range(x0 + 10, x1 - 5, 16):
-        for z in (zm - 6, zm + 6):
-            box(x, fy + 1, z, x, fy + 3, z, "spruce_fence")
-            put(x, fy + 4, z, "lantern")
-    labels.append(((x0 + x1) // 2, zm, f"개인집 {name}구역"))
+    for _ in range(10):                            # 가운데 마당 엄폐물 · 등불
+        x, z = R.randint(x0 + 16, x1 - 16), R.randint(nz - 16, nz + 16)
+        if abs(x - nx) > 4 or abs(z - nz) > 4:
+            boxm(x, FY + 1, z, x + R.randint(0, 3), FY + R.randint(1, 2), z, OLD)
+    for x in range(x0 + 16, x1 - 12, 20):
+        for z in (nz - 8, nz + 8):
+            box(x, FY + 1, z, x, FY + 3, z, "spruce_fence")
+            put(x, FY + 4, z, "lantern")
+    labels.append((nx, nz - 10, f"개인집 {name} (-6)"))
     regions.append((f"pzone_{name.lower()}", x0, 0, z0, x1, H - 1, z1))
 
 
-# ================================================================ 북부 평야 (대규모 개방형 교전)
-FX0, FZ0, FX1, FZ1 = 163, 86, 338, 204
-used(FX0, FZ0, FX1, FZ1, 0)
-
-
-def boulder(cx, cz, rx, rz, ry):
-    for x in range(cx - rx, cx + rx + 1):
-        for z in range(cz - rz, cz + rz + 1):
-            for dy in range(ry + 1):
-                if ((x - cx) / rx) ** 2 + ((z - cz) / rz) ** 2 + (dy / ry) ** 2 <= 1 + R.uniform(-0.15, 0.1):
-                    put(x, G + 1 + dy, z, pick([("stone", 4), ("andesite", 3), ("cobblestone", 2), ("mossy_cobblestone", 2)]))
-            if ((x - cx) / (rx + 1.5)) ** 2 + ((z - cz) / (rz + 1.5)) ** 2 <= 1:
+# ================================================================ 개방형 필드 장식: 바위 기둥 · 폐허 조각 · 나무
+def spire(cx, cz, h):
+    for x in range(cx - 2, cx + 3):
+        for z in range(cz - 2, cz + 3):
+            r = math.hypot(x - cx, z - cz)
+            top = int(h * max(0.0, 1 - r / 2.6) + R.uniform(-1, 1)) if r > 0.5 else h
+            for y in range(1, top + 1):
+                put(x, G + y, z, pick([("stone", 4), ("andesite", 3), ("tuff", 2), ("mossy_cobblestone", 1)]))
+            if r <= 3:
                 put(x, G, z, "coarse_dirt")
 
 
-for (cx, cz) in ((187, 117), (318, 124), (215, 184), (301, 175), (250, 140), (176, 160)):
-    boulder(cx, cz, R.randint(5, 8), R.randint(3, 5), R.randint(2, 4))
-for _ in range(14):                     # 건초 · 통나무 엄폐
-    x, z = R.randint(FX0 + 6, FX1 - 6), R.randint(FZ0 + 6, FZ1 - 6)
-    if get(x, G + 1, z) == "air" and abs(x - MX) > 7:
-        if R.random() < 0.5:
-            box(x, G + 1, z, x + 1, G + 1 + R.randint(0, 1), z + 1, "hay_block")
-        else:
-            box(x, G + 1, z, x + 4, G + 1, z, "oak_log[axis=x]")
-labels.append((MX, 100, "북부 평야 필드"))
-regions.append(("field_north", FX0, 0, FZ0, FX1, H - 1, FZ1))
-
-
-# ================================================================ 중앙 핫플레이스 (150 x 150)
-CX0, CZ0, CX1, CZ1 = 175, 220, 324, 369
-MZ = 295                               # 가운데 = (250, 295) 블록 경계
-boxm(CX0, G, CZ0, CX1, G, CZ1, BRICK)
-clear(CX0, G + 1, CZ0, CX1, G + 12, CZ1)
-used(CX0, CZ0, CX1, CZ1, 2)
-for x in range(CX0, CX1 + 1):
-    for z in range(CZ0, CZ1 + 1):
-        rx, rz = x + 0.5 - MX, z + 0.5 - MZ
-        r = math.hypot(rx, rz)
-        if min(x - CX0, CX1 - x, z - CZ0, CZ1 - z) <= 1:
-            put(x, G, z, "polished_andesite")
-        elif r > 41 and (abs(rx) < 1 or abs(rz) < 1 or abs(abs(rx) - abs(rz)) < 0.8):
-            put(x, G, z, "yellow_terracotta")
-        if r <= 40:
-            if r > 38.8:
-                put(x, G, z, "chiseled_stone_bricks")
-            elif 11 <= r <= 12.6:
-                put(x, G, z, "gold_block")
-            elif r <= 9:
-                put(x, G, z, "mud_bricks" if r < 8 else "packed_mud")
-            elif x % 8 == 0 or z % 8 == 0:
-                put(x, G, z, "light_gray_concrete")
-            else:
-                put(x, G, z, "polished_andesite")
-for j in range(150):                   # 낮은 외곽 담 (가운데 · 모서리 옆 열림)
-    if 10 <= j <= 20 or 69 <= j <= 80 or 129 <= j <= 139 or j < 10 or j > 139:
-        continue
-    for (x, z) in ((CX0 + j, CZ0), (CX0 + j, CZ1), (CX0, CZ0 + j), (CX1, CZ0 + j)):
-        put(x, G + 1, z, "stone_brick_wall")
-tower(CX0, CZ0, ("east", "south"))
-tower(CX1 - 9, CZ0, ("west", "south"))
-tower(CX0, CZ1 - 9, ("east", "north"))
-tower(CX1 - 9, CZ1 - 9, ("west", "north"))
-for (dx0, dz0, dx1, dz1) in ((-44, -64, -31, -58), (30, -64, 43, -58)):   # 물웅덩이 (북쪽 2개를 네 방향으로)
-    for k in range(4):
-        pts = [(dx0, dz0), (dx1, dz1)]
-        for _ in range(k):
-            pts = [(-dz - 1, dx) for (dx, dz) in pts]
-        xs, zs = [MX + p[0] for p in pts], [MZ + p[1] for p in pts]
-        x0, x1, z0, z1 = min(xs), max(xs), min(zs), max(zs)
-        box(x0 - 1, G, z0 - 1, x1 + 1, G, z1 + 1, "smooth_stone")
-        box(x0, G - 2, z0, x1, G - 2, z1, "stone_bricks")
-        box(x0, G - 1, z0, x1, G, z1, "water")
-for k in range(8):                     # 기둥 8개 (r=54)
-    a = math.radians(22.5 + 45 * k)
-    px, pz = int(round(MX + 54 * math.cos(a))), int(round(MZ + 54 * math.sin(a)))
-    boxm(px - 1, G + 1, pz - 1, px + 1, G + 6, pz + 1, BRICK)
-    box(px - 1, G + 7, pz - 1, px + 1, G + 7, pz + 1, "chiseled_stone_bricks")
-    put(px, G + 8, pz, "lantern")
-box(MX, G + 1, MZ, MX, G + 11, MZ, "dark_oak_fence")
-box(MX + 1, G + 9, MZ, MX + 3, G + 11, MZ, "white_wool")
-put(MX, G + 12, MZ, "lantern")
-labels.append((MX, 238, "중앙 핫플레이스"))
-labels.append((MX, 312, "대규모 집전장"))
-regions.append(("plaza", CX0, 0, CZ0, CX1, H - 1, CZ1))
-
-
-# ================================================================ 서부 · 동부 폐허
 def overlaps(a, b, gap):
     return not (a[2] + gap < b[0] or b[2] + gap < a[0] or a[3] + gap < b[1] or b[3] + gap < a[1])
 
 
 def ruin_building(x0, z0, x1, z1):
-    base = R.randint(4, 8)
+    base = R.randint(4, 7)
     door_sides = R.sample(["n", "s", "w", "e"], 2)
     for x in range(x0, x1 + 1):
         for z in range(z0, z1 + 1):
@@ -596,79 +542,36 @@ def ruin_building(x0, z0, x1, z1):
             for y in range(1, h + 1):
                 if not (y in (3, 4) and (pos - mid) % 3 == 0 and abs(pos - mid) > 1):     # 창 구멍
                     put(x, G + y, z, pick(OLD))
-            if h >= 2 and R.random() < 0.3:
-                put(x, G + h + 1, z, "cobblestone_slab")
-    if R.random() < 0.4:                    # 무너진 2층 바닥 조각
-        fx = R.randint(x0 + 1, max(x0 + 1, x1 - 4))
-        fz = R.randint(z0 + 1, max(z0 + 1, z1 - 4))
-        box(fx, G + 4, fz, min(fx + 3, x1 - 1), G + 4, min(fz + 2, z1 - 1), "spruce_slab[type=top]")
 
 
-def ruins(name, x0, z0, x1, z1, tower_at):
-    used(x0, z0, x1, z1, 1)
-    boxm(x0, G, z0, x1, G, z1, [("grass_block", 4), ("coarse_dirt", 3), ("gravel", 2), ("cobblestone", 1)])
-    keep = (x0, 292, x1, 300)               # 가로지르는 골목 (가로 길 이어짐)
-    tx, tz = tower_at
-    taken = [keep, (tx - 6, tz - 6, tx + 6, tz + 6)]
-    for _ in range(300):
-        w, d = R.randint(7, 13), R.randint(7, 12)
-        x, z = R.randint(x0 + 2, x1 - 2 - w), R.randint(z0 + 2, z1 - 2 - d)
-        rect = (x, z, x + w, z + d)
-        if not any(overlaps(rect, t, 3) for t in taken):
-            taken.append(rect)
-            ruin_building(*rect)
-    for x in range(tx - 4, tx + 5):         # 무너진 탑
-        for z in range(tz - 4, tz + 5):
-            r = math.hypot(x - tx, z - tz)
-            if 3 <= r <= 4.4:
-                h = int(14 - 10 * (0.5 + 0.5 * math.sin(math.atan2(z - tz, x - tx) * 1.5)))
-                for y in range(1, h + 1):
-                    put(x, G + y, z, pick(OLD))
-    clear(tx - 1, G + 1, tz + 3, tx + 1, G + 3, tz + 5)
-    for _ in range(20):                     # 낮은 담
-        x, z = R.randint(x0 + 2, x1 - 2), R.randint(z0 + 2, z1 - 2)
-        dx, dz = R.choice(((1, 0), (0, 1)))
-        for i in range(R.randint(4, 10)):
-            xx, zz = x + dx * i, z + dz * i
-            if not (x0 <= xx <= x1 and z0 <= zz <= z1) or overlaps((xx, zz, xx, zz), keep, 0):
-                break
-            if get(xx, G + 1, zz) == "air" and R.random() < 0.85:
-                put(xx, G + 1, zz, R.choice(["cobblestone_wall", "mossy_cobblestone_wall", "cobblestone", "mossy_cobblestone"]))
-    for _ in range(90):                     # 잔해
-        x, z = R.randint(x0, x1), R.randint(z0, z1)
-        if get(x, G + 1, z) == "air" and not overlaps((x, z, x, z), keep, 0):
+def ruin_piece(x0, z0):
+    """ㄱ자 무너진 담 (28칸) + 작은 폐가 (17x17)"""
+    used(x0, z0, x0 + 65, z0 + 30, 1)
+    for i in range(29):
+        for (x, z) in ((x0 + i, z0), (x0 + i, z0 + 1), (x0, z0 + i), (x0 + 1, z0 + i)):
+            h = max(0, int(5 + 2 * math.sin(i * 0.5 + x0)) - R.randint(0, 3))
+            for y in range(1, h + 1):
+                put(x, G + y, z, pick(OLD))
+            put(x, G, z, "cobblestone")
+    for _ in range(30):
+        x, z = x0 + R.randint(2, 27), z0 + R.randint(2, 27)
+        if get(x, G + 1, z) == "air":
             put(x, G + 1, z, R.choice(["cobblestone", "mossy_cobblestone", "gravel", "cobblestone_slab"]))
-    labels.append(((x0 + x1) // 2, z0 + 12, name))
-    regions.append((f"ruins_{'w' if x0 < MX else 'e'}", x0, 0, z0, x1, H - 1, z1))
+    ruin_building(x0 + 44, z0 + 9, x0 + 60, z0 + 25)
 
 
-ruins("서부 폐허", 15, 253, 125, 344, (40, 325))
-ruins("동부 폐허", 376, 253, 485, 344, (460, 270))
-
-
-# ================================================================ 남부 숲 (기습 · 추격전)
-NX0, NZ0, NX1, NZ1 = 163, 392, 338, 496
-boxm(NX0, G, NZ0, NX1, G, NZ1, [("grass_block", 5), ("podzol", 3), ("moss_block", 2), ("coarse_dirt", 1)])
-for (a, b) in (((MX, 392), (236, 422)), ((236, 422), (266, 452)), ((266, 452), (MX, 496))):   # 구불구불 오솔길
-    road(a[0], a[1], b[0], b[1], 4)
-trail = USED.copy()                     # 길 · 오솔길 자리는 나무 안 심음
-used(NX0, NZ0, NX1, NZ1, 1)
+for (x, z) in ((25, 84), (25, 316), (25, 494), (389, 84), (389, 316), (389, 494)):
+    ruin_piece(x, z)
+for (x, z, h) in [(150, 92, 8), (205, 104, 6), (300, 98, 7), (352, 92, 9), (176, 168, 6), (228, 182, 8), (276, 176, 5), (330, 160, 7),
+         (166, 412, 8), (214, 470, 6), (290, 466, 9), (340, 416, 6), (190, 196, 5), (318, 196, 6), (320, 480, 5), (178, 476, 7)]:
+    if not USED[z, x]:
+        spire(x, z, h)
+labels.append((MX - 70, 150, "북부 개방형 필드"))
+labels.append((MX - 70, 440, "남부 개방형 필드"))
 
 
 def tree(x, z, big):
-    kind = R.random()
-    if kind < 0.35:                     # 가문비 (원뿔)
-        th = R.randint(8, 11)
-        for dy in range(3, th + 1):
-            rr = max(0, (th - dy) // 2 - (dy % 2))
-            for dx in range(-rr, rr + 1):
-                for dz in range(-rr, rr + 1):
-                    if abs(dx) + abs(dz) <= rr + 1:
-                        put(x + dx, G + 1 + dy, z + dz, "spruce_leaves[persistent=true]")
-        box(x, G + 1, z, x, G + th, z, "spruce_log")
-        put(x, G + th + 1, z, "spruce_leaves[persistent=true]")
-        return
-    log, leaf = ("dark_oak_log", "dark_oak_leaves") if kind < 0.7 else ("oak_log", "oak_leaves")
+    log, leaf = ("dark_oak_log", "dark_oak_leaves") if R.random() < 0.3 else ("oak_log", "oak_leaves")
     th = R.randint(6, 9) if big else R.randint(4, 6)
     rr = 3 if big else 2
     for dy in range(-rr, rr + 1):
@@ -679,31 +582,75 @@ def tree(x, z, big):
     box(x, G + 1, z, x, G + th, z, log)
 
 
-forest = []
-for _ in range(4000):
-    x, z = R.randint(NX0 + 3, NX1 - 3), R.randint(NZ0 + 3, NZ1 - 3)
-    if trail[z - 3:z + 4, x - 3:x + 4].any() or any(abs(x - tx) < 5 and abs(z - tz) < 5 for tx, tz in forest):
+# ================================================================ 메인 집전장 · 핫플레이스 (172 x 172)
+CX0, CZ0, CX1, CZ1 = 164, 214, 335, 385
+boxm(CX0, G, CZ0, CX1, G, CZ1, BRICK)
+clear(CX0, G + 1, CZ0, CX1, G + 12, CZ1)
+used(CX0, CZ0, CX1, CZ1, 2)
+for x in range(CX0, CX1 + 1):
+    for z in range(CZ0, CZ1 + 1):
+        rx, rz = x + 0.5 - MX, z + 0.5 - MZ
+        r = math.hypot(rx, rz)
+        if min(x - CX0, CX1 - x, z - CZ0, CZ1 - z) <= 1:
+            put(x, G, z, "polished_andesite")
+        elif r > 35 and (abs(rx) < 1 or abs(rz) < 1 or abs(abs(rx) - abs(rz)) < 0.8):
+            put(x, G, z, "yellow_terracotta")
+        if r <= 34:
+            if r > 32.8:
+                put(x, G, z, "chiseled_stone_bricks")
+            elif r > 31.6:
+                put(x, G, z, "packed_mud")
+            elif 9 <= r <= 10.6:
+                put(x, G, z, "gold_block")
+            elif r <= 7:
+                put(x, G, z, "mud_bricks" if r < 6 else "packed_mud")
+            elif x % 8 == 0 or z % 8 == 0:
+                put(x, G, z, "light_gray_concrete")
+            else:
+                put(x, G, z, "smooth_sandstone" if r < 20 else "polished_andesite")
+SIDE = CX1 - CX0 + 1
+for j in range(SIDE):                  # 낮은 외곽 담 (가운데 · 모서리 옆 열림)
+    if j < 21 or SIDE // 2 - 7 <= j <= SIDE // 2 + 6 or j >= SIDE - 21:
         continue
-    forest.append((x, z))
-    tree(x, z, R.random() < 0.4)
-for _ in range(220):                    # 덤불
-    x, z = R.randint(NX0 + 1, NX1 - 1), R.randint(NZ0 + 1, NZ1 - 1)
-    if get(x, G + 1, z) == "air" and not trail[z, x]:
-        box(x, G + 1, z, x + R.randint(0, 1), G + R.randint(1, 2), z + R.randint(0, 1), "oak_leaves[persistent=true]")
-labels.append((MX, 440, "남부 숲 필드"))
-regions.append(("forest_south", NX0, 0, NZ0, NX1, H - 1, NZ1))
+    for (x, z) in ((CX0 + j, CZ0), (CX0 + j, CZ1), (CX0, CZ0 + j), (CX1, CZ0 + j)):
+        put(x, G + 1, z, "stone_brick_wall")
+tower(CX0, CZ0, ("east", "south"))
+tower(CX1 - 9, CZ0, ("west", "south"))
+tower(CX0, CZ1 - 9, ("east", "north"))
+tower(CX1 - 9, CZ1 - 9, ("west", "north"))
+for (dx0, dz0, dx1, dz1) in ((-52, -70, -38, -63), (37, -70, 51, -63)):   # 물웅덩이 (북쪽 2개를 네 방향으로)
+    for k in range(4):
+        pts = [(dx0, dz0), (dx1, dz1)]
+        for _ in range(k):
+            pts = [(-dz - 1, dx) for (dx, dz) in pts]
+        xs, zs = [MX + q[0] for q in pts], [MZ + q[1] for q in pts]
+        x0, x1, z0, z1 = min(xs), max(xs), min(zs), max(zs)
+        box(x0 - 1, G, z0 - 1, x1 + 1, G, z1 + 1, "smooth_stone")
+        box(x0, G - 2, z0, x1, G - 2, z1, "stone_bricks")
+        box(x0, G - 1, z0, x1, G, z1, "water")
+for k in range(8):                     # 기둥 8개 (r=50)
+    a = math.radians(22.5 + 45 * k)
+    px, pz = int(round(MX + 50 * math.cos(a))), int(round(MZ + 50 * math.sin(a)))
+    boxm(px - 1, G + 1, pz - 1, px + 1, G + 6, pz + 1, BRICK)
+    box(px - 1, G + 7, pz - 1, px + 1, G + 7, pz + 1, "chiseled_stone_bricks")
+    put(px, G + 8, pz, "lantern")
+box(MX, G + 1, MZ, MX, G + 11, MZ, "dark_oak_fence")
+box(MX + 1, G + 9, MZ, MX + 3, G + 11, MZ, "white_wool")
+put(MX, G + 12, MZ, "lantern")
+labels.append((MX, CZ0 + 18, "메인 집전장"))
+labels.append((MX, MZ + 22, "핫플레이스"))
+regions.append(("main_arena", CX0, 0, CZ0, CX1, H - 1, CZ1))
 
 
-# ================================================================ 구덩이 집전장 (남쪽 끝, Y -12)
-PX0, PZ0, PX1, PZ1 = 193, 520, 307, 578
+# ================================================================ 구덩이 필드 (남쪽, 바닥 -12)
+PX0, PZ0, PX1, PZ1 = 188, 495, 312, 575
 PZM = (PZ0 + PZ1) // 2
 used(PX0, PZ0, PX1, PZ1, 2)
 
 
 def pit_depth(x, z):
     d = min(x - PX0, PX1 - x, z - PZ0, PZ1 - z)
-    # 진입 경사로 (폭 5): 2칸마다 1칸씩 내려감
-    if MX - 2 <= x <= MX + 2 and z - PZ0 < 24:
+    if MX - 14 <= x <= MX - 10 and z - PZ0 < 24:           # 북쪽 경사로 (가운데 하수구 출구 옆)
         dd = z - PZ0
         return min(12, (dd + 1) // 2), "north", dd
     if PZM - 2 <= z <= PZM + 2 and (x - PX0 < 24 or PX1 - x < 24):
@@ -712,7 +659,7 @@ def pit_depth(x, z):
     return min(12, (d // 3 + 1) * 2), None, d          # 3칸마다 2칸씩 내려가는 계단식
 
 
-for x in range(PX0 - 1, PX1 + 2):         # 가장자리 테두리
+for x in range(PX0 - 1, PX1 + 2):
     for z in range(PZ0 - 1, PZ1 + 2):
         if x in (PX0 - 1, PX1 + 1) or z in (PZ0 - 1, PZ1 + 1):
             put(x, G, z, "chiseled_stone_bricks")
@@ -732,9 +679,9 @@ for x in range(PX0, PX1 + 1):
         else:
             put(x, top, z, pick([("mossy_stone_bricks", 3), ("stone_bricks", 4), ("mossy_cobblestone", 2), ("moss_block", 1)]))
 FLOOR = G - 12
-for _ in range(24):                       # 바닥 엄폐물
+for _ in range(24):
     x, z = R.randint(PX0 + 20, PX1 - 20), R.randint(PZ0 + 18, PZ1 - 18)
-    if pit_depth(x, z)[1] is None and abs(z - PZM) > 3:
+    if pit_depth(x, z)[1] is None and abs(z - PZM) > 3 and abs(x - MX) > 6:
         boxm(x, FLOOR + 1, z, x + R.randint(0, 2), FLOOR + R.randint(1, 2), z + R.randint(0, 1), OLD)
 for (x, z) in ((PX0 + 20, PZ0 + 18), (PX1 - 20, PZ0 + 18), (PX0 + 20, PZ1 - 18), (PX1 - 20, PZ1 - 18)):
     box(x, FLOOR + 1, z, x, FLOOR + 7, z, "scaffolding[distance=0,bottom=false]")
@@ -743,8 +690,119 @@ for x in range(PX0 + 2, PX1, 8):
         dep, ramp, d = pit_depth(x, z)
         if ramp is None and d % 3 == 2 and get(x, G - dep + 1, z) == "air":
             put(x, G - dep + 1, z, "lantern")
-labels.append((MX, PZM + 2, "구덩이 집전장"))
+labels.append((MX, PZM + 8, "구덩이 필드 (-12)"))
 regions.append(("pit_arena", PX0, 0, PZ0, PX1, H - 1, PZ1))
+
+
+# ================================================================ 지하 하수구 (바닥 -12, 통로 폭 7 · 높이 4, 가운데 물길)
+SF = G - 12                            # 걷는 바닥 블록 (= 구덩이 바닥)
+J = (MX, MZ)                           # 지하 교차로 (메인 집전장 아래)
+PIT_IN = (MX, PZ0 - 1)
+CD_MID = (MX, NODES["C"][1])
+TUNNELS = [(NODES["A"], NODES["B"]), (NODES["A"], NODES["C"]), (NODES["B"], NODES["D"]), (NODES["C"], NODES["D"]),
+           (NODES["A"], J), (NODES["B"], J), (NODES["C"], J), (NODES["D"], J), (CD_MID, PIT_IN)]
+JX0, JZ0, JX1, JZ1 = MX - 16, MZ - 12, MX + 15, MZ + 11       # 교차로 방 (32 x 24)
+WALL_MIX = [("stone_bricks", 60), ("mossy_stone_bricks", 12), ("cracked_stone_bricks", 10), ("bricks", 18)]
+
+
+def seg_dist(a, b, pad):
+    (x0, z0), (x1, z1) = a, b
+    bx0, bx1 = max(min(x0, x1) - pad, 0), min(max(x0, x1) + pad, W - 1)
+    bz0, bz1 = max(min(z0, z1) - pad, 0), min(max(z0, z1) + pad, L - 1)
+    X, Z = np.meshgrid(np.arange(bx0, bx1 + 1), np.arange(bz0, bz1 + 1))
+    dx, dz = x1 - x0, z1 - z0
+    ln = math.hypot(dx, dz)
+    t = np.clip(((X - x0) * dx + (Z - z0) * dz) / (ln * ln), 0, 1)
+    return (slice(bz0, bz1 + 1), slice(bx0, bx1 + 1)), np.hypot(X - (x0 + t * dx), Z - (z0 + t * dz)), t * ln, ln
+
+
+def fill(ys, sl, m, mix):
+    ids = np.array([bid(b) for b, _ in mix], np.uint16)
+    p = np.array([v for _, v in mix], float)
+    sub = A[ys, sl[0], sl[1]]
+    sub[:, m] = NR.choice(ids, size=(sub.shape[0], int(m.sum())), p=p / p.sum())
+
+
+segs = [seg_dist(a, b, 6) for a, b in TUNNELS]
+for sl, d, _, _ in segs:                                       # 1) 껍데기
+    fill(slice(SF - 3, SF + 6), sl, d <= 4.5, WALL_MIX)
+boxm(JX0 - 1, SF - 3, JZ0 - 1, JX1 + 1, SF + 8, JZ1 + 1, WALL_MIX)
+for sl, d, _, _ in segs:                                       # 2) 통로 비우기 + 바닥
+    m = d <= 3.5
+    fill(slice(SF, SF + 1), sl, m, BRICK)
+    A[SF + 1:SF + 5, sl[0], sl[1]][:, m] = 0
+boxm(JX0, SF, JZ0, JX1, SF, JZ1, [("polished_andesite", 5), ("stone_bricks", 4), ("mossy_stone_bricks", 1)])
+clear(JX0, SF + 1, JZ0, JX1, SF + 7, JZ1)
+NEAR = list(NODES.values()) + [CD_MID]
+Xg, Zg = np.meshgrid(np.arange(W), np.arange(L))
+for (sl, d, s, ln) in segs:                                    # 3) 물길 (교차점 · 교차로 방 · 사다리 자리는 비움)
+    xs, zs = Xg[sl], Zg[sl]
+    m = (d <= 1.2) & ~((xs >= JX0 - 1) & (xs <= JX1 + 1) & (zs >= JZ0 - 1) & (zs <= JZ1 + 1))
+    for (nx, nz) in NEAR:
+        m &= np.hypot(xs - nx, zs - nz) > 6
+    A[SF, sl[0], sl[1]][m] = 0
+    A[SF - 2:SF, sl[0], sl[1]][:, m] = bid("water")
+    lily = m & (NR.random(m.shape) < 0.05)
+    A[SF, sl[0], sl[1]][lily] = bid("lily_pad")
+    bridge = m & (np.abs((s % 24) - 12) < 0.8)
+    A[SF, sl[0], sl[1]][bridge] = bid("spruce_slab[type=top]")
+for (a, b) in TUNNELS:                                         # 4) 등불 · 기둥
+    (x0, z0), (x1, z1) = a, b
+    ln = math.hypot(x1 - x0, z1 - z0)
+    ux, uz = (x1 - x0) / ln, (z1 - z0) / ln
+    for s in range(6, int(ln) - 5, 10):
+        for side in (-1, 1):
+            x, z = int(round(x0 + ux * s - uz * 2.5 * side)), int(round(z0 + uz * s + ux * 2.5 * side))
+            if get(x, SF + 4, z) == "air" and get(x, SF + 5, z) != "air":
+                put(x, SF + 4, z, "lantern[hanging=true]")
+    for s in range(12, int(ln) - 8, 16):
+        cx, cz = x0 + ux * s, z0 + uz * s
+        if any(math.hypot(cx - nx, cz - nz) < 10 for (nx, nz) in NEAR + [J]):
+            continue
+        for side in (-1, 1):
+            x, z = int(round(cx - uz * 3 * side)), int(round(cz + ux * 3 * side))
+            box(x, SF + 1, z, x, SF + 4, z, "stone_bricks")
+# 교차로 방: 엄폐 기둥 · 낮은 벽 · 등불
+for x in range(JX0 + 5, JX1 - 3, 7):
+    for z in range(JZ0 + 5, JZ1 - 3, 7):
+        if abs(x - MX) > 3 or abs(z - MZ) > 3:
+            boxm(x, SF + 1, z, x + 1, SF + 6, z + 1, BRICK)
+            put(x, SF + 7, z, "chiseled_stone_bricks")
+for _ in range(8):
+    x, z = R.randint(JX0 + 3, JX1 - 4), R.randint(JZ0 + 3, JZ1 - 3)
+    if get(x, SF + 1, z) == "air":
+        boxm(x, SF + 1, z, x + 2, SF + 1, z, OLD)
+for x in range(JX0 + 2, JX1, 6):
+    for z in (JZ0 + 2, JZ1 - 2):
+        put(x, SF + 6, z, "lantern[hanging=true]")
+# 개인집 마당 → 하수구 사다리 (집 안이 아닌 공용 마당과 연결)
+for name, (nx, nz) in NODES.items():
+    for y in range(SF + 1, FY + 1):
+        put(nx, y, nz, "ladder[facing=south]")
+        if y < FY:
+            put(nx, y, nz - 1, "stone_bricks")
+    for (x, z) in ((nx - 1, nz), (nx + 1, nz), (nx - 1, nz - 1), (nx, nz - 1), (nx + 1, nz - 1)):
+        put(x, FY + 1, z, "stone_brick_wall")
+    sign(nx + 2, FY + 1, nz + 1, ["지하 하수구", "사다리 ↓", f"{name} 연결", ""], 0, "dark_gray")
+# 구덩이 출구: 계단식 벽을 파낸 길 (가운데 x 246~254)
+for z in range(PZ0, PZ1 + 1):
+    for x in range(MX - 4, MX + 5):
+        dep = pit_depth(x, z)[0]
+        if dep >= 12:
+            continue
+        if abs(x - MX) == 4:
+            for y in range(SF, G - dep + 1):
+                put(x, y, z, pick(BRICK))
+        else:
+            clear(x, SF + 1, z, x, G + 6, z)
+            if abs(x - MX) <= 1:
+                put(x, SF, z, "air")
+                box(x, SF - 2, z, x, SF - 1, z, "water")
+                put(x, SF - 3, z, "stone_bricks")
+            else:
+                put(x, SF, z, pick(BRICK))
+regions.append(("sewer", 0, 0, 0, W - 1, SF + 5, L - 1))
+regions.append(("sewer_junction", JX0, SF, JZ0, JX1, SF + 7, JZ1))
 
 
 # ================================================================ 들판 나무 · 풀
@@ -753,20 +811,20 @@ cand = np.argwhere(free)
 NR.shuffle(cand)
 trees = []
 for (z, x) in cand[:6000]:
-    if len(trees) > 160:
+    if len(trees) > 70:
         break
-    if any(abs(x - tx) < 9 and abs(z - tz) < 9 for tx, tz in trees):
+    if any(abs(x - tx) < 14 and abs(z - tz) < 14 for tx, tz in trees):
         continue
     if not free[max(z - 3, 0):z + 4, max(x - 3, 0):x + 4].all():
         continue
     trees.append((x, z))
-    tree(int(x), int(z), False)
+    tree(int(x), int(z), R.random() < 0.35)
 free = ~USED & (A[G] == bid("grass_block")) & (A[G + 1] == 0)
 A[G + 1][free & (NR.random(free.shape) < 0.08)] = bid("short_grass")
 for (z, x) in np.argwhere(free & (NR.random(free.shape) < 0.006)):
     put(x, G + 1, z, R.choice(["poppy", "dandelion", "cornflower", "azure_bluet", "oxeye_daisy"]))
 
-ORIGIN = (MX, G + 1, MZ)     # //paste 기준: 중앙 광장 한가운데 땅 위
+ORIGIN = (MX, G + 1, MZ)     # //paste 기준: 메인 집전장 한가운데 땅 위 (발밑 Y=65 에서 붙이면 필드 표면 Y=64)
 
 
 # ================================================================ 저장
