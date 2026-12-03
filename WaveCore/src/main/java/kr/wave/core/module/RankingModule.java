@@ -443,9 +443,9 @@ public class RankingModule extends Module {
      * 순위 칭호 그라데이션: 분야는 색 계열(부 = 금빛, 킬 = 붉은빛), 순위는 화려함으로 구분
      * 1위 = 세 가지 색으로 가장 진하게, 2위 = 밝게, 3위 = 따뜻하게, 4~10위 = 차분하게
      */
-    /** [이모지] 는 단색: 그라데이션 첫 색을 연하게 */
+    /** [이모지] 는 강조 단색: 부의 제왕 = 금색, 킬의 제왕 = 빨간색 */
     private static String bracket(Cat c, int r) {
-        return Msg.tag("[" + medal(r) + "]", titleColors(c, r));
+        return "<color:" + (c == Cat.MONEY ? "#FFB300" : "#FF5252") + ">[" + medal(r) + "]</color>";
     }
 
     public static String titleColors(Cat c, int r) {
