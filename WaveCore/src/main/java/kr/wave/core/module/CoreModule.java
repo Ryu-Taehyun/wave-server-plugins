@@ -481,6 +481,11 @@ public class CoreModule extends Module {
     }
 
     /** 칭호 적용 (LuckPerms 접두사) */
+    /** 칭호 이름 비교용: [ ] 를 뺀 글자 (칭호에서 대괄호를 없앤 뒤에도 예전 칭호책이 동작하도록) */
+    private static String noBr(String s) {
+        return s.replace("[", "").replace("]", "");
+    }
+
     public void applyTitle(Player p, String prefixArg) {
         console("lp user " + p.getName() + " meta clear");
         console("lp user " + p.getName() + " meta setprefix " + prefixArg);
@@ -497,14 +502,14 @@ public class CoreModule extends Module {
 
         // 칭호 책
         String[][] titles = {
-                {"[칭호] [💦] 파수꾼", "\"&e&l[💦] 파수꾼\"", "7days"},
-                {"[칭호] [Ace]", "&e[Ace]", "ace"},
-                {"[칭호] [💎] Supreme", "\"&a[💎] &bSupreme\"", "supreme"},
-                {"[칭호] [💎] Exceed", "\"&a[💎] &6Exceed\"", "exceed"},
-                {"[칭호] [💎] Peerless", "\"&4[💎] &cPeerless\"", "peerless"},
+                {"[칭호] 💦 파수꾼", "\"&e&l💦 파수꾼\"", "7days"},
+                {"[칭호] Ace", "&eAce", "ace"},
+                {"[칭호] 💎 Supreme", "\"&a💎 &bSupreme\"", "supreme"},
+                {"[칭호] 💎 Exceed", "\"&a💎 &6Exceed\"", "exceed"},
+                {"[칭호] 💎 Peerless", "\"&4💎 &cPeerless\"", "peerless"},
         };
         for (String[] t : titles) {
-            if (n.equals(t[0])) {
+            if (noBr(n).equals(noBr(t[0]))) {   // 예전 이름(대괄호 있는) 칭호책도 인식
                 e.setCancelled(true);
                 It.takeOneFromHand(p);
                 applyTitle(p, t[1]);
@@ -517,14 +522,14 @@ public class CoreModule extends Module {
             }
         }
         String[][] gradTitles = {
-                {"[✦] 얼어붙은 제왕", "\"<b><gradient:#00E7FF:#FFFFFF>[✦] 얼어붙은 제왕</gradient></b>\"", "sealed"},
-                {"[✦] 파멸의 지배자", "\"<b><gradient:#FF0000:#530427>[✦] 파멸의 지배자</gradient></b>\"", "destroy"},
-                {"[✧] 네더 로드", "\"<b><gradient:#670B0B:#FD4141><italic:false><b>[✧] 네더 로드</b></gradient></b>\"", "nether"},
+                {"✦ 얼어붙은 제왕", "\"<b><gradient:#00E7FF:#FFFFFF>✦ 얼어붙은 제왕</gradient></b>\"", "sealed"},
+                {"✦ 파멸의 지배자", "\"<b><gradient:#FF0000:#530427>✦ 파멸의 지배자</gradient></b>\"", "destroy"},
+                {"✧ 네더 로드", "\"<b><gradient:#670B0B:#FD4141><italic:false><b>✧ 네더 로드</b></gradient></b>\"", "nether"},
         };
         java.util.List<String[]> allTitles = new java.util.ArrayList<>(java.util.Arrays.asList(gradTitles));
         for (String[] ct : Items.COLLECTION_TITLES) allTitles.add(new String[]{Msg.plainOf(ct[1]), ct[2], ct[0]});
         for (String[] t : allTitles) {
-            if (n.contains(t[0]) && n.startsWith("[칭호]")) {
+            if (noBr(n).contains(noBr(t[0])) && n.startsWith("[칭호]")) {
                 e.setCancelled(true);
                 It.takeOneFromHand(p);
                 applyTitle(p, t[1]);

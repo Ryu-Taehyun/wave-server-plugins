@@ -47,9 +47,9 @@ public class ProfileModule extends Module {
     /** 가장 높은 랭크 */
     public static String rankLabel(PlayerData d) {
         if (d.ranks.contains("ultimate")) return RankModule.ULTIMATE_LABEL;
-        if (d.ranks.contains("peerless")) return "&4[💎] &cPeerless";
-        if (d.ranks.contains("exceed")) return "&a[💎] &6Exceed";
-        if (d.ranks.contains("supreme")) return "&a[💎] &bSupreme";
+        if (d.ranks.contains("peerless")) return "&4💎 &cPeerless";
+        if (d.ranks.contains("exceed")) return "&a💎 &6Exceed";
+        if (d.ranks.contains("supreme")) return "&a💎 &bSupreme";
         if (d.ranks.contains("ace")) return "&eAce";
         return "&7유저";
     }
