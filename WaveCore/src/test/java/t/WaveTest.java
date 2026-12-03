@@ -4089,7 +4089,7 @@ public class WaveTest {
         plugin.store().get(ps.get(11)).joinStyle = "ranking";
         plugin.store().get(ps.get(5)).joinStyle = "ranking";
         String join = joinLine(ps.get(11));
-        assertTrue(join.contains("👑 부의 제왕 1위 | R12님이 접속했습니다.") && !join.contains("[") && !join.contains("서버에"), "기본 줄을 바꿔 씀: " + join);
+        assertTrue(join.contains("[👑] 부의 제왕 1위 | R12님이 접속했습니다.") && !join.contains("서버에"), "기본 줄을 바꿔 씀: " + join);
         assertTrue(!join.contains("!"), "느낌표 대신 마침표: " + join);
         // 4~10위는 Ranking #순위
         var jl = Msg.c(kr.wave.core.module.RankingModule.joinLine(kr.wave.core.module.RankingModule.Cat.MONEY, 1).replace("%name%", "X"));
@@ -4108,7 +4108,7 @@ public class WaveTest {
         String bt = String.join("", boldTexts);
         assertTrue(bt.contains("부의") && !bt.contains("NAMEX") && !bt.contains("접속"), "굵은 글자: " + bt);
         String join7 = joinLine(ps.get(5));
-        assertTrue(join7.contains("★ 부의 제왕 7위 | R6님이 접속했습니다.") && !join7.contains("["), join7);
+        assertTrue(join7.contains("[★] 부의 제왕 7위 | R6님이 접속했습니다."), join7);
         // 보상: 미리보기 -> 확인
         drain(admin);
         assertTrue(admin.performCommand("순위 보상"));
@@ -4136,8 +4136,8 @@ public class WaveTest {
         assertEquals("S1", season);
         String tkey = kr.wave.core.module.RankingModule.titleKey(season, kr.wave.core.module.RankingModule.Cat.MONEY, 1);
         assertTrue(top.titles.contains(tkey), top.titles.toString());
-        assertEquals("👑 S1 부의 제왕 1위", Msg.plainOf(kr.wave.core.module.RankingModule.titleText(tkey)));
-        assertEquals("★ S1 킬의 제왕 4위", Msg.plainOf(kr.wave.core.module.RankingModule.titleText(kr.wave.core.module.RankingModule.titleKey("S1", kr.wave.core.module.RankingModule.Cat.KILLS, 4))));
+        assertEquals("[👑] S1 부의 제왕 1위", Msg.plainOf(kr.wave.core.module.RankingModule.titleText(tkey)));
+        assertEquals("[★] S1 킬의 제왕 4위", Msg.plainOf(kr.wave.core.module.RankingModule.titleText(kr.wave.core.module.RankingModule.titleKey("S1", kr.wave.core.module.RankingModule.Cat.KILLS, 4))));
         assertTrue(plugin.store().get(ps.get(5)).titles.stream().anyMatch(tk -> Msg.plainOf(String.valueOf(kr.wave.core.module.RankingModule.titleText(tk))).contains("S1 부의 제왕 7위")));
         PlayerMock champ = ps.get(11);
         top.titles.add("ace");
