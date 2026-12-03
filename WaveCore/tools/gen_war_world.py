@@ -329,13 +329,9 @@ def personal_house(col):
                 B.bx(x, 1, z, x, 4, z, BRICK)
     for (x, z) in ((0, 0), (8, 0), (0, 8), (8, 8)):
         B.bx(x, 1, z, x, 4, z, "stripped_spruce_log")
-    B.bx(0, 5, 0, 8, 5, 8, "spruce_planks")          # 밟을 수 있는 평지붕
-    for x in range(9):
-        for z in range(9):
-            if x in (0, 8) or z in (0, 8):
-                B.p(x, 5, z, "spruce_slab[type=top]" if (x + z) % 2 else "spruce_planks")
-    for x in (0, 8):                                  # 양옆 창
-        B.bx(x, 2, 3, x, 3, 5, "light_blue_stained_glass_pane")
+    B.bx(0, 5, 0, 8, 5, 8, "spruce_planks")          # 평지붕 (-1, 위는 지상 흙)
+    for x in (2, 6):                                  # 앞면 창 (옆 · 뒤는 옹벽 속이라 앞으로)
+        B.bx(x, 2, 8, x, 3, 8, "light_blue_stained_glass_pane")
     B.p(4, 1, 8, "spruce_door[facing=north,half=lower,hinge=left]")
     B.p(4, 2, 8, "spruce_door[facing=north,half=upper,hinge=left]")
     B.p(3, 1, 1, "chest[facing=south,type=right]")   # 보관 상자 (큰 상자: 남쪽을 볼 때 서쪽 = right)
@@ -345,8 +341,8 @@ def personal_house(col):
     B.p(1, 1, 6, "furnace[facing=east]")
     B.p(2, 1, 6, "crafting_table")
     B.p(4, 4, 4, "lantern[hanging=true]")
-    B.p(2, 1, 9, "stone_brick_wall")                  # 문 옆 등불 기둥
-    B.p(2, 2, 9, "lantern")
+    B.p(0, 1, 9, "stone_brick_wall")                  # 문 옆 등불 기둥
+    B.p(0, 2, 9, "lantern")
     return B
 
 
@@ -456,7 +452,7 @@ for n in range(12):
     regions.append((f"team_{n + 1}_house", hx + 1, G + 1, hz + 1, hx + TW - 2, G + roof - 1, hz + TD - 2))
 
 
-# ================================================================ 개인집 A~D (반지하: 계단식 비탈, 바닥 -6, 지붕 -1)
+# ================================================================ 개인집 A~D (반지하: 수직 옹벽 + 면마다 계단 1개, 집은 옹벽 속, 바닥 -6, 지붕 -1)
 PD = 6
 FY = G - PD                                        # 개인집 구역 바닥 블록 높이
 PZONES = [("A", 16, 158, 127, 258), ("B", 373, 158, 484, 258), ("C", 16, 366, 127, 467), ("D", 373, 366, 484, 467)]
@@ -465,31 +461,41 @@ for (name, x0, z0, x1, z1) in PZONES:
     used(x0, z0, x1, z1, 2)
     nx, nz = (x0 + x1) // 2, (z0 + z1) // 2
     NODES[name] = (nx, nz)
-    for x in range(x0 - 1, x1 + 2):                # 가장자리 테두리
-        for z in range(z0 - 1, z1 + 2):
-            if x in (x0 - 1, x1 + 1) or z in (z0 - 1, z1 + 1):
+    ex0, ez0, ex1, ez1 = x0 + 1, z0 + 9, x1 - 1, z1 - 9   # 파낸 마당 (북 · 남 9칸 띠는 집이 들어갈 옹벽)
+    clear(ex0, FY + 1, ez0, ex1, G + 4, ez1)
+    boxm(ex0, FY, ez0, ex1, FY, ez1, [("grass_block", 6), ("coarse_dirt", 2), ("moss_block", 1), ("dirt_path", 1)])
+    for x in range(ex0 - 1, ex1 + 2):              # 옹벽 면 + 윗 테두리 + 난간
+        for z in range(ez0 - 1, ez1 + 2):
+            if x in (ex0 - 1, ex1 + 1) or z in (ez0 - 1, ez1 + 1):
+                boxm(x, FY, z, x, G - 1, z, [("stone_bricks", 6), ("mossy_stone_bricks", 3), ("cracked_stone_bricks", 1)])
                 put(x, G, z, "chiseled_stone_bricks")
-                box(x, G - 2, z, x, G - 1, z, "stone_bricks")
-    for x in range(x0, x1 + 1):                    # 2칸마다 1칸 내려가는 비탈 (어디서든 걸어서 내려감)
-        for z in range(z0, z1 + 1):
-            d = min(x - x0, x1 - x, z - z0, z1 - z)
-            dep = min(PD, d // 2 + 1)
-            top = G - dep
-            clear(x, top + 1, z, x, G + 4, z)
-            if dep == PD:
-                put(x, top, z, pick([("grass_block", 6), ("coarse_dirt", 2), ("moss_block", 1), ("dirt_path", 1)]))
-            else:
-                put(x, top - 1, z, "stone_bricks")
-                put(x, top, z, pick([("stone_bricks", 5), ("mossy_stone_bricks", 3), ("moss_block", 1), ("cracked_stone_bricks", 1)]))
-                if R.random() < 0.03:
-                    put(x, top + 1, z, "azalea_leaves[persistent=true]")
-    # 집 8채: 위 줄은 남쪽, 아래 줄은 북쪽 (가운데 마당) 을 봄
+                put(x, G + 1, z, "stone_brick_wall")
+    # 나가는 계단: 면마다 가운데 하나 (폭 3, 6단: 바닥 -6 → 지상)
+    for (side, face) in (("n", "north"), ("s", "south"), ("w", "west"), ("e", "east")):
+        for k in range(6):
+            y = G - k
+            for c in range(-2, 3):
+                if side in "ns":
+                    x, z = nx + c, (ez0 + k if side == "n" else ez1 - k)
+                    rx, rz = nx + c, (ez0 - 1 if side == "n" else ez1 + 1)
+                else:
+                    x, z = (ex0 + k if side == "w" else ex1 - k), nz + c
+                    rx, rz = (ex0 - 1 if side == "w" else ex1 + 1), nz + c
+                if abs(c) == 2:                    # 옆벽 + 난간
+                    box(x, FY, z, x, y, z, "stone_bricks")
+                    put(x, y + 1, z, "stone_brick_wall")
+                else:
+                    box(x, FY, z, x, y - 1, z, "stone_bricks")
+                    put(x, y, z, f"stone_brick_stairs[facing={face}]")
+                    clear(x, y + 1, z, x, G + 4, z)
+                    clear(rx, G + 1, rz, rx, G + 1, rz)          # 계단 위 난간 틈
+    # 집 8채: 북쪽 옹벽 속 4채(남쪽을 봄) · 남쪽 옹벽 속 4채(북쪽을 봄), 앞면만 옹벽 면에 드러남
     k = 1
     for top in (True, False):
         for i in range(4):
             cx = x0 + 12 + (x1 - x0 - 24) * (2 * i + 1) // 8
             hx = cx - 4
-            hz = z0 + 13 if top else z1 - 13 - 8
+            hz = z0 if top else z1 - 8
             place(personal_house("white"), hx, FY, hz, 9, flip=not top)
             regions.append((f"house_{name.lower()}{k}", hx + 1, FY + 1, hz + 1, hx + 7, FY + 4, hz + 7))
             sign(hx + 5, FY + 1, hz + 9 if top else hz - 1, [f"개인집 {name}-{k}", "", "", ""], 0 if top else 8)

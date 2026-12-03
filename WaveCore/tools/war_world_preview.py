@@ -135,11 +135,11 @@ def make(m, outdir):
         shot(f"war_team_{nm}.png", hx - 1, hz - 1, hx + 25, hz + 19, y1=y1, title=f"대형 팀집 {t}", s=18, scale=0.8)
     nx, nz = m.NODES["A"]
     shot("war_pzone.png", 12, 154, 131, 262, y0=FY - 3, title="반지하 개인집 A구역 (바닥 -6 · 지붕 -1)", s=8,
-         labels=[(nx, FY + 2, nz, "하수구 사다리"), (20, G - 1, nz, "계단식 비탈")])
-    shot("war_section.png", 12, 160, 131, nz, y0=0, title="반지하 단면 (개인집 → 사다리 → 하수구)", s=9,
-         labels=[(nx, FY + 2, nz, "사다리"), (nx, SF + 1, nz, "하수구 (-12)"), (60, FY + 6, 175, "지붕 -1")])
-    shot("war_phouse.png", 33, 170, 43, 182, y0=FY - 1, y1=FY + 2, title="개인집 내부 (9×9, 내부 7×7)", s=26, scale=0.8,
-         labels=[(38, FY + 1, 172, "보관 상자"), (40, FY + 2, 172, "침대"), (35, FY + 1, 177, "제작 · 화로"), (38, FY + 2, 179, "출입문")])
+         labels=[(nx, FY + 2, nz, "하수구 사다리"), (nx, G, 167, "북쪽 계단"), (17, G, nz, "서쪽 계단"), (38, FY + 3, 166, "옹벽 속 집")])
+    shot("war_section.png", 12, 154, 131, nz, y0=0, title="반지하 단면 (개인집 → 사다리 → 하수구)", s=9,
+         labels=[(nx, FY + 2, nz, "사다리"), (nx, SF + 1, nz, "하수구 (-12)"), (60, G, 162, "집 (옹벽 속, 지붕 -1)")])
+    shot("war_phouse.png", 33, 157, 43, 169, y0=FY - 1, y1=FY + 2, title="개인집 내부 (9×9, 내부 7×7)", s=26, scale=0.8,
+         labels=[(38, FY + 1, 159, "보관 상자"), (40, FY + 2, 159, "침대"), (35, FY + 1, 164, "제작 · 화로"), (38, FY + 2, 166, "출입문")])
     shot("war_sewer.png", 200, 262, 300, 340, y0=SF - 3, y1=SF + 1, title="지하 교차로 (소규모 집전) · 하수구 (-12)", s=10,
          labels=[(MX, SF + 1, MZ, "지하 교차로")])
     shot("war_field.png", 120, 64, 380, 212, title="북부 개방형 필드", s=6)
