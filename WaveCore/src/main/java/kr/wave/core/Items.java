@@ -393,11 +393,6 @@ public final class Items {
         return It.of(Material.BOOK).name(n).lore("%nl%&7사용할 시 팀 이름에 특수한 색상이 부여됩니다.%nl%%nl%&a우클릭 시 사용").build();
     }
 
-    public static ItemStack supremeRoulette() {
-        return It.of(Material.IRON_INGOT).ench(Enchantment.FORTUNE, 1).name("&e[💎] &6Rank Supreme 달성 룰렛")
-                .lore("%nl%&e&l랭크 Supreme 달성 보상입니다.%nl%%nl%&7등장하는 아이템 목록:%nl%&d무거운 코어%nl%&d마법이 부여된 황금 사과 x 3%nl%&d겉날개 (내구성 V)%nl%&f거북 등딱지%nl%&f삼지창%nl%&f&e네더의 별%nl%&e크리퍼 머리%nl%&e좀비 머리%nl%&e피글린 머리%nl%%nl%&e&l우클릭 시 오픈됩니다.").build();
-    }
-
     /* ======================= 무기 / 방어구 ======================= */
 
     public static final String EMBER_NAME = "<b><gradient:#FF3D00:#FF7A18:#FFD36E><italic:false>[Ember] [Lv.✹] 잿불 낙인검</gradient></b>";

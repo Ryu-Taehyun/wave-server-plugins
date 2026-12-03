@@ -44,7 +44,6 @@ public class RankModule extends Module {
         });
         cmd("랭크초기화", ADMIN, this::resetCmd);
         cmd("test2", ADMIN, (s, l, a) -> {
-            if (s instanceof Player p) It.give(p, Items.supremeRoulette());
             console("minecraft:team modify default prefix '§7[유저] §7- '");
             console("minecraft:team modify ace prefix '§e[Ace] §7- §7'");
             console("minecraft:team modify supreme prefix '§a[💎] §bSupreme §7- '");
@@ -128,7 +127,6 @@ public class RankModule extends Module {
                 rankUp(p, "supreme");
                 console("minecraft:team join supreme " + p.getName());
                 d.titles.add("supreme");
-                mail.send(p.getUniqueId(), Items.supremeRoulette());
             }
             if (total >= RankPerks.cash("exceed") && !d.ranks.contains("exceed")) {
                 rankUp(p, "exceed");

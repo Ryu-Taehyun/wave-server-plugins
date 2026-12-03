@@ -458,8 +458,11 @@ public class MenuModule extends Module {
     }
 
     /** 랭크 설명 머리: 획득 조건 + "달성 보상:" */
-    private static String rankHead(String rank) {
-        return "%nl%&e&l획득 조건 : " + Msg.num(RankPerks.cash(rank)) + " Cash 이상 누적 획득%nl%%nl%&7달성 보상:";
+    private static String rankHead(String rank, PlayerData d) {
+        long need = RankPerks.cash(rank), have = d.exMoneyTotal;
+        String prog = have >= need ? "&a" + Msg.num(have) + " &7/ &f" + Msg.num(need) + " Cash"
+                : "&c" + Msg.num(have) + " &7/ &f" + Msg.num(need) + " Cash &8(" + Msg.num(need - have) + " 남음)";
+        return "%nl%&e&l획득 조건 : 유료 캐시 " + Msg.num(need) + " Cash 이상 누적 획득%nl%&7현재 / 필요 : " + prog + "%nl%%nl%&7달성 보상:";
     }
 
     /** 랭크별 혜택 줄 (config ranks:) — 그 랭크가 실제로 받는 값 중, 기본보다 좋은 것만 */
@@ -495,15 +498,15 @@ public class MenuModule extends Module {
         }
         String done = "%nl%%nl%&a&l달성했습니다!";
         String notYet = "%nl%%nl%&c&l아직 달성 조건을 만족하지 못했습니다.";
-        g.set(11, It.of(Material.COPPER_INGOT).name("&7[Rank] &aAce").lore(rankHead("ace") + "%nl%&e&l미지의 구역 입장 가능%nl%&f네더라이트 주괴 x 10%nl%&f네더라이트 업그레이드 형판 x 10%nl%&e[Ace] &7칭호"
+        g.set(11, It.of(Material.COPPER_INGOT).name("&7[Rank] &aAce").lore(rankHead("ace", d) + "%nl%&e&l미지의 구역 입장 가능%nl%&f네더라이트 주괴 x 10%nl%&f네더라이트 업그레이드 형판 x 10%nl%&e[Ace] &7칭호"
                 + perkLines("ace") + (d.ranks.contains("ace") ? done : notYet)).build());
-        g.set(12, It.of(Material.IRON_INGOT).name("<color:#BBFFFF>[💎]</color> &7[Rank] &bSupreme").lore(rankHead("supreme") + "%nl%&6킬 특수 효과 &7- Lightning%nl%&e[💎] &6Rank Supreme 달성 룰렛%nl%<color:#BBFFFF>[💎]</color> &bSupreme &7칭호"
+        g.set(12, It.of(Material.IRON_INGOT).name("<color:#BBFFFF>[💎]</color> &7[Rank] &bSupreme").lore(rankHead("supreme", d) + "%nl%&6킬 특수 효과 &7- Lightning%nl%<color:#BBFFFF>[💎]</color> &bSupreme &7칭호"
                 + perkLines("supreme") + (d.ranks.contains("supreme") ? done : notYet)).build());
-        g.set(13, It.of(Material.GOLD_INGOT).name("<color:#FFDD99>[💎]</color> &7[Rank] &6Exceed").lore(rankHead("exceed") + "%nl%&6킬 특수 효과 &7- &eFirework (Red, White)%nl%&esethome 개수 증가 &7(1 → 2)%nl%<color:#FFDD99>[💎]</color> &6Exceed &7칭호"
+        g.set(13, It.of(Material.GOLD_INGOT).name("<color:#FFDD99>[💎]</color> &7[Rank] &6Exceed").lore(rankHead("exceed", d) + "%nl%&6킬 특수 효과 &7- &eFirework (Red, White)%nl%&esethome 개수 증가 &7(1 → 2)%nl%<color:#FFDD99>[💎]</color> &6Exceed &7칭호"
                 + perkLines("exceed") + (d.ranks.contains("exceed") ? done : notYet)).build());
-        g.set(14, It.of(Material.DIAMOND).name("<color:#FFBBBB>[💎]</color> &7[Rank] &cPeerless").lore(rankHead("peerless") + "%nl%&6킬 특수 효과 &7- &6Explosion%nl%&esethome 개수 증가 &7(1 → 3)%nl%&a&l닉네임 색상 변경권 &c&l(Red)%nl%<color:#FFBBBB>[💎]</color> &cPeerless &7칭호"
+        g.set(14, It.of(Material.DIAMOND).name("<color:#FFBBBB>[💎]</color> &7[Rank] &cPeerless").lore(rankHead("peerless", d) + "%nl%&6킬 특수 효과 &7- &6Explosion%nl%&esethome 개수 증가 &7(1 → 3)%nl%&a&l닉네임 색상 변경권 &c&l(Red)%nl%<color:#FFBBBB>[💎]</color> &cPeerless &7칭호"
                 + perkLines("peerless") + (d.ranks.contains("peerless") ? done : notYet)).build());
-        g.set(15, It.of(Material.NETHERITE_INGOT).name("<b>" + RankModule.ULTIMATE_TAG + " <gradient:" + RankModule.ULTIMATE_COLORS + ">[Rank] Ultimate</gradient></b>").lore(rankHead("ultimate")
+        g.set(15, It.of(Material.NETHERITE_INGOT).name("<b>" + RankModule.ULTIMATE_TAG + " <gradient:" + RankModule.ULTIMATE_COLORS + ">[Rank] Ultimate</gradient></b>").lore(rankHead("ultimate", d)
                 + "%nl%&6킬 특수 효과 &7- <b><gradient:" + RankModule.ULTIMATE_COLORS + ">Ultimate</gradient></b>%nl%" + RankModule.ULTIMATE_LABEL + " &7칭호%nl%&e오버 로드 해제%nl%&e서버가 꽉 차도 &f예약 입장%nl%&eUltimate 입장 메시지"
                 + perkLines("ultimate")
                 + (d.ranks.contains("ultimate") ? done : notYet)).build());
