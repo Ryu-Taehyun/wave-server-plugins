@@ -92,7 +92,7 @@ public class OverlordModule extends Module {
         int have = insignias(d);
         Gui g = new Gui(5, "&8&lOver Lord");
         It head = It.of(Material.PLAYER_HEAD).skull(p).name(TITLE)
-                .lore("", "&7Ultimate 랭크 달성 시 해제됩니다.", "&775,000 유료 캐시 획득 시 휘장 한 개가 누적됩니다.", "",
+                .lore("", "&7Ultimate 랭크 달성 시 해제됩니다.", "&7Ultimate 달성 후 유료 캐시를 75,000 모을 때마다 휘장 한 개가 누적됩니다.", "",
                         unlocked ? "&f상태 : &a해제됨" : "&f상태 : &c잠김 &7(Ultimate 랭크 필요)",
                         "&f보유 휘장 : <gradient:#FFF176:#FFB732>" + "★".repeat(have) + "</gradient>&8" + "★".repeat(10 - have) + " &7(" + have + "/10)",
                         unlocked && have < 10 ? "&f다음 휘장까지 : &6" + Msg.num(untilNext(d)) + " &7유료 캐시" : "");

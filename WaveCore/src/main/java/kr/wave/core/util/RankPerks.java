@@ -41,6 +41,15 @@ public final class RankPerks {
         return def;
     }
 
+    /** 그 랭크가 실제로 받는 값 (그 랭크에 없으면 아래 랭크 값을 이어받음) — 설명 표시용 */
+    public static long at(String rank, String key, long def) {
+        for (int i = ORDER.indexOf(rank); i >= 0; i--) {
+            String path = "ranks." + key + "." + ORDER.get(i);
+            if (WaveCore.get().getConfig().isSet(path)) return WaveCore.get().getConfig().getLong(path);
+        }
+        return def;
+    }
+
     /** 그 랭크 자체의 값 (아래 랭크 값을 물려받지 않음), 없으면 0 */
     public static long exact(String rank, String key) {
         return WaveCore.get().getConfig().getLong("ranks." + key + "." + rank, 0);
