@@ -5495,6 +5495,26 @@ public class WaveTest {
         assertTrue(Msg.name(letter).contains("[편지]") && letter.getItemMeta().lore().stream().map(Msg::plain).anyMatch(l -> l.contains("안녕하세요 반가워요")));
         a.performCommand("메일 편지 FrB 또 보내기");
         assertEquals(before + 1, db.mailbox.size(), "5초 안에 다시 보내면 막힘");
+        // 아이템 메일: 희귀 아이템은 고위험 조작 알림 창 · 15초 쿨타임
+        assertTrue(kr.wave.core.module.MailModule.rare(kr.wave.core.Items.claymoreJs()) && kr.wave.core.module.MailModule.rare(kr.wave.core.Items.legendVoucher()));
+        assertFalse(kr.wave.core.module.MailModule.rare(new ItemStack(Material.DIAMOND)));
+        a.getInventory().setItemInMainHand(kr.wave.core.Items.claymoreJs());
+        int m0 = db.mailbox.size();
+        assertTrue(a.performCommand("메일 보내기 FrB"));
+        assertTrue(title(a).contains("고위험 조작 알림"), title(a));
+        assertEquals(m0, db.mailbox.size(), "확인 전에는 안 보냄");
+        click(a, 15, ClickType.LEFT);   // 취소
+        assertEquals(m0, db.mailbox.size());
+        assertFalse(a.getInventory().getItemInMainHand().getType().isAir(), "취소하면 손에 그대로");
+        a.performCommand("메일 보내기 FrB");
+        click(a, 11, ClickType.LEFT);   // 보내기
+        assertEquals(m0 + 1, db.mailbox.size());
+        assertTrue(a.getInventory().getItemInMainHand().getType().isAir());
+        a.getInventory().setItemInMainHand(new ItemStack(Material.DIRT));
+        drain(a);
+        a.performCommand("메일 보내기 FrB");
+        assertEquals(m0 + 1, db.mailbox.size(), "15초 안에는 막힘");
+        assertTrue(drain(a).contains("15초"));
         // 플레이어 정보는 누구나, 장비 보기(/스탯)는 Ace 랭크 이상부터
         da.ranks.clear();
         a.performCommand("친구");
