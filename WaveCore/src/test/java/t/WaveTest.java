@@ -4254,7 +4254,7 @@ public class WaveTest {
         // 순위 칭호: 칭호에 새겨진 시즌 · 순위 그대로 (지금 순위와 상관없음)
         d.activeTitle = rk;
         String rl = joinLine(lord);
-        assertTrue(rl.contains("a [👑] S1 부의 제왕 1위 | Lord2 a 님이 접속했습니다."), rl);
+        assertTrue(rl.contains("a [👑] S1 부의 제왕 1위 | Lord2 님이 접속했습니다. a"), rl);
         drain(lord);
         chatAndWait(lord, "안녕");
         String said = drain(lord);
@@ -4400,7 +4400,7 @@ public class WaveTest {
             dd.activeTitle = key;
         }
         String join = joinLine(ps.get(11));
-        assertTrue(join.contains("a [👑] S1 부의 제왕 1위 | R12 a 님이 접속했습니다.") && !join.contains("서버에"), "기본 줄을 바꿔 씀: " + join);
+        assertTrue(join.contains("a [👑] S1 부의 제왕 1위 | R12 님이 접속했습니다. a") && !join.contains("서버에"), "기본 줄을 바꿔 씀: " + join);
         assertTrue(!join.contains("!"), "느낌표 대신 마침표: " + join);
         // 4~10위는 Ranking #순위
         var jl = Msg.c(kr.wave.core.module.RankingModule.joinLine(kr.wave.core.module.RankingModule.Cat.MONEY, 1, "S1").replace("%name%", "X"));

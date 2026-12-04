@@ -312,10 +312,10 @@ public class RankingModule extends Module {
     public static String joinLine(Cat c, int r, String season) {
         // 칭호 | 이름님이 접속했습니다. (1 · 2 · 3위는 순위 색, 4~10위는 회색)
         String tail = r <= 3 ? c.grad("님이 접속했습니다.") : "<gray>님이 접속했습니다.</gray>";
-        return Module.joinLine((r == 1 ? obfHead(c) : "") + joinTag(c, r, season), "%name%" + (r == 1 ? obfTail(c) : ""), tail);
+        return Module.joinLine((r == 1 ? obfHead(c) : "") + joinTag(c, r, season), "%name%", tail + (r == 1 ? obfTail(c) : ""));
     }
 
-    /* 시즌 순위 1위 입장 메시지: 줄 맨 앞과 이름 맨 끝에 난독화 글자 (칭호 글자 자체에는 넣지 않음) */
+    /* 시즌 순위 1위 입장 메시지: 줄 맨 앞과 맨 끝(접속했습니다. 뒤)에 난독화 글자 (칭호 글자 자체에는 넣지 않음) */
     public static String obfHead(Cat c) {
         return "<b><color:" + titleColors(c, 1).split(":")[0] + "><obf>a</obf></color></b> ";
     }
