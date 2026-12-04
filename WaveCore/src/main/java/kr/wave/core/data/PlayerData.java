@@ -57,7 +57,8 @@ public class PlayerData {
     public boolean collectionPublic = true;
     /** 다른 플레이어 처치 수 (순위용, 시즌 초기화 때 0) */
     public int kills;
-    /** 입장 메시지 (하나만): basic(기본) · overlord · ranking */
+    /** 결투 전적 (시즌 초기화 때 0): 승(결투의 제왕 순위) · 패 · 지금 연승 · 최고 연승 */
+    public int duelWins, duelLosses, duelStreak, duelBest;
 
     /* 보관 */
     public final List<ItemStack> mailbox = new ArrayList<>();
@@ -158,6 +159,10 @@ public class PlayerData {
         hideFx.addAll(y.getStringList("hide-fx"));
         collectionPublic = y.getBoolean("collection-public", true);
         kills = y.getInt("kills", 0);
+        duelWins = y.getInt("duel-wins");
+        duelLosses = y.getInt("duel-losses");
+        duelStreak = y.getInt("duel-streak");
+        duelBest = y.getInt("duel-best");
         crownOwned = y.getBoolean("crown-owned", crownKill);
         readItems(y.getList("mailbox"), mailbox);
         readItems(y.getList("keep-items"), keepItems);
@@ -248,6 +253,10 @@ public class PlayerData {
         y.set("hide-fx", new java.util.ArrayList<>(hideFx));
         y.set("collection-public", collectionPublic);
         y.set("kills", kills);
+        y.set("duel-wins", duelWins);
+        y.set("duel-losses", duelLosses);
+        y.set("duel-streak", duelStreak);
+        y.set("duel-best", duelBest);
         y.set("crown-owned", crownOwned);
         y.set("mailbox", new ArrayList<>(mailbox));
         y.set("keep-items", new ArrayList<>(keepItems));

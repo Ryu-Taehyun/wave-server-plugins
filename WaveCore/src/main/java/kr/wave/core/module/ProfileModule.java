@@ -106,6 +106,8 @@ public class ProfileModule extends Module {
         } else {
             g.set(23, It.of(Material.GRAY_DYE).name("&7&l컬렉션 &8(비공개)").lore("&7이 플레이어는 컬렉션 진행을", "&7공개하지 않았습니다.").build());
         }
+        g.set(25, It.of(Material.SHIELD).name("&9&l결투 전적").lore("&7이번 시즌 : &f" + DuelModule.record(d), "&7최고 연승 : &f" + d.duelBest + "연승",
+                "&7지금까지 이긴 결투 : &f" + Msg.num(d.stat("duel")) + "번").build());
         g.set(24, It.of(Material.DIAMOND_CHESTPLATE).hide().name("&f&l장비 보기").lore("&7착용 중인 장비를 봅니다.", "&8Ace 랭크 이상부터 볼 수 있습니다.", "", "&e클릭하여 보기").build(), e -> {
             viewer.closeInventory();
             if (t.isOnline()) viewer.performCommand("stats " + name);

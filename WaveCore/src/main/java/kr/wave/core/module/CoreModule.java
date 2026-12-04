@@ -130,9 +130,6 @@ public class CoreModule extends Module {
         cmd("serverban", ADMIN, this::banCmd);
         cmd("unserverban", ADMIN, this::unbanCmd);
         cmd("랜덤스폰", null, this::randomSpawnCmd);
-        cmd("test11", ADMIN, (s, l, a) -> {
-            if (Cmd.isPlayer(s)) testKillBroadcast((Player) s, "&4&l심판자의 정령", false);
-        });
         cmd("바닥청소", ADMIN, "&c권한이 없습니다!", (s, l, a) -> {
             int count = 0;
             for (var w : Bukkit.getWorlds()) for (Item it : w.getEntitiesByClass(Item.class)) {
@@ -689,7 +686,7 @@ public class CoreModule extends Module {
         Msg.sound(killer, "ui.toast.challenge_complete", 0.8f, 1.3f);
     }
 
-    /** 원본 /testkill, /test11 */
+    /** 원본 /testkill */
     public void testKillBroadcast(Player p, String victimText, boolean crown) {
         Location l = p.getLocation();
         String pos = l.getBlockX() + " " + l.getBlockY() + " " + l.getBlockZ();

@@ -1,6 +1,7 @@
 package kr.wave.core.module;
 
 import kr.wave.core.WaveCore;
+import kr.wave.core.data.PlayerData;
 import kr.wave.core.util.Cmd;
 import kr.wave.core.util.It;
 import kr.wave.core.util.Msg;
@@ -25,14 +26,18 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/** 1v1.sk : 1대1 대전 */
+/** 1v1.sk : 1대1 대전 (돈 걸기 · 전적 · 결투의 제왕 순위) */
 public class DuelModule extends Module {
 
     /** 신청자 -> 대상 */
     private final Map<UUID, UUID> requests = new HashMap<>();
     private final Map<UUID, String> modes = new HashMap<>();
+    /** 신청자 -> 걸 돈 (수락할 때 두 사람에게서 뺌) */
+    private final Map<UUID, Long> bets = new HashMap<>();
     /** 대전 중: 플레이어 -> 상대 */
     private final Map<UUID, UUID> opponents = new HashMap<>();
+    /** 대전 중: 플레이어 -> 이미 낸 돈 (이긴 사람이 두 배로 받음) */
+    private final Map<UUID, Long> stakes = new HashMap<>();
 
     public DuelModule(WaveCore plugin) {
         super(plugin);
@@ -45,6 +50,26 @@ public class DuelModule extends Module {
         cmd("deny", null, this::denyCmd);
     }
 
+    /** 끄는 동안 끝나지 않은 대전의 건 돈은 돌려줌 */
+    @Override
+    public void disable() {
+        for (var en : stakes.entrySet()) refund(en.getKey(), en.getValue());
+        stakes.clear();
+    }
+
+    private void refund(UUID id, long bet) {
+        if (bet <= 0) return;
+        PlayerData d = plugin.store().get(id);
+        d.money += bet;
+        plugin.store().save(d);
+    }
+
+    private void clearRequest(UUID id) {
+        requests.remove(id);
+        modes.remove(id);
+        bets.remove(id);
+    }
+
     public boolean inDuel(Player p) {
         return opponents.containsKey(p.getUniqueId());
     }
@@ -55,8 +80,17 @@ public class DuelModule extends Module {
         Player t = Cmd.online(Cmd.arg(a, 0));
         String mode = Cmd.arg(a, 1);
         if (mode == null || !(mode.equals("재미") || mode.equals("노멀"))) {
-            Msg.send(p, "&c모드를 선택하세요! /duel [상대] [재미/노멀]");
+            Msg.send(p, "&c모드를 선택하세요! /duel [상대] [재미/노멀] [걸 돈]");
             return;
+        }
+        long bet = 0;
+        if (a.length >= 3) {
+            Long b = Cmd.num(a[2]);
+            if (b == null || b <= 0) {
+                Msg.send(p, "&c걸 돈은 1원 이상 숫자로 입력하세요. /duel [상대] [재미/노멀] [걸 돈]");
+                return;
+            }
+            bet = b;
         }
         if (t == null) {
             Msg.send(p, "&c접속 중인 플레이어가 아닙니다.");
@@ -82,14 +116,27 @@ public class DuelModule extends Module {
             Msg.send(p, "&c이미 대전 신청을 보냈습니다!");
             return;
         }
+        if (bet > 0) {
+            AltModule alt = plugin.module(AltModule.class);
+            if (alt != null && alt.sameNetwork(p.getUniqueId(), t.getUniqueId())) {   // 부계정끼리 돈 옮기기 막음
+                Msg.send(p, "&c같은 곳(IP)에서 접속한 계정끼리는 돈을 걸 수 없습니다.");
+                return;
+            }
+            if (data(p).money < bet) {
+                Msg.send(p, "&c소지금이 부족합니다. &7(보유 " + Msg.num(data(p).money) + "원)");
+                return;
+            }
+            bets.put(p.getUniqueId(), bet);
+        }
         requests.put(p.getUniqueId(), t.getUniqueId());
         modes.put(p.getUniqueId(), mode);
-        Msg.send(p, "&a" + t.getName() + "님에게 " + mode + " 모드로 대전 신청을 보냈습니다.");
+        Msg.send(p, "&a" + t.getName() + "님에게 " + mode + " 모드로 대전 신청을 보냈습니다." + (bet > 0 ? " &e(걸린 돈 " + Msg.num(bet) + "원)" : ""));
         Msg.send(t, " ");
         Msg.send(t, " ");
         Msg.send(t, "                        <i><b><gradient:#FF3636:#FF5353><i><b>1V1 DUEL</b></i></gradient></b></i>");
         Msg.send(t, " ");
         Msg.send(t, "      &7" + p.getName() + " 님이 대전 신청을 보냈습니다! &c(모드 : " + mode + ")");
+        if (bet > 0) Msg.send(t, "      &e걸린 돈 : " + Msg.num(bet) + "원 &7(수락하면 두 사람 모두 내고, 이긴 사람이 다 가져감)");
         Msg.send(t, "               &7해당 요청은 30초 후 만료됩니다.");
         Msg.send(t, " ");
         t.sendMessage(Msg.c("              &a[대전 수락]").clickEvent(ClickEvent.runCommand("/accept " + p.getName()))
@@ -102,8 +149,7 @@ public class DuelModule extends Module {
         UUID tid = t.getUniqueId();
         later(600, () -> {
             if (tid.equals(requests.get(pid))) {
-                requests.remove(pid);
-                modes.remove(pid);
+                clearRequest(pid);
                 Player tp = Bukkit.getPlayer(tid);
                 Player pp = Bukkit.getPlayer(pid);
                 if (tp != null) Msg.send(tp, "&c" + (pp != null ? pp.getName() : "상대") + "님과의 대전 신청이 만료되었습니다.");
@@ -127,11 +173,30 @@ public class DuelModule extends Module {
         if (!canDuel(p) || !canDuel(req)) {
             Msg.send(p, "&c지금은 대전을 시작할 수 없는 상태입니다. &7(전투 중 또는 천공의 제단)");
             Msg.send(req, "&c" + p.getName() + "님과의 대전을 시작할 수 없습니다. &7(전투 중 또는 천공의 제단)");
-            requests.remove(req.getUniqueId());
-            modes.remove(req.getUniqueId());
+            clearRequest(req.getUniqueId());
+            return;
+        }
+        long bet = bets.getOrDefault(req.getUniqueId(), 0L);
+        PlayerData pd = data(p), rd = data(req);
+        if (bet > 0 && (pd.money < bet || rd.money < bet)) {
+            String who = pd.money < bet ? p.getName() : req.getName();
+            Msg.send(p, "&c" + who + "님의 소지금이 걸린 돈(" + Msg.num(bet) + "원)보다 적어 대전을 시작할 수 없습니다.");
+            Msg.send(req, "&c" + who + "님의 소지금이 걸린 돈(" + Msg.num(bet) + "원)보다 적어 대전을 시작할 수 없습니다.");
+            clearRequest(req.getUniqueId());
             return;
         }
         requests.remove(req.getUniqueId());
+        bets.remove(req.getUniqueId());
+        if (bet > 0) {
+            pd.money -= bet;
+            rd.money -= bet;
+            plugin.store().save(pd);
+            plugin.store().save(rd);
+            stakes.put(p.getUniqueId(), bet);
+            stakes.put(req.getUniqueId(), bet);
+            Msg.send(p, "&e걸린 돈 " + Msg.num(bet) + "원을 냈습니다. 이기면 " + Msg.num(bet * 2) + "원을 받습니다.");
+            Msg.send(req, "&e걸린 돈 " + Msg.num(bet) + "원을 냈습니다. 이기면 " + Msg.num(bet * 2) + "원을 받습니다.");
+        }
         opponents.put(p.getUniqueId(), req.getUniqueId());
         opponents.put(req.getUniqueId(), p.getUniqueId());
         for (int i = 3; i >= 1; i--) {
@@ -149,6 +214,13 @@ public class DuelModule extends Module {
             World w = Bukkit.getWorld(world("duel"));
             if (w == null) {
                 plugin.getLogger().warning("대전 월드 '" + world("duel") + "' 를 찾을 수 없습니다.");
+                for (Player x : List.of(p, req)) {   // 대전 중으로 묶이지 않게 풀고 건 돈은 돌려줌
+                    opponents.remove(x.getUniqueId());
+                    modes.remove(x.getUniqueId());
+                    Long b = stakes.remove(x.getUniqueId());
+                    if (b != null) refund(x.getUniqueId(), b);
+                    Msg.send(x, "&c대전 장소를 찾을 수 없어 대전을 취소했습니다." + (b != null ? " &7(걸린 돈은 돌려 드렸습니다)" : ""));
+                }
                 return;
             }
             p.teleport(pos(w, "duel.pos1", -44.55, -50.0, 32.54));
@@ -179,8 +251,7 @@ public class DuelModule extends Module {
             Msg.send(p, "&c거절할 대전 신청이 없습니다.");
             return;
         }
-        requests.remove(req.getUniqueId());
-        modes.remove(req.getUniqueId());
+        clearRequest(req.getUniqueId());
         Msg.send(req, "&c" + p.getName() + "님이 대전 신청을 거절했습니다.");
         Msg.send(p, "&c대전 신청을 거절했습니다.");
     }
@@ -199,28 +270,52 @@ public class DuelModule extends Module {
 
     @EventHandler
     public void onQuit(PlayerQuitEvent e) {
-        UUID id = e.getPlayer().getUniqueId();
-        requests.remove(id);
-        modes.remove(id);
+        clearRequest(e.getPlayer().getUniqueId());
         end(e.getPlayer());
     }
 
-    /** loser 가 졌을 때 대전 종료 */
+    /** loser 가 졌을 때 대전 종료 (죽음 · 나감) */
     private void end(Player loser) {
-        UUID oid = opponents.remove(loser.getUniqueId());
+        UUID lid = loser.getUniqueId();
+        UUID oid = opponents.remove(lid);
         if (oid == null) return;
         opponents.remove(oid);
         modes.remove(oid);
-        modes.remove(loser.getUniqueId());
+        modes.remove(lid);
+        long bet = stakes.getOrDefault(lid, 0L);
+        stakes.remove(lid);
+        stakes.remove(oid);
+        PlayerData wd = plugin.store().get(oid), ld = data(loser);
+        if (bet > 0) wd.money += bet * 2;
+        AltModule alt = plugin.module(AltModule.class);
+        boolean counted = alt == null || !alt.sameNetwork(oid, lid);   // 같은 IP 끼리는 전적 · 업적 · 순위에 안 셈
+        if (counted) {
+            wd.duelWins++;
+            wd.duelStreak++;
+            wd.duelBest = Math.max(wd.duelBest, wd.duelStreak);
+            ld.duelLosses++;
+            ld.duelStreak = 0;
+        }
+        plugin.store().save(wd);
+        plugin.store().saveAuto(ld);
+        RankingModule rk = plugin.module(RankingModule.class);
+        if (rk != null && counted) {
+            rk.put(wd);
+            rk.resort();
+        }
+        if (loser.isOnline()) Msg.send(loser, "&c결투에서 졌습니다." + (bet > 0 ? " &7(걸린 돈 " + Msg.num(bet) + "원)" : "") + " &8전적 " + record(ld));
         Player winner = Bukkit.getPlayer(oid);
         if (winner == null) return;
-        AltModule alt = plugin.module(AltModule.class);
-        if (alt == null || !alt.sameNetwork(winner.getUniqueId(), loser.getUniqueId())) AchievementModule.add(plugin, winner, "duel", 1);   // 같은 IP 끼리는 업적에 안 셈
+        if (counted) AchievementModule.add(plugin, winner, "duel", 1);
+        if (counted && wd.duelStreak >= 3)
+            Msg.broadcast("&c[결투] &f" + nickName(wd.nickColor, winner.getName(), "&f") + " &f님이 결투 &e" + wd.duelStreak + "연승&f 중입니다!");
         Msg.send(winner, " ");
         Msg.send(winner, " ");
         Msg.send(winner, "                         <i><b><gradient:#FF3636:#FF5353><i><b>1V1 DUEL</b></i></gradient></b></i>");
         Msg.send(winner, " ");
         Msg.send(winner, "         &7대전이 종료되었습니다! " + winner.getName() + " 님이 승리했습니다.");
+        if (bet > 0) Msg.send(winner, "                    &e+" + Msg.num(bet * 2) + "원 &7(걸린 돈)");
+        Msg.send(winner, "                 &8전적 " + record(wd));
         Msg.send(winner, " ");
         Msg.send(winner, "                 &77초 뒤 스폰으로 이동됩니다...");
         Msg.send(winner, " ");
@@ -230,6 +325,12 @@ public class DuelModule extends Module {
         later(120, () -> {
             if (winner.isOnline()) tpWorld(winner, "spawn");
         });
+    }
+
+    /** 예: 12승 3패 (80%) · 4연승 */
+    public static String record(PlayerData d) {
+        int all = d.duelWins + d.duelLosses;
+        return d.duelWins + "승 " + d.duelLosses + "패" + (all > 0 ? " (" + (d.duelWins * 100 / all) + "%)" : "") + (d.duelStreak >= 2 ? " · " + d.duelStreak + "연승" : "");
     }
 
     /** 대전 월드에서 겉날개 착용 금지 */

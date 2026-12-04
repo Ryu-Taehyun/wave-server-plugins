@@ -37,7 +37,8 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * 순위 (돈 · 처치), 1~200위.
+ * 순위 (돈 · 처치 · 결투 승리), 1~200위.
+ * - 주간 1위 : 매주 월요일 0시에 지난주 분야별 1위에게 7일 칭호 ([👑] 주간 킬의 제왕 1위 등). /순위 주간
  * - /순위 [돈|처치] : 순위 창
  * - TOP 10 : 시즌이 끝나면 순위가 새겨진 트로피 + 순위 칭호(1~3위는 달면 입장 메시지) + 보상(config ranking.rewards)
  * - /순위 보상 [확인] : 지금 순위로 TOP 10 보상 지급 (관리자). 시즌 초기화 때는 자동 (ranking.reward-on-season-reset)
@@ -47,7 +48,8 @@ public class RankingModule extends Module {
 
     public enum Cat {
         MONEY("money", "돈", Material.GOLD_INGOT, "#FFD84D", "#FF9F1C", "💰", "부의 제왕"),
-        KILLS("kills", "처치", Material.IRON_SWORD, "#FF5A5A", "#FFC2C2", "⚔", "킬의 제왕");
+        KILLS("kills", "처치", Material.IRON_SWORD, "#FF5A5A", "#FFC2C2", "⚔", "킬의 제왕"),
+        DUEL("duel", "결투", Material.SHIELD, "#5C7CFA", "#C5D0FF", "⚔", "결투의 제왕");
 
         public final String key, label, from, to, emoji, titleName;
         public final Material icon;
@@ -72,26 +74,33 @@ public class RankingModule extends Module {
             return switch (s) {
                 case "캐시", "cash" -> MONEY;
                 case "킬", "kill" -> KILLS;
+                case "대전", "결투승리" -> DUEL;
                 default -> null;
             };
         }
     }
 
     /** 순위 계산용 요약 */
-    public record Entry(UUID id, String name, long money, int level, long exp, int collection, int kills) {
+    public record Entry(UUID id, String name, long money, int level, long exp, int collection, int kills, int duel) {
         long value(Cat c) {
             return switch (c) {
                 case MONEY -> money;
                 case KILLS -> kills;
+                case DUEL -> duel;
             };
         }
 
         String shown(Cat c) {
-            return switch (c) {
-                case MONEY -> Msg.num(money) + "원";
-                case KILLS -> Msg.num(kills) + "킬";
-            };
+            return fmt(c, value(c));
         }
+    }
+
+    static String fmt(Cat c, long v) {
+        return switch (c) {
+            case MONEY -> Msg.num(v) + "원";
+            case KILLS -> Msg.num(v) + "킬";
+            case DUEL -> Msg.num(v) + "승";
+        };
     }
 
     private final Map<UUID, Entry> entries = new ConcurrentHashMap<>();
@@ -111,10 +120,11 @@ public class RankingModule extends Module {
 
     @Override
     public void enable() {
-        cmd("순위", null, this::rankCmd, (s, a) -> a.length <= 1 ? List.of("돈", "처치", "보상") : List.of(), "ranking", "랭킹");
+        cmd("순위", null, this::rankCmd, (s, a) -> a.length <= 1 ? List.of("돈", "처치", "결투", "주간", "보상") : List.of(), "ranking", "랭킹");
         if (file().exists()) load();
         else rebuild();
         resort();
+        checkWeek();
     }
 
     @Override
@@ -127,7 +137,7 @@ public class RankingModule extends Module {
 
     public void put(PlayerData d) {
         String name = d.name == null || d.name.isEmpty() ? String.valueOf(Bukkit.getOfflinePlayer(d.uuid).getName()) : d.name;
-        entries.put(d.uuid, new Entry(d.uuid, name, d.money, d.level, d.exp, d.collected.size(), d.kills));
+        entries.put(d.uuid, new Entry(d.uuid, name, d.money, d.level, d.exp, d.collected.size(), d.kills, d.duelWins));
         dirty = true;
     }
 
@@ -150,8 +160,18 @@ public class RankingModule extends Module {
                 ConfigurationSection e = sec.getConfigurationSection(k);
                 if (e == null) continue;
                 entries.put(id, new Entry(id, e.getString("name", "?"), e.getLong("money"), e.getInt("level", 1), e.getLong("exp"),
-                        e.getInt("collection"), e.getInt("kills")));
+                        e.getInt("collection"), e.getInt("kills"), e.getInt("duel")));
             } catch (IllegalArgumentException ignored) {   // 잘못된 줄은 건너뜀
+            }
+        }
+        ConfigurationSection wb = y.getConfigurationSection("week-base");
+        if (wb != null) for (String k : wb.getKeys(false)) {
+            try {
+                List<Long> v = wb.getLongList(k);
+                long[] b = new long[Cat.values().length];
+                for (int i = 0; i < Math.min(b.length, v.size()); i++) b[i] = v.get(i);
+                weekBase.put(UUID.fromString(k), b);
+            } catch (IllegalArgumentException ignored) {
             }
         }
     }
@@ -167,6 +187,12 @@ public class RankingModule extends Module {
             y.set(b + "exp", e.exp());
             y.set(b + "collection", e.collection());
             y.set(b + "kills", e.kills());
+            y.set(b + "duel", e.duel());
+        }
+        for (var en : weekBase.entrySet()) {
+            List<Long> v = new ArrayList<>();
+            for (long x : en.getValue()) v.add(x);
+            y.set("week-base." + en.getKey(), v);
         }
         try {
             y.save(file());
@@ -223,6 +249,8 @@ public class RankingModule extends Module {
         int every = Math.max(10, plugin.getConfig().getInt("ranking.update-seconds", 60));
         if (++tick % every != 0) return;
         refreshOnline();
+        checkWeek();
+        for (Player p : Bukkit.getOnlinePlayers()) expireTitles(p);
         if (dirty) save();
     }
 
@@ -313,9 +341,10 @@ public class RankingModule extends Module {
         return "basic";
     }
 
-    /** 입장 메시지 특수 기능이 있는 칭호인지: Ultimate · OVER LORD · 순위 칭호 1~3위 */
+    /** 입장 메시지 특수 기능이 있는 칭호인지: Ultimate · OVER LORD · 순위 칭호 1~3위 (주간 칭호는 없음) */
     public static boolean joinTitle(String key) {
         if (key.equals("ultimate") || key.equals("overlord")) return true;
+        if (isWeekly(key)) return false;
         if (titleText(key) == null) return false;
         return Integer.parseInt(key.substring(key.lastIndexOf('|') + 1)) <= 3;   // titleText 가 숫자인지 확인함
     }
@@ -355,6 +384,10 @@ public class RankingModule extends Module {
             rewardCmd(s, a);
             return;
         }
+        if (a.length >= 1 && a[0].equals("주간")) {
+            weeklyList(s);
+            return;
+        }
         if (!Cmd.isPlayer(s)) {
             for (Cat c : Cat.values()) {
                 Msg.send(s, "&6[순위] " + c.label);
@@ -375,7 +408,7 @@ public class RankingModule extends Module {
         int pages = Math.max(1, (list.size() + PER - 1) / PER);
         int pg = Math.max(1, Math.min(page, pages));
         Gui g = new Gui(6, "&8&l순위 · " + c.label + " (" + pg + "/" + pages + ")");
-        int[] tabs = {2, 6};
+        int[] tabs = {2, 3, 5};
         for (int i = 0; i < Cat.values().length; i++) {
             Cat t = Cat.values()[i];
             It tab = It.of(t.icon).hide().name(t.grad(t.label + " 순위")).lore(t == c ? "&a보는 중" : "&e클릭하여 보기");
@@ -401,6 +434,10 @@ public class RankingModule extends Module {
             if (self) it.ench(Enchantment.UNBREAKING, 1);
             g.set(9 + i, it.hide().build());
         }
+        g.set(6, It.of(Material.CLOCK).name("&6주간 순위").lore("&7이번 주 1위는 다음 주 월요일에", "&77일 동안 쓰는 칭호를 받습니다.", "", "&e클릭하여 보기").build(), e -> {
+            p.closeInventory();
+            weeklyList(p);
+        });
         if (list.isEmpty()) g.set(22, It.of(Material.BARRIER).name("&7아직 순위가 없습니다.").build());
         g.pages(p, pg, pages, n -> later(1, () -> open(p, c, n)));
         g.nav(p, null).fill().open(p);
@@ -429,6 +466,7 @@ public class RankingModule extends Module {
 
     /** 순위 칭호 키면 보이는 글자 (예: 👑 S7 부의 제왕 1위), 아니면 null */
     public static String titleText(String key) {
+        if (isWeekly(key)) return weeklyText(key);
         if (key == null || !key.startsWith(TITLE_PREFIX)) return null;
         String[] p = key.split("\\|");
         if (p.length < 4) return null;
@@ -456,6 +494,12 @@ public class RankingModule extends Module {
      */
     public static String titleColors(Cat c, int r) {
         // 부의 제왕 = 금색 계열, 킬의 제왕 = 빨간색 계열. 진한 색 → 밝은 색, 순위가 높을수록 화려하게
+        if (c == Cat.DUEL) return switch (r) {
+            case 1 -> "#3949AB:#7C8CFF:#D6DCFF";   // 남색 → 파랑 → 연파랑
+            case 2 -> "#283593:#5C6BC0:#E8EAF6";
+            case 3 -> "#4F63D2:#B3C1FF";
+            default -> "#6E78B0:#C3C8E6";           // 바랜 파랑
+        };
         if (c == Cat.MONEY) return switch (r) {
             case 1 -> "#FFB300:#FFD54F:#FFF3B0";   // 진금 → 금 → 연금
             case 2 -> "#FFA000:#FFE082:#FFF8E1";   // 진한 호박 → 연금 → 크림
@@ -592,5 +636,145 @@ public class RankingModule extends Module {
             }
         }
         return null;
+    }
+
+    /* ======================= 주간 1위 (7일 칭호) ======================= */
+
+    private static final String WEEK_PREFIX = "week|";
+    private static final long WEEK_MS = 7 * 86_400_000L;
+    /** 이번 주가 시작될 때의 값 (Cat 순서: 돈 · 처치 · 결투 승). 주중에 처음 생긴 사람은 0 에서 시작 */
+    private final Map<UUID, long[]> weekBase = new ConcurrentHashMap<>();
+
+    /** 주 이름 = 그 주 월요일 날짜 (서버 시간) */
+    static String weekOf(LocalDate day) {
+        return day.with(java.time.DayOfWeek.MONDAY).toString();
+    }
+
+    /** 주간 칭호 키: week|분야|끝나는 시각(ms) */
+    public static boolean isWeekly(String key) {
+        return key != null && key.startsWith(WEEK_PREFIX);
+    }
+
+    public static long weekUntil(String key) {
+        try {
+            return Long.parseLong(key.substring(key.lastIndexOf('|') + 1));
+        } catch (RuntimeException e) {
+            return 0;
+        }
+    }
+
+    /** 예: [👑] 주간 킬의 제왕 1위 */
+    public static String weekTag(Cat c) {
+        return "<b><gradient:" + titleColors(c, 1) + ">[👑] 주간 " + c.titleName + " 1위</gradient></b>";
+    }
+
+    static String weeklyText(String key) {
+        String[] p = key.split("\\|");
+        Cat c = p.length >= 3 ? Cat.of(p[1]) : null;
+        return c == null ? null : weekTag(c);
+    }
+
+    /** 이번 주 기록 = 지금 값 - 주 시작 값 (줄었으면 0) */
+    public long weekly(Cat c, Entry e) {
+        long[] b = weekBase.get(e.id());
+        return Math.max(0, e.value(c) - (b == null ? 0 : b[c.ordinal()]));
+    }
+
+    public List<Entry> weekTop(Cat c) {
+        List<Entry> list = new ArrayList<>();
+        for (Entry e : entries.values()) if (!excluded(e) && weekly(c, e) > 0) list.add(e);
+        list.sort(Comparator.comparingLong((Entry e) -> weekly(c, e)).reversed().thenComparing(Entry::name, String.CASE_INSENSITIVE_ORDER));
+        return list;
+    }
+
+    /** 지금 값을 이번 주 시작 값으로 (주가 바뀔 때 · 시즌 초기화 뒤) */
+    public void snapshotWeek() {
+        weekBase.clear();
+        for (Entry e : entries.values()) {
+            long[] b = new long[Cat.values().length];
+            for (Cat c : Cat.values()) b[c.ordinal()] = e.value(c);
+            weekBase.put(e.id(), b);
+        }
+        save();
+    }
+
+    /** 주가 바뀌었으면 지난주 1위에게 칭호를 주고 새 주 시작. 처음 켤 때는 시작 값만 기록 */
+    public void checkWeek() {
+        String now = weekOf(LocalDate.now());
+        String last = plugin.getConfig().getString("ranking.week", "");
+        if (now.equals(last)) return;
+        refreshOnline();
+        Map<Cat, Entry> winners = new EnumMap<>(Cat.class);
+        Map<Cat, Long> values = new EnumMap<>(Cat.class);
+        if (!last.isEmpty()) for (Cat c : Cat.values()) {
+            List<Entry> l = weekTop(c);
+            if (l.isEmpty()) continue;
+            winners.put(c, l.get(0));
+            values.put(c, weekly(c, l.get(0)));
+        }
+        plugin.getConfig().set("ranking.week", now);   // 먼저 저장: 도중에 꺼져도 두 번 주지 않음
+        plugin.saveConfig();
+        for (var en : winners.entrySet()) grantWeekly(en.getKey(), en.getValue(), values.get(en.getKey()));
+        snapshotWeek();
+        if (!winners.isEmpty()) plugin.getLogger().info("[주간 순위] " + last + " 주 1위 : " + winners.entrySet().stream().map(en -> en.getKey().label + " " + en.getValue().name()).toList());
+    }
+
+    private void grantWeekly(Cat c, Entry e, long value) {
+        PlayerData d = plugin.store().get(Bukkit.getOfflinePlayer(e.id()));
+        String key = WEEK_PREFIX + c.key + "|" + (System.currentTimeMillis() + WEEK_MS);
+        String old = null;
+        for (String k : d.titles) if (k.startsWith(WEEK_PREFIX + c.key + "|")) old = k;
+        if (old != null) d.titles.remove(old);   // 연속 1위: 기간을 새로 7일
+        d.titles.add(key);
+        if (old != null && old.equals(d.activeTitle)) d.activeTitle = key;   // 달고 있던 칭호는 그대로
+        plugin.store().save(d);
+        Msg.broadcast("&6[주간 순위] &f지난주 " + weekTag(c) + " &f: " + nickName(d.nickColor, e.name(), "&f") + " &7(" + fmt(c, value) + ")");
+        Player online = Bukkit.getPlayer(e.id());
+        if (online != null) {
+            Msg.send(online, "&e7일 동안 쓸 수 있는 칭호 " + weekTag(c) + " &e을(를) 받았습니다! &8(프로필 → 칭호)");
+            Msg.sound(online, "ui.toast.challenge_complete", 0.8f, 1.2f);
+        }
+    }
+
+    /** 기간이 끝난 주간 칭호를 지움 (달고 있었으면 해제) */
+    public void expireTitles(Player p) {
+        PlayerData d = data(p);
+        long now = System.currentTimeMillis();
+        boolean wasActive = d.activeTitle != null && isWeekly(d.activeTitle) && weekUntil(d.activeTitle) <= now;
+        if (!d.titles.removeIf(k -> isWeekly(k) && weekUntil(k) <= now)) return;
+        if (wasActive) {
+            d.activeTitle = null;
+            console("lp user " + p.getName() + " meta clear");
+        }
+        plugin.store().save(d);
+        Msg.send(p, "&7주간 순위 칭호의 기간(7일)이 끝났습니다.");
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onJoinExpire(PlayerJoinEvent e) {
+        expireTitles(e.getPlayer());
+    }
+
+    /** /순위 주간 : 분야별 이번 주 TOP 3 · 내 기록 */
+    private void weeklyList(CommandSender s) {
+        refreshOnline();
+        long next = LocalDate.now().with(java.time.temporal.TemporalAdjusters.next(java.time.DayOfWeek.MONDAY))
+                .atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli();
+        Msg.send(s, "&6[주간 순위] &7매주 월요일 0시, 분야별 1위가 7일 동안 쓰는 칭호를 받습니다. &8(" + kr.wave.core.util.Dur.left(next) + " 남음)");
+        for (Cat c : Cat.values()) {
+            List<Entry> l = weekTop(c);
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < Math.min(3, l.size()); i++)
+                sb.append(i == 0 ? "" : "&7, ").append("&f").append(i + 1).append(". ").append(l.get(i).name()).append(" &7").append(fmt(c, weekly(c, l.get(i))));
+            Msg.send(s, " " + weekTag(c) + " &8: " + (l.isEmpty() ? "&8아직 없음" : sb));
+        }
+        if (s instanceof Player p) {
+            Entry me = entries.get(p.getUniqueId());
+            if (me != null) {
+                StringBuilder sb = new StringBuilder("&7이번 주 내 기록 &8: ");
+                for (Cat c : Cat.values()) sb.append("&7").append(c.label).append(" &f").append(fmt(c, weekly(c, me))).append(c.ordinal() < Cat.values().length - 1 ? " &8· " : "");
+                Msg.send(s, sb.toString());
+            }
+        }
     }
 }

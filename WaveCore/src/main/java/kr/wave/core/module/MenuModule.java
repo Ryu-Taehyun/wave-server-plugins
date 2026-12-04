@@ -526,16 +526,24 @@ public class MenuModule extends Module {
                 later(1, () -> titles(p));
             });
         }
-        // 순위 칭호 (시즌 TOP 10 보상): 최근 시즌부터
+        // 주간 1위 칭호 (7일) → 순위 칭호 (시즌 TOP 10 보상): 최근 시즌부터
         java.util.List<String> rankTitles = new java.util.ArrayList<>();
-        for (String k : d.titles) if (RankingModule.titleText(k) != null) rankTitles.add(k);
+        for (String k : d.titles) if (RankingModule.titleText(k) != null && !RankingModule.isWeekly(k)) rankTitles.add(k);
         rankTitles.sort(RankingModule.titleOrder());
+        for (String k : d.titles) if (RankingModule.isWeekly(k) && RankingModule.titleText(k) != null) rankTitles.add(0, k);
         for (String key : rankTitles) {
             if (n >= slots.length) break;
             String text = RankingModule.titleText(key);
             boolean active = key.equals(d.activeTitle);
-            g.set(slots[n++], toggleIcon(Material.GOLD_INGOT, Material.GOLD_INGOT, text, true, active,
-                    preview(key, text, p), "시즌 순위 TOP 10 보상"), e -> {
+            boolean week = RankingModule.isWeekly(key);
+            g.set(slots[n++], toggleIcon(week ? Material.CLOCK : Material.GOLD_INGOT, Material.GOLD_INGOT, text, true, active,
+                    preview(key, text, p), week ? "주간 순위 1위 보상 (" + kr.wave.core.util.Dur.left(RankingModule.weekUntil(key)) + " 남음)" : "시즌 순위 TOP 10 보상"), e -> {
+                plugin.module(RankingModule.class).expireTitles(p);
+                if (!d.titles.contains(key)) {
+                    Msg.send(p, "&c[!] 기간이 끝난 칭호입니다.");
+                    later(1, () -> titles(p));
+                    return;
+                }
                 boolean on = !key.equals(d.activeTitle);
                 if (on) {
                     plugin.module(CoreModule.class).applyTitle(p, "\"" + text + "\"");

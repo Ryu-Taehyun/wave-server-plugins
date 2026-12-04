@@ -604,6 +604,106 @@ public class WaveTest {
         }
     }
 
+    /** 결투: 돈 걸기 (수락 때 둘 다 냄 · 이긴 사람이 두 배) · 전적 · 연승 공지 · 결투의 제왕 순위 · 같은 곳 내기 금지 · 장소 없으면 환불 */
+    @Test
+    void duelBetRecordAndRanking() {
+        PlayerMock a = joinFrom("DuelA", "10.2.0.1"), b = joinFrom("DuelB", "10.2.0.2"), twin = joinFrom("DuelTwin", "10.2.0.1");
+        server.getScheduler().performTicks(5);
+        var da = plugin.store().get(a);
+        var db = plugin.store().get(b);
+        da.money = 5000;
+        db.money = 5000;
+        java.util.function.Consumer<PlayerMock> die = v -> server.getPluginManager().callEvent(new org.bukkit.event.entity.PlayerDeathEvent(v,
+                org.bukkit.damage.DamageSource.builder(org.bukkit.damage.DamageType.GENERIC).build(), new java.util.ArrayList<>(), 0, null));
+        drain(a);
+        assertTrue(a.performCommand("duel DuelTwin 노멀 100"));
+        assertTrue(drain(a).contains("같은 곳(IP)"), "부계정끼리 내기 금지");
+        assertTrue(a.performCommand("duel DuelB 노멀 99999"));
+        assertTrue(drain(a).contains("소지금이 부족"));
+        assertTrue(a.performCommand("duel DuelB 노멀 1000"));
+        assertTrue(drain(b).contains("걸린 돈 : 1,000원"));
+        assertEquals(5000, da.money, "수락 전에는 빼지 않음");
+        assertTrue(b.performCommand("accept DuelA"));
+        assertEquals(4000, da.money);
+        assertEquals(4000, db.money);
+        die.accept(b);
+        assertEquals(6000, da.money, "이긴 사람이 2,000원");
+        assertEquals(4000, db.money);
+        assertEquals(1, da.duelWins);
+        assertEquals(1, db.duelLosses);
+        assertEquals("1승 0패 (100%)", kr.wave.core.module.DuelModule.record(da));
+        var rm = plugin.module(kr.wave.core.module.RankingModule.class);
+        assertEquals(1, rm.rankOf(kr.wave.core.module.RankingModule.Cat.DUEL, a.getUniqueId()), "결투의 제왕 순위에 바로 반영");
+        assertEquals(0, rm.rankOf(kr.wave.core.module.RankingModule.Cat.DUEL, b.getUniqueId()));
+        // 3연승 공지
+        for (int i = 0; i < 2; i++) {
+            assertTrue(a.performCommand("duel DuelB 재미"));
+            assertTrue(b.performCommand("accept DuelA"));
+            die.accept(b);
+        }
+        assertEquals(3, da.duelStreak);
+        assertTrue(drain(b).contains("결투 3연승 중입니다!"));
+        assertEquals("3승 0패 (100%) · 3연승", kr.wave.core.module.DuelModule.record(da));
+        assertEquals("0승 3패 (0%)", kr.wave.core.module.DuelModule.record(db));
+        // 대전 장소가 없으면 취소 · 환불 (대전 중으로 묶이지 않음)
+        server.getScheduler().performTicks(200);
+        assertTrue(a.performCommand("duel DuelB 노멀 500"));
+        assertTrue(b.performCommand("accept DuelA"));
+        assertEquals(5500, da.money);
+        server.getScheduler().performTicks(70);
+        assertEquals(6000, da.money, "환불");
+        assertEquals(4000, db.money);
+        assertFalse(plugin.module(kr.wave.core.module.DuelModule.class).inDuel(a));
+        // 프로필 결투 전적
+        assertTrue(b.performCommand("정보 DuelA"));
+        assertTrue(b.getOpenInventory().getTopInventory().getItem(25).getItemMeta().lore().stream().map(Msg::plain).anyMatch(l -> l.contains("3승 0패")));
+    }
+
+    /** 주간 1위: 주가 바뀌면 지난주 분야별 1위에게 7일 칭호 · 두 번 주지 않음 · 기간이 끝나면 지우고 해제 */
+    @Test
+    void weeklyTopTitles() {
+        PlayerMock w1 = joinFrom("Week1", "10.3.0.1"), w2 = joinFrom("Week2", "10.3.0.2");
+        server.getScheduler().performTicks(5);
+        var rm = plugin.module(kr.wave.core.module.RankingModule.class);
+        var d1 = plugin.store().get(w1);
+        var d2 = plugin.store().get(w2);
+        d1.money = 900_000;   // 많이 가졌지만 이번 주에 늘지 않음
+        d2.money = 10_000;
+        rm.refreshOnline();
+        rm.snapshotWeek();
+        d2.money = 60_000;
+        d1.kills = 5;
+        d2.kills = 3;
+        plugin.getConfig().set("ranking.week", java.time.LocalDate.now().minusWeeks(1).with(java.time.DayOfWeek.MONDAY).toString());
+        drain(w1);
+        assertTrue(w1.performCommand("순위 주간"));
+        String list = drain(w1);
+        assertTrue(list.contains("[👑] 주간 부의 제왕 1위 : 1. Week2 50,000원") && list.contains("1. Week1 5킬"), list);
+        rm.checkWeek();
+        assertEquals(java.time.LocalDate.now().with(java.time.DayOfWeek.MONDAY).toString(), plugin.getConfig().getString("ranking.week"));
+        String kills = d1.titles.stream().filter(k -> k.startsWith("week|kills|")).findFirst().orElseThrow();
+        assertTrue(d2.titles.stream().anyMatch(k -> k.startsWith("week|money|")), "돈은 늘어난 만큼으로");
+        assertFalse(d1.titles.stream().anyMatch(k -> k.startsWith("week|money|")));
+        assertFalse(d1.titles.stream().anyMatch(k -> k.startsWith("week|duel|")), "기록 없는 분야는 없음");
+        long left = kr.wave.core.module.RankingModule.weekUntil(kills) - System.currentTimeMillis();
+        assertTrue(left > 6 * 86_400_000L && left <= 7 * 86_400_000L, "7일");
+        assertEquals("[👑] 주간 킬의 제왕 1위", Msg.plainOf(kr.wave.core.module.RankingModule.titleText(kills)));
+        assertFalse(kr.wave.core.module.RankingModule.joinTitle(kills), "주간 칭호는 입장 메시지 없음");
+        assertTrue(drain(w2).contains("[주간 순위] 지난주 [👑] 주간 킬의 제왕 1위 : Week1 (5킬)"));
+        int n = d1.titles.size();
+        rm.checkWeek();
+        assertEquals(n, d1.titles.size(), "같은 주에 두 번 주지 않음");
+        assertEquals(0, rm.weekly(kr.wave.core.module.RankingModule.Cat.KILLS, rm.top(kr.wave.core.module.RankingModule.Cat.KILLS).get(0)), "새 주는 0 부터");
+        // 기간 끝: 칭호 지우고 해제
+        d1.titles.remove(kills);
+        String old = "week|kills|" + (System.currentTimeMillis() - 1000);
+        d1.titles.add(old);
+        d1.activeTitle = old;
+        rm.expireTitles(w1);
+        assertFalse(d1.titles.contains(old));
+        assertNull(d1.activeTitle);
+    }
+
     private static String drain(PlayerMock p) {
         StringBuilder sb = new StringBuilder();
         net.kyori.adventure.text.Component c;
@@ -4217,9 +4317,12 @@ public class WaveTest {
         assertEquals(1, rm.rankOf(kr.wave.core.module.RankingModule.Cat.MONEY, ps.get(11).getUniqueId()));
         // 탭 이동
         assertFalse(allText(inv).contains("레벨 순위") || allText(inv).contains("컬렉션 순위"), "레벨 · 컬렉션 분야 없음");
-        click(ps.get(0), 6, ClickType.LEFT);
+        click(ps.get(0), 3, ClickType.LEFT);
         server.getScheduler().performTicks(2);
         assertTrue(title(ps.get(0)).contains("처치"));
+        click(ps.get(0), 5, ClickType.LEFT);
+        server.getScheduler().performTicks(2);
+        assertTrue(title(ps.get(0)).contains("결투"));
         // 처치 수: 다른 곳끼리만, 같은 상대 10분 안 반복은 1번
         PlayerMock k = ps.get(0), v = ps.get(1);
         for (int i = 0; i < 2; i++) {

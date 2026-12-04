@@ -290,6 +290,7 @@ season-reset:
   # 맵 초기화로 월드의 플레이어 데이터가 없어져도, 마지막 사본으로 첫 접속 때 배낭에 넣어 줍니다.
   bet-limit: true      # 오늘 도박 베팅 누적
   kills: true          # 처치 수 (순위). 지우기 전 순위로 TOP 10 보상을 먼저 줍니다 (ranking.reward-on-season-reset)
+  duels: true          # 결투 전적 (승 · 패 · 연승, 결투의 제왕 순위)
   houses: true         # 미지의 구역 집: 상자 · 통 아이템은 셜커 상자로 묶어 주인(팀집은 팀 마스터) 우편함으로, 모든 집을 빈 집으로 (상자는 WorldGuard 집 구역 필요)
   commands: []         # 초기화 뒤 콘솔에서 실행할 명령어. 예: ["passadmin season next 시즌 7"]
 
@@ -373,7 +374,7 @@ alt-guard:
   action: alert
   allow: []
 
-# 순위 (/순위): 돈 · 처치, 1 ~ size 위
+# 순위 (/순위): 돈 · 처치 · 결투 승리, 1 ~ size 위 (TOP 10 시즌 보상은 분야마다)
 # exclude: 순위에서 뺄 닉네임 (관리자 계정 등). 차단 중인 계정은 자동으로 빠짐
 # 처치 수는 같은 곳(부계정)끼리 · 같은 상대를 10분 안에 다시 처치한 것은 세지 않음
 ranking:
@@ -386,6 +387,8 @@ ranking:
   reward-on-season-reset: true
   # 트로피 · 순위 칭호에 새길 시즌 이름. 비우면 "SN" (N = season-reset.number, 예: S7). 직접 쓰면 그 글자 그대로
   season-name: ""
+  # 주간 1위: 매주 월요일 0시에 지난주 돈 증가 · 처치 · 결투 승리 1위에게 7일 칭호 ([👑] 주간 킬의 제왕 1위). 아래는 자동 기록 (지금 주 월요일)
+  week: ""
   # 순위 범위별 보상 (트로피는 항상 우편함으로). money: 캐시, keys: {상자ID: 개수}, commands: {player} {rank} {category}
   rewards:
     "1":

@@ -63,6 +63,7 @@ public class SeasonModule extends Module {
         TEAM_STORAGE("team-storage", true, "팀 창고"),
         BET_LIMIT("bet-limit", true, "오늘 도박 베팅 누적"),
         KILLS("kills", true, "처치 수 (순위)"),
+        DUELS("duels", true, "결투 전적 (결투의 제왕 순위)"),
         HOUSES("houses", true, "미지의 구역 집 (상자 아이템은 셜커 상자로 묶어 주인 우편함, 모든 집을 빈 집으로)");
 
         final String key, label;
@@ -250,6 +251,12 @@ public class SeasonModule extends Module {
                 d.betToday = 0;
             }
             if (on(Part.KILLS)) d.kills = 0;
+            if (on(Part.DUELS)) {
+                d.duelWins = 0;
+                d.duelLosses = 0;
+                d.duelStreak = 0;
+                d.duelBest = 0;
+            }
         });
         for (Part p : Part.values()) if (on(p) && p != Part.MARKET && p != Part.TEAM_STORAGE && p != Part.HOUSES) done.add(p.label);
         for (Player p : Bukkit.getOnlinePlayers()) deliver(p, data(p), true);   // 접속 중인 사람은 바로 배낭으로
@@ -260,6 +267,7 @@ public class SeasonModule extends Module {
                 done.add("순위 TOP 10 보상 " + n + "건");
             }
             ranking.rebuild();
+            ranking.snapshotWeek();   // 지운 값에서 이번 주를 다시 셈 (줄어든 만큼 음수가 되지 않게)
         }
         // 4. 추가 명령어 (예: passadmin season next)
         for (String c : plugin.getConfig().getStringList("season-reset.commands")) {
