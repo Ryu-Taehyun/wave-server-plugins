@@ -282,8 +282,7 @@ public class FriendModule extends Module {
             });
         }
         g.set(16, It.of(Material.CHEST).name("&6손에 든 아이템 선물").lore("&7손에 든 아이템을 전부 보냅니다.", "&7친구의 우편함으로 갑니다.", "", "&e클릭하여 보내기").build(), e -> {
-            giftItem(p, f);
-            openFriend(p, f);
+            if (!giftItem(p, f)) openFriend(p, f);   // 희귀 아이템이면 고위험 조작 알림 창이 떠 있음
         });
         g.nav(p, () -> openList(p));
         g.open(p);
@@ -338,12 +337,18 @@ public class FriendModule extends Module {
         }
     }
 
-    private void giftItem(Player p, UUID to) {
+    /** 경고 창(고위험 조작 알림)을 띄웠으면 true */
+    private boolean giftItem(Player p, UUID to) {
         PlayerData d = data(p);
         OfflinePlayer o = Bukkit.getOfflinePlayer(to);
-        if (!d.friends.contains(to)) { Msg.send(p, TAG + "&c친구에게만 선물할 수 있습니다."); return; }
+        if (!d.friends.contains(to)) { Msg.send(p, TAG + "&c친구에게만 선물할 수 있습니다."); return false; }
+        if (It.isAir(p.getInventory().getItemInMainHand())) { Msg.send(p, TAG + "&c선물할 아이템을 손에 들어주세요."); return false; }
+        return plugin.module(MailModule.class).sendHand(p, o, String.valueOf(o.getName()), () -> sendGift(p, to, o));
+    }
+
+    private void sendGift(Player p, UUID to, OfflinePlayer o) {
         org.bukkit.inventory.ItemStack it = p.getInventory().getItemInMainHand();
-        if (It.isAir(it)) { Msg.send(p, TAG + "&c선물할 아이템을 손에 들어주세요."); return; }
+        if (It.isAir(it)) return;
         String label = Msg.name(it) + " x" + it.getAmount();
         p.getInventory().setItemInMainHand(null);
         plugin.module(MailModule.class).send(to, it);

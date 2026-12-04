@@ -67,24 +67,40 @@ public class MailModule extends Module {
             Msg.send(p, "&c[📬] §c보낼 아이템을 손에 들어주세요!");
             return;
         }
-        long left = SEND_COOLDOWN - (System.currentTimeMillis() - sendAt.getOrDefault(p.getUniqueId(), 0L));
-        if (left > 0) {
-            Msg.send(p, "&c[📬] 아이템 메일은 15초에 한 번 보낼 수 있습니다. &7(" + (left + 999) / 1000 + "초 남음)");
-            return;
-        }
         String name = t.getName() == null ? a[1] : t.getName();
-        if (rare(hand)) warnRare(p, t, name, hand.clone());
-        else deliver(p, t, name);
+        sendHand(p, t, name, () -> deliver(p, t, name));
     }
 
     private static final long SEND_COOLDOWN = 15_000;
     private final java.util.Map<UUID, Long> sendAt = new java.util.HashMap<>();
 
-    /** 손에 든 아이템을 실제로 보냄 (쿨타임 시작) */
+    /**
+     * 손에 든 아이템을 우편으로 보낼 때 공통 (/메일 보내기 · 친구 선물): 15초 쿨타임 → 희귀하면 고위험 조작 알림 창 → send 실행.
+     * 경고 창을 띄웠으면 true (부른 쪽은 다른 창을 열지 말 것)
+     */
+    public boolean sendHand(Player p, OfflinePlayer t, String name, Runnable send) {
+        long left = SEND_COOLDOWN - (System.currentTimeMillis() - sendAt.getOrDefault(p.getUniqueId(), 0L));
+        if (left > 0) {
+            Msg.send(p, "&c[📬] 아이템은 15초에 한 번 보낼 수 있습니다. &7(" + (left + 999) / 1000 + "초 남음)");
+            return false;
+        }
+        ItemStack hand = p.getInventory().getItemInMainHand();
+        Runnable go = () -> {
+            sendAt.put(p.getUniqueId(), System.currentTimeMillis());
+            send.run();
+        };
+        if (!rare(hand)) {
+            go.run();
+            return false;
+        }
+        warnRare(p, t, name, hand.clone(), go);
+        return true;
+    }
+
+    /** 손에 든 아이템을 실제로 보냄 */
     private void deliver(Player p, OfflinePlayer t, String name) {
         ItemStack hand = p.getInventory().getItemInMainHand();
         if (It.isAir(hand)) return;
-        sendAt.put(p.getUniqueId(), System.currentTimeMillis());
         send(t.getUniqueId(), hand);
         p.getInventory().setItemInMainHand(null);
         Msg.send(p, "&e[📬] §f" + name + "님에게 성공적으로 메일을 보냈습니다!");
@@ -107,28 +123,31 @@ public class MailModule extends Module {
     }
 
     /** 고위험 조작 알림: 희귀 아이템을 보내기 전에 한 번 더 확인 */
-    private void warnRare(Player p, OfflinePlayer t, String name, ItemStack item) {
+    private void warnRare(Player p, OfflinePlayer t, String name, ItemStack item, Runnable go) {
         Gui g = new Gui(3, "&4&l⚠ 고위험 조작 알림");
-        g.set(4, It.of(org.bukkit.Material.BARRIER).name("&c&l⚠ 고위험 조작 알림")
-                .lore("&f희귀한 아이템을 다른 플레이어에게 보내려고 합니다.",
-                        "",
-                        "&7받는 사람 : &e" + Msg.esc(name),
-                        "&7보내는 아이템 : &f" + Msg.esc(Msg.name(item)) + " &7x " + item.getAmount(),
-                        "",
-                        "&c보낸 메일은 되돌릴 수 없습니다.",
-                        "&c거래 사기 · 계정 도용에 주의하세요.").build());
+        String nick = nickName(plugin.store().get(t.getUniqueId()).nickColor, Msg.esc(name), "&f");
+        ItemStack warn = It.of(org.bukkit.Material.BARRIER).name("&c&l⚠ 고위험 조작 알림").build();
+        var lore = new java.util.ArrayList<>(Msg.lore("&f희귀한 아이템을 다른 플레이어에게 보내려고 합니다.", "", "&7받는 사람 : " + nick));
+        var im = item.getItemMeta();   // 아이템 이름 그대로 (색 · 그라데이션), 이름 없는 아이템은 기본 이름
+        lore.add(Msg.item("&7보내는 아이템 : ").append(im != null && im.hasDisplayName() ? im.displayName()
+                : net.kyori.adventure.text.Component.translatable(item.getType().translationKey(), net.kyori.adventure.text.format.NamedTextColor.WHITE)));
+        lore.addAll(Msg.lore("", "&c보낸 아이템은 되돌릴 수 없습니다.", "&c거래 사기 · 계정 도용에 주의하세요."));
+        var meta = warn.getItemMeta();
+        meta.lore(lore);
+        warn.setItemMeta(meta);
+        g.set(4, warn);
         g.set(13, item);
-        g.set(11, It.of(org.bukkit.Material.LIME_CONCRETE).name("&a&l보내기").lore("&7이 아이템을 &e" + Msg.esc(name) + "&7님에게 보냅니다.").build(), e -> {
+        g.set(11, It.of(org.bukkit.Material.LIME_CONCRETE).name("&a&l보내기").lore("&7이 아이템을 " + nick + "&7님에게 보냅니다.").build(), e -> {
             p.closeInventory();
             if (!item.equals(p.getInventory().getItemInMainHand())) {   // 확인 창을 띄운 뒤 손의 아이템이 바뀜
                 Msg.send(p, "&c[📬] 손에 든 아이템이 바뀌어 보내지 않았습니다. 다시 시도해 주세요.");
                 return;
             }
-            deliver(p, t, name);
+            go.run();
         });
         g.set(15, It.of(org.bukkit.Material.RED_CONCRETE).name("&c&l취소").lore("&7보내지 않습니다.").build(), e -> {
             p.closeInventory();
-            Msg.send(p, "&7[📬] 메일 보내기를 취소했습니다.");
+            Msg.send(p, "&7[📬] 보내기를 취소했습니다.");
         });
         g.fill().open(p);
         Msg.sound(p, "block.note_block.bass", 1f, 0.5f);
