@@ -731,7 +731,7 @@ public class RankingModule extends Module {
         Msg.broadcast("&6[주간 순위] &f지난주 " + weekTag(c) + " &f: " + nickName(d.nickColor, e.name(), "&f") + " &7(" + fmt(c, value) + ")");
         Player online = Bukkit.getPlayer(e.id());
         if (online != null) {
-            Msg.send(online, "&e7일 동안 쓸 수 있는 칭호 " + weekTag(c) + " &e을(를) 받았습니다! &8(프로필 → 칭호)");
+            Msg.send(online, "&e7일 동안 쓸 수 있는 칭호를 받았습니다! " + weekTag(c) + " &8(프로필 → 칭호)");
             Msg.sound(online, "ui.toast.challenge_complete", 0.8f, 1.2f);
         }
     }

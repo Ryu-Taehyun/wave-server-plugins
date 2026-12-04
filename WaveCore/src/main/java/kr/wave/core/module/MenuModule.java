@@ -537,7 +537,8 @@ public class MenuModule extends Module {
             boolean active = key.equals(d.activeTitle);
             boolean week = RankingModule.isWeekly(key);
             g.set(slots[n++], toggleIcon(week ? Material.CLOCK : Material.GOLD_INGOT, Material.GOLD_INGOT, text, true, active,
-                    preview(key, text, p), week ? "주간 순위 1위 보상 (" + kr.wave.core.util.Dur.left(RankingModule.weekUntil(key)) + " 남음)" : "시즌 순위 TOP 10 보상"), e -> {
+                    preview(key, text, p) + (week ? "%nl%%nl%&7남은 기간 : &f" + kr.wave.core.util.Dur.left(RankingModule.weekUntil(key)) + " &8(주간 순위 1위 보상)" : ""),
+                    week ? "주간 순위 1위 보상" : "시즌 순위 TOP 10 보상"), e -> {
                 plugin.module(RankingModule.class).expireTitles(p);
                 if (!d.titles.contains(key)) {
                     Msg.send(p, "&c[!] 기간이 끝난 칭호입니다.");
