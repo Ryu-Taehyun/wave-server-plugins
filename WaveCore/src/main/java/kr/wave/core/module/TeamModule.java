@@ -609,7 +609,7 @@ public class TeamModule extends Module {
         g.teams.put(name, t);
         plugin.store().saveGlobal();
         header(p);
-        Msg.send(p, "        &7팀 " + Msg.esc(t.display) + "이(가) 생성되었습니다.");
+        Msg.send(p, "        &7팀 " + Msg.esc(t.display) + "&7" + Msg.josa(t.display, "이/가") + " 생성되었습니다.");
         Msg.send(p, "");
         Msg.send(p, "      &7유저들과 함께 팀을 성장시켜 보세요!");
         Msg.send(p, "");
@@ -739,7 +739,7 @@ public class TeamModule extends Module {
         boolean up = rank(to) < rank(role(t, target));
         t.members.put(target, to);
         plugin.store().saveGlobal();
-        notifyTeam(t, (up ? "&a[팀] " : "&6[팀] ") + "&f" + Bukkit.getOfflinePlayer(target).getName() + "&7님이 " + roleTag(to) + "&7(으)로 " + (up ? "승급" : "강등") + "되었습니다.");
+        notifyTeam(t, (up ? "&a[팀] " : "&6[팀] ") + "&f" + Bukkit.getOfflinePlayer(target).getName() + "&7님이 " + roleTag(to) + "&7" + Msg.josa(roleTag(to), "으로/로") + " " + (up ? "승급" : "강등") + "되었습니다.");
     }
 
     private void transfer(Player p, GlobalData.Team t, UUID to) {
@@ -879,6 +879,6 @@ public class TeamModule extends Module {
         It.takeOneFromHand(p);
         t.display = code + Msg.plainOf(t.display);
         plugin.store().saveGlobal();
-        Msg.send(p, "&a적용되었습니다!");
+        Msg.send(p, "&e[!] &7팀 색상 - " + Msg.esc(t.display) + " &a적용&7되었습니다.");
     }
 }

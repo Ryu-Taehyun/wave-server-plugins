@@ -745,6 +745,19 @@ public class WaveTest {
         assertNull(d1.activeTitle);
     }
 
+    @Test
+    void koreanJosa() {
+        assertEquals("를", Msg.josa("<b>[✦] 파멸의 지배자</b>", "을/를"));
+        assertEquals("을", Msg.josa("&f초승달의 서약", "을/를"));
+        assertEquals("이", Msg.josa("레벨 1", "이/가"));
+        assertEquals("가", Msg.josa("2", "이/가"));
+        assertEquals("로", Msg.josa("[🌙] 서약 (Prologue)", "으로/로"));
+        assertEquals("로", Msg.josa("마스터", "으로/로"));
+        assertEquals("으로", Msg.josa("부팀장", "으로/로"));
+        assertEquals("로", Msg.josa("일반 팀원(멤버)", "으로/로"));
+        assertEquals("은", Msg.josa("심해 왕궁", "은/는"));
+    }
+
     private static String drain(PlayerMock p) {
         StringBuilder sb = new StringBuilder();
         net.kyori.adventure.text.Component c;

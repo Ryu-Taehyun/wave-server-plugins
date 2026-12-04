@@ -68,7 +68,7 @@ public class LevelModule extends Module {
             if (d.exp < need) return;
             d.exp -= need;
             d.level++;
-            Fanfare.tell(p, "#BEFA4F:#00C8FF", "LEVEL UP", "&f레벨 &e" + d.level, "&f축하합니다! 레벨 &e" + d.level + "&f 이(가) 되었습니다.", "&7우편함으로 레벨업 보상이 지급되었습니다.");
+            Fanfare.tell(p, "#BEFA4F:#00C8FF", "LEVEL UP", "&f레벨 &e" + d.level, "&f축하합니다! 레벨 &e" + d.level + "&f" + Msg.josa(String.valueOf(d.level), "이/가") + " 되었습니다.", "&7우편함으로 레벨업 보상이 지급되었습니다.");
             ItemStack reward = reward(d.level, true);
             if (reward != null) plugin.module(MailModule.class).send(p.getUniqueId(), reward);
         }

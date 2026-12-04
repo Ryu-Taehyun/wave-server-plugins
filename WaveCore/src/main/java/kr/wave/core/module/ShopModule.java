@@ -406,7 +406,7 @@ public class ShopModule extends Module {
                 int have = 0;
                 for (ItemStack it : p.getInventory().getStorageContents()) if (it != null && it.isSimilar(new ItemStack(m))) have += it.getAmount();
                 if (have < 1) {
-                    Msg.send(p, "§c[❌] 인벤토리에 " + name + "이(가) 없습니다!");
+                    Msg.send(p, "§c[❌] 인벤토리에 " + name + Msg.josa(name, "이/가") + " 없습니다!");
                     Msg.sound(p, "entity.villager.no", 0.5f, 1);
                     return;
                 }

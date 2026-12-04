@@ -99,7 +99,7 @@ public class NewbieModule extends Module {
             d.crownOwned = true;
             d.crownKill = true;
             plugin.store().save(d);
-            Msg.send(p, "&6[👑] &f크라운 처치 알림 표식이 적용되었습니다. &7(프로필 설정에서 켜고 끌 수 있습니다)");
+            Msg.send(p, "&e[!] &7크라운 처치 알림 표식이 &a적용&7되었습니다. &8(프로필 설정에서 켜고 끌 수 있습니다)");
             Msg.soundAt(p.getLocation(), "entity.player.levelup", 1, 2);
             // 머리 위 황금 왕관
             Location top = p.getLocation().add(0, 2.3, 0);

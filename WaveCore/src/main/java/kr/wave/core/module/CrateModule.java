@@ -569,7 +569,7 @@ public class CrateModule extends Module {
             return;
         }
         if (c.wildOnly && !inWorld(p, "wild")) {
-            Msg.send(p, "&c" + Msg.plainOf(c.name) + " &c은(는) 야생에서만 열 수 있습니다.");
+            Msg.send(p, "&c" + Msg.plainOf(c.name) + Msg.josa(c.name, "은/는") + " 야생에서만 열 수 있습니다.");
             Gui.denySound(p);
             return;
         }
@@ -714,7 +714,7 @@ public class CrateModule extends Module {
         if (s.wins.size() == 1) {
             Prize win = s.wins.get(0);
             String prizeName = Items.describeShort(win.display);
-            Msg.send(p, "&a[상자] " + c.name + " &f에서 " + prizeName + " &f을(를) 획득했습니다!");
+            Msg.send(p, "&a[상자] " + c.name + "&f에서 " + prizeName + "&f" + Msg.josa(prizeName, "을/를") + " 획득했습니다!");
         } else {
             Msg.send(p, "&a[상자] " + c.name + " &f" + s.wins.size() + "회 결과:");
             Map<String, Integer> count = new LinkedHashMap<>();

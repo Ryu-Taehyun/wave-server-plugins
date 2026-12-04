@@ -241,4 +241,23 @@ public final class Msg {
     public static String num(long n) {
         return String.format("%,d", n);
     }
+
+    /**
+     * 앞 글자(색 코드 포함 가능)에 맞는 조사. pair: "을/를", "이/가", "은/는", "과/와", "으로/로"
+     * 예: josa("[✦] 파멸의 지배자", "을/를") = "를". 마지막 글자가 한글 · 숫자 · 영문이 아니면 그 앞 글자로 판단
+     */
+    public static String josa(String text, String pair) {
+        String[] ab = pair.split("/");
+        String t = plainOf(text);
+        int i = t.length() - 1;
+        while (i >= 0 && !Character.isLetterOrDigit(t.charAt(i))) i--;
+        if (i < 0) return ab[1];
+        char c = t.charAt(i);
+        int fin;   // 받침: 0 없음, 8 ㄹ, 그 밖 > 0
+        if (c >= 0xAC00 && c <= 0xD7A3) fin = (c - 0xAC00) % 28;
+        else if (c >= '0' && c <= '9') fin = "0136781".indexOf(c) >= 0 ? (c == '1' || c == '7' || c == '8' ? 8 : 1) : 0;   // 영 일 삼 육 칠 팔
+        else fin = "lL".indexOf(c) >= 0 ? 8 : "mMnNrR".indexOf(c) >= 0 ? 1 : 0;
+        if (ab[0].equals("으로")) return fin == 0 || fin == 8 ? ab[1] : ab[0];
+        return fin == 0 ? ab[1] : ab[0];
+    }
 }

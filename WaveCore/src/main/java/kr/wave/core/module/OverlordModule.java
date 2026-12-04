@@ -171,7 +171,7 @@ public class OverlordModule extends Module {
             }
         }
         plugin.store().save(d);
-        Msg.send(p, "<gradient:#FFF176:#FFB732><b>[👑 OVER LORD]</b></gradient> &f★" + st.n() + " 보상 " + st.name() + " &f을(를) 수령했습니다!");
+        Msg.send(p, "<gradient:#FFF176:#FFB732><b>[👑 OVER LORD]</b></gradient> &f★" + st.n() + " 보상 " + st.name() + " &f" + Msg.josa(st.name(), "을/를") + " 수령했습니다!");
         Msg.sound(p, "ui.toast.challenge_complete", 0.8f, 1.2f);
         Fx.burst(p.getLocation().add(0, 1.2, 0), Particle.TOTEM_OF_UNDYING, 50, 0.4);
         Fx.ring(p.getLocation().add(0, 2.2, 0), 0.6, 20, Fx.rgb(0xFFB732), 1.2f);
@@ -226,7 +226,7 @@ public class OverlordModule extends Module {
                 ItemStack got = opt.get();
                 It.give(p, got);
                 p.closeInventory();
-                Msg.send(p, "<color:#FFF9C8><b>[👑]</b></color> &f" + Items.describeShort(got) + " &f(으)로 교환했습니다!");
+                Msg.send(p, "<color:#FFF9C8><b>[👑]</b></color> &f" + Items.describeShort(got) + " &f" + Msg.josa(Items.describeShort(got), "으로/로") + " 교환했습니다!");
                 BossModule boss = plugin.module(BossModule.class);
                 CollectionModule col = plugin.module(CollectionModule.class);
                 String how = "&e" + p.getName() + " &f님이 <gradient:#FFF176:#FFB732>전설의 무기 교환권</gradient>&f으로";   // 공지 대상(클레이모어 · 프로스트 · 초승달)은 전설의 무기 교환권에만 있음

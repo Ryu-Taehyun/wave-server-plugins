@@ -626,7 +626,7 @@ public class CollectionModule extends Module {
                 p.getInventory().setItem(slot, target);
                 It.takeOneFromHand(p);
                 p.closeInventory();
-                Msg.send(p, "&a적용되었습니다!");
+                Msg.send(p, "&e[!] &7파멸자의 봉인된 정수가 " + Msg.esc(Msg.name(target)) + "&7에 &a적용&7되었습니다.");
                 Msg.soundAt(p.getLocation(), "block.enchantment_table.use", 1, 1);
                 // 파멸의 정수 주입: 붉은 나선 + 화염
                 Fx.helix(p, Fx.rgb(0xFF0000), Fx.rgb(0x530427), 0.8, 2.4, 30);

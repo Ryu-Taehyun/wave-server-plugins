@@ -524,7 +524,7 @@ public class CoreModule extends Module {
                 applyTitle(p, t[1]);
                 d.titles.add(t[2]);
                 d.activeTitle = t[2];
-                Msg.send(p, "&a적용되었습니다!");
+                Msg.send(p, "&e[!] &7칭호 " + t[1].replace("\"", "") + " &a적용&7되었습니다.");
                 plugin.store().save(d);
                 titleFx(p);
                 return;
@@ -544,7 +544,7 @@ public class CoreModule extends Module {
                 applyTitle(p, t[1]);
                 d.titles.add(t[2]);
                 d.activeTitle = t[2];
-                Msg.send(p, "&a적용되었습니다!");
+                Msg.send(p, "&e[!] &7칭호 " + t[1].replace("\"", "") + " &a적용&7되었습니다.");
                 plugin.store().save(d);
                 titleFx(p);
                 return;
