@@ -209,7 +209,7 @@ public class CoreModule extends Module {
         if (first) firstJoin(p, d, e);
 
         // 탭 이름
-        p.playerListName(Msg.c(plugin.hooks().prefix(p) + " &7- " + nickName(d.nickColor, p.getName(), "&f") + RankingModule.nameTail(d)));
+        p.playerListName(Msg.c(RankingModule.nameHead(d) + plugin.hooks().prefix(p) + " &7- " + nickName(d.nickColor, p.getName(), "&f") + RankingModule.nameTail(d)));
 
         // 타이틀 애니메이션 "Wave Online" + 물결 파티클
         String text = "Wave Online";
@@ -259,7 +259,7 @@ public class CoreModule extends Module {
     public String titledName(Player p, PlayerData d) {
         RankingModule rk = plugin.module(RankingModule.class);
         boolean special = rk != null && !rk.resolveJoin(p).equals("basic");
-        return basicJoinTitle(p, d) + (special ? " <dark_gray>|</dark_gray> " : " &7- ") + nickName(d.nickColor, p.getName(), "&f") + RankingModule.nameTail(d);
+        return RankingModule.nameHead(d) + basicJoinTitle(p, d) + (special ? " <dark_gray>|</dark_gray> " : " &7- ") + nickName(d.nickColor, p.getName(), "&f") + RankingModule.nameTail(d);
     }
 
     /** 기본 입장 메시지의 칭호: 지금 다는 칭호(채팅 접두사), 없으면 랭크 */
@@ -403,8 +403,8 @@ public class CoreModule extends Module {
         }
         String prefix = plugin.hooks().prefix(p);
         String head = team != null
-                ? channel + "&f" + Msg.esc(team.display) + " &7| " + prefix + " &7- %name%" + RankingModule.nameTail(d) + " &f: "
-                : channel + prefix + " &7- %name%" + RankingModule.nameTail(d) + " &f: ";
+                ? channel + RankingModule.nameHead(d) + "&f" + Msg.esc(team.display) + " &7| " + prefix + " &7- %name%" + RankingModule.nameTail(d) + " &f: "
+                : channel + RankingModule.nameHead(d) + prefix + " &7- %name%" + RankingModule.nameTail(d) + " &f: ";
         // [item] [inv] [ec] 등을 아이템 · 보기 링크로 (ShareModule)
         ShareModule share = plugin.module(ShareModule.class);
         if (share != null) message = share.render(p, Msg.plain(message));
@@ -473,7 +473,7 @@ public class CoreModule extends Module {
 
     private void setNick(CommandSender s, Player t, PlayerData d, String prefix, int c, String code, String label) {
         d.nickColor = c;
-        t.playerListName(Msg.c(prefix + " " + nickName(c, t.getName(), code) + RankingModule.nameTail(d)));
+        t.playerListName(Msg.c(RankingModule.nameHead(d) + prefix + " " + nickName(c, t.getName(), code) + RankingModule.nameTail(d)));
         Msg.send(s, "&a[System] &7플레이어 &f" + t.getName() + "&7 의 닉네임 색상이 " + label + "&7 로 설정되었습니다.");
     }
 
@@ -489,7 +489,7 @@ public class CoreModule extends Module {
         };
         if (color == 0) console("tab player " + p.getName() + " customtabname ");
         else console("tab player " + p.getName() + " customtabname " + tabName);
-        p.playerListName(Msg.c(plugin.hooks().prefix(p) + " &7- " + nickName(color, p.getName(), "&f") + RankingModule.nameTail(d)));
+        p.playerListName(Msg.c(RankingModule.nameHead(d) + plugin.hooks().prefix(p) + " &7- " + nickName(color, p.getName(), "&f") + RankingModule.nameTail(d)));
         console("tab player " + p.getName() + " tagprefix %luckperms_prefix% &7- " + (color == 5 ? "&#FFD54F" : color == 6 ? "&#7FDDFB" : code));
         plugin.store().save(d);
     }
@@ -1169,7 +1169,7 @@ public class CoreModule extends Module {
         GlobalData.Team team = global().teamOf(t.getUniqueId());
         Gui g = new Gui(1, "&8&l유저 정보");
         g.set(0, It.of(Material.PLAYER_HEAD).skull(t).name("&e" + t.getName())
-                .lore("&7레벨 : &e" + d.level + "%nl%&7소속된 팀 : " + (team == null ? "&c없음" : Msg.esc(team.display)) + "%nl%&7플레이어 랭크 : " + plugin.hooks().prefix(t)).build());
+                .lore("&7레벨 : &e" + d.level + "%nl%&7소속된 팀 : " + (team == null ? "&c없음" : Msg.esc(team.display)) + "%nl%&7플레이어 랭크 : " + ProfileModule.rankLabel(d)).build());
         g.set(1, It.pane(Material.BLACK_STAINED_GLASS_PANE, " "));
         g.set(7, It.pane(Material.BLACK_STAINED_GLASS_PANE, " "));
         g.set(2, clone(t.getInventory().getHelmet()));

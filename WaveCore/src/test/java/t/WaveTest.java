@@ -4258,7 +4258,12 @@ public class WaveTest {
         drain(lord);
         chatAndWait(lord, "안녕");
         String said = drain(lord);
-        assertTrue(said.contains("Lord2 a : 안녕"), "채팅도 이름 맨 끝에 난독화 글자: " + said);
+        assertTrue(said.contains("a  - Lord2 a : 안녕"), "채팅: 줄 맨 앞과 이름 맨 끝에 난독화 글자: " + said);
+        // 메뉴 머리의 "랭크" 는 칭호가 아니라 랭크
+        lord.performCommand("메뉴");
+        String head = String.join("\n", lord.getOpenInventory().getTopInventory().getItem(19).getItemMeta().lore().stream().map(Msg::plain).toList());
+        assertTrue(head.contains("랭크 : " + Msg.plainOf(kr.wave.core.module.ProfileModule.rankLabel(d))) && !head.contains("제왕"), head);
+        lord.closeInventory();
         // 4~10위 순위 칭호는 기본 줄
         d.activeTitle = rk5;
         String r5 = joinLine(lord);
@@ -4439,7 +4444,7 @@ public class WaveTest {
         assertEquals("S1", season);
         String tkey = kr.wave.core.module.RankingModule.titleKey(season, kr.wave.core.module.RankingModule.Cat.MONEY, 1);
         assertTrue(top.titles.contains(tkey), top.titles.toString());
-        assertEquals("a [👑] S1 부의 제왕 1위", Msg.plainOf(kr.wave.core.module.RankingModule.titleText(tkey)));
+        assertEquals("[👑] S1 부의 제왕 1위", Msg.plainOf(kr.wave.core.module.RankingModule.titleText(tkey)));
         assertEquals("[★] S1 킬의 제왕 4위", Msg.plainOf(kr.wave.core.module.RankingModule.titleText(kr.wave.core.module.RankingModule.titleKey("S1", kr.wave.core.module.RankingModule.Cat.KILLS, 4))));
         assertTrue(plugin.store().get(ps.get(5)).titles.stream().anyMatch(tk -> Msg.plainOf(String.valueOf(kr.wave.core.module.RankingModule.titleText(tk))).contains("S1 부의 제왕 7위")));
         PlayerMock champ = ps.get(11);

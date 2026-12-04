@@ -75,7 +75,7 @@ public class MenuModule extends Module {
         PlayerData d = data(p);
         GlobalData.Team team = global().teamOf(p.getUniqueId());
         return It.of(Material.PLAYER_HEAD).skull(p).name("&e" + p.getName())
-                .lore("&7랭크 : " + plugin.hooks().prefix(p) + "%nl%&7소속된 팀 : " + (team == null ? "&c없음" : Msg.esc(team.display))
+                .lore("&7랭크 : " + ProfileModule.rankLabel(d) + "%nl%&7소속된 팀 : " + (team == null ? "&c없음" : Msg.esc(team.display))
                         + "%nl%&7레벨 : &e" + d.level
                         + "%nl%&7보유 중인 캐시 : &e" + Msg.num(d.money) + "원%nl%&7보유 중인 유료 캐시 : &6" + Msg.num(d.exMoney) + "원").build();
     }
@@ -501,8 +501,8 @@ public class MenuModule extends Module {
     private static final String JOIN_NOTE = "%nl%%nl%&6특수 기능 &7- 전용 입장 메시지%nl%&7이 칭호를 달고 접속하면 모두에게 특별한 입장 메시지가 보입니다.";
 
     private static String preview(String key, String text, Player p) {
-        String tail = key.startsWith("rank|") && key.endsWith("|1") && !RankingModule.isWeekly(key) ? RankingModule.obfTail(RankingModule.Cat.of(key.split("\\|")[2])) : "";
-        return "&7미리보기 : " + text + " &7- &f" + p.getName() + tail + (RankingModule.joinTitle(key) ? JOIN_NOTE : "");
+        RankingModule.Cat c = RankingModule.firstPlace(key);
+        return "&7미리보기 : " + (c == null ? "" : RankingModule.obfHead(c)) + text + " &7- &f" + p.getName() + (c == null ? "" : RankingModule.obfTail(c)) + (RankingModule.joinTitle(key) ? JOIN_NOTE : "");
     }
 
     private void titles(Player p) {
