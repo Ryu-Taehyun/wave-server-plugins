@@ -105,7 +105,6 @@ public class RankingModule extends Module {
 
     private final Map<UUID, Entry> entries = new ConcurrentHashMap<>();
     private final Map<Cat, List<Entry>> sorted = new EnumMap<>(Cat.class);
-    private final Map<String, Long> recentKill = new HashMap<>();
     private final Map<String, Long> confirm = new HashMap<>();
     private boolean dirty;
     private int tick;
@@ -259,7 +258,7 @@ public class RankingModule extends Module {
         put(data(e.getPlayer()));
     }
 
-    /** 처치 수: 같은 상대를 10분 안에 다시 처치한 것은 세지 않음. 같은 곳(부계정) 끼리는 ranking.count-same-ip 가 false 면 안 셈 (업적은 늘 안 셈) */
+    /** 처치 수: 처치할 때마다 셈. 같은 곳(부계정) 끼리는 ranking.count-same-ip 가 false 면 안 셈 (업적은 늘 안 셈) */
     @EventHandler(priority = EventPriority.MONITOR)
     public void onKill(PlayerDeathEvent e) {
         Player victim = e.getEntity();
@@ -271,15 +270,6 @@ public class RankingModule extends Module {
             Msg.actionBar(killer, "&7같은 곳(IP)에서 접속한 계정 처치는 처치 순위에 들어가지 않습니다.");
             return;
         }
-        String key = killer.getUniqueId() + ">" + victim.getUniqueId();
-        long now = System.currentTimeMillis();
-        Long last = recentKill.get(key);
-        if (last != null && now - last < 10 * 60_000L) {
-            Msg.actionBar(killer, "&7같은 상대를 10분 안에 다시 처치하면 처치 순위에 들어가지 않습니다.");
-            return;
-        }
-        recentKill.put(key, now);
-        if (recentKill.size() > 5000) recentKill.values().removeIf(t -> now - t > 10 * 60_000L);
         PlayerData d = data(killer);
         d.kills++;
         plugin.store().saveAuto(d);

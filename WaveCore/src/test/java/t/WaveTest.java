@@ -4386,25 +4386,25 @@ public class WaveTest {
         click(ps.get(0), 5, ClickType.LEFT);
         server.getScheduler().performTicks(2);
         assertTrue(title(ps.get(0)).contains("결투"));
-        // 처치 수: 다른 곳끼리만, 같은 상대 10분 안 반복은 1번
+        // 처치 수: 같은 상대를 바로 다시 처치해도 셈
         PlayerMock k = ps.get(0), v = ps.get(1);
         for (int i = 0; i < 2; i++) {
             v.setKiller(k);
             server.getPluginManager().callEvent(new org.bukkit.event.entity.PlayerDeathEvent(v, org.bukkit.damage.DamageSource.builder(org.bukkit.damage.DamageType.PLAYER_ATTACK).withCausingEntity(k).withDirectEntity(k).build(), new java.util.ArrayList<>(), 0, null));
         }
-        assertEquals(1, plugin.store().get(k).kills);
+        assertEquals(2, plugin.store().get(k).kills);
         assertTrue(rm.rankOf(kr.wave.core.module.RankingModule.Cat.KILLS, k.getUniqueId()) > 0, "처치 순위에 바로 반영");
         PlayerMock twin = joinFrom("Twin", "10.1.1.1");   // R1 과 같은 곳
         server.getScheduler().performTicks(2);
         twin.setKiller(k);
         server.getPluginManager().callEvent(new org.bukkit.event.entity.PlayerDeathEvent(twin, org.bukkit.damage.DamageSource.builder(org.bukkit.damage.DamageType.PLAYER_ATTACK).withCausingEntity(k).withDirectEntity(k).build(), new java.util.ArrayList<>(), 0, null));
-        assertEquals(2, plugin.store().get(k).kills, "같은 곳(부계정) 처치도 셈 (ranking.count-same-ip 기본 true)");
+        assertEquals(3, plugin.store().get(k).kills, "같은 곳(부계정) 처치도 셈 (ranking.count-same-ip 기본 true)");
         plugin.getConfig().set("ranking.count-same-ip", false);
         PlayerMock twin2 = joinFrom("Twin2", "10.1.1.1");
         server.getScheduler().performTicks(2);
         twin2.setKiller(k);
         server.getPluginManager().callEvent(new org.bukkit.event.entity.PlayerDeathEvent(twin2, org.bukkit.damage.DamageSource.builder(org.bukkit.damage.DamageType.PLAYER_ATTACK).withCausingEntity(k).withDirectEntity(k).build(), new java.util.ArrayList<>(), 0, null));
-        assertEquals(2, plugin.store().get(k).kills, "false 면 같은 곳 처치는 세지 않음");
+        assertEquals(3, plugin.store().get(k).kills, "false 면 같은 곳 처치는 세지 않음");
         plugin.getConfig().set("ranking.count-same-ip", true);
         // TOP 10 입장 메시지
         // 순위 칭호를 단 사람만 (칭호 특수 기능)
