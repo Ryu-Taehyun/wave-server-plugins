@@ -4356,6 +4356,11 @@ public class WaveTest {
         for (int i = 0; i < 12; i++) plugin.store().get(ps.get(i)).money = (i + 1) * 10_000L;   // R12 가 1위
         plugin.store().get(admin).money = 999_999_999L;   // 제외 목록
         var rm = plugin.module(kr.wave.core.module.RankingModule.class);
+        ps.get(0).performCommand("메뉴");
+        click(ps.get(0), 28, ClickType.LEFT);   // 메뉴의 랭킹 버튼
+        server.getScheduler().performTicks(2);
+        assertTrue(title(ps.get(0)).contains("순위 · "), "메뉴에서 랭킹 열림: " + title(ps.get(0)));
+        ps.get(0).closeInventory();
         assertTrue(ps.get(0).performCommand("순위 돈"));
         assertTrue(title(ps.get(0)).contains("순위 · 돈"), title(ps.get(0)));
         var inv = ps.get(0).getOpenInventory().getTopInventory();

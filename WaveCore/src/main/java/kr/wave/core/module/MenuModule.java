@@ -91,6 +91,9 @@ public class MenuModule extends Module {
         Gui g = new Gui(5, "&8&l서버 메뉴");
         // 왼쪽 한 칸에 내 머리, 오른쪽(3~8열)에 나머지 버튼을 차례로 모음
         g.set(MENU_HEAD, infoHead(p));
+        // 오른쪽 18칸이 다 차서 내 머리 아래에 둠
+        g.set(MENU_HEAD + 9, It.of(Material.BEACON).name("<b><gradient:#FFE259:#FFA751><italic:false>랭킹</gradient></b>")
+                .lore("&8경쟁%nl%&7부의 제왕 · 킬의 제왕 · 결투의 제왕 순위와%nl%&7주간 1위를 확인합니다.").build(), e -> run(p, "순위"));
         java.util.function.IntSupplier next = new java.util.function.IntSupplier() {
             int i;
             @Override
