@@ -258,7 +258,7 @@ public class CoreModule extends Module {
         if (any) Msg.sound(p, "block.note_block.chime", 0.6f, 1.6f);
     }
 
-    /** 칭호 + 닉네임. 입장 메시지 특수 기능이 있는 칭호(순위 · OVER LORD · Ultimate)는 " | ", 나머지는 " - " */
+    /** 칭호 + 닉네임. 입장 메시지 특수 기능이 있는 칭호(순위 1~3위 · OVER LORD · Ultimate)는 " | ", 나머지는 " - " */
     public String titledName(Player p, PlayerData d) {
         RankingModule rk = plugin.module(RankingModule.class);
         boolean special = rk != null && !rk.resolveJoin(p).equals("basic");

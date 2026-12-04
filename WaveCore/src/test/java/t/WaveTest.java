@@ -3992,6 +3992,8 @@ public class WaveTest {
         d.titles.add("supreme");
         String rk = kr.wave.core.module.RankingModule.titleKey("S1", kr.wave.core.module.RankingModule.Cat.MONEY, 1);
         d.titles.add(rk);
+        String rk5 = kr.wave.core.module.RankingModule.titleKey("S1", kr.wave.core.module.RankingModule.Cat.KILLS, 5);
+        d.titles.add(rk5);
         // 프로필에 입장 메시지 설정은 없음
         assertTrue(lord.performCommand("메뉴"));
         click(lord, 22, ClickType.LEFT);
@@ -4010,7 +4012,7 @@ public class WaveTest {
             if (sp) special++;
             if (Msg.name(it).contains("Supreme")) assertFalse(sp, "랭크 칭호는 특수 기능 없음");
         }
-        assertEquals(2, special, "OVER LORD · 순위 칭호");
+        assertEquals(2, special, "OVER LORD · 순위 1위 칭호 (5위 칭호는 없음)");
         // 칭호 없음 / 일반 칭호: 기본 줄 ( - )
         String none = joinLine(lord);
         assertTrue(none.contains(" - Lord2 님이 접속했습니다.") && !none.contains(" | "), none);
@@ -4025,6 +4027,11 @@ public class WaveTest {
         d.activeTitle = rk;
         String rl = joinLine(lord);
         assertTrue(rl.contains("[👑] S1 부의 제왕 1위 | Lord2 님이 접속했습니다."), rl);
+        // 4~10위 순위 칭호는 기본 줄
+        d.activeTitle = rk5;
+        String r5 = joinLine(lord);
+        assertTrue(r5.contains(" - Lord2 님이 접속했습니다.") && !r5.contains(" | "), r5);
+        d.activeTitle = rk;
         // 가지지 않은 칭호 키면 기본
         d.titles.remove(rk);
         assertTrue(joinLine(lord).contains(" - Lord2 님이 접속했습니다."));
@@ -4167,7 +4174,7 @@ public class WaveTest {
         String bt = String.join("", boldTexts);
         assertTrue(bt.contains("부의") && !bt.contains("NAMEX") && !bt.contains("접속"), "굵은 글자: " + bt);
         String join7 = joinLine(ps.get(5));
-        assertTrue(join7.contains("[★] S1 부의 제왕 7위 | R6 님이 접속했습니다."), join7);
+        assertTrue(join7.contains(" - R6 님이 접속했습니다.") && !join7.contains("7위"), "4~10위 칭호는 특수 기능 없음 (기본 줄): " + join7);
         plugin.store().get(ps.get(11)).activeTitle = null;   // 아래에서 칭호 창으로 다시 달아 봄
         plugin.store().get(ps.get(5)).activeTitle = null;
         // 보상: 미리보기 -> 확인

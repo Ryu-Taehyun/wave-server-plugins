@@ -485,7 +485,7 @@ public class MenuModule extends Module {
         return null;
     }
 
-    /** 칭호 특수 기능 설명 (순위 · OVER LORD · Ultimate 칭호) */
+    /** 칭호 특수 기능 설명 (순위 1~3위 · OVER LORD · Ultimate 칭호) */
     private static final String JOIN_NOTE = "%nl%%nl%&6특수 기능 &7- 전용 입장 메시지%nl%&7이 칭호를 달고 접속하면 모두에게 특별한 입장 메시지가 보입니다.";
 
     private static String preview(String key, String text, Player p) {

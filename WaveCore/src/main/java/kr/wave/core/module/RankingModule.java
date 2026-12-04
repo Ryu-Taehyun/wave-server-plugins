@@ -39,7 +39,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * 순위 (돈 · 처치), 1~200위.
  * - /순위 [돈|처치] : 순위 창
- * - TOP 10 : 시즌이 끝나면 순위가 새겨진 트로피 + 순위 칭호(달면 입장 메시지) + 보상(config ranking.rewards)
+ * - TOP 10 : 시즌이 끝나면 순위가 새겨진 트로피 + 순위 칭호(1~3위는 달면 입장 메시지) + 보상(config ranking.rewards)
  * - /순위 보상 [확인] : 지금 순위로 TOP 10 보상 지급 (관리자). 시즌 초기화 때는 자동 (ranking.reward-on-season-reset)
  * 계산은 ranking.yml 의 요약 값으로 하고, 접속 중인 사람은 ranking.update-seconds 마다 갱신합니다.
  */
@@ -309,13 +309,15 @@ public class RankingModule extends Module {
         if (a == null || !d.titles.contains(a)) return "basic";
         if (a.equals("ultimate") && d.ranks.contains("ultimate")) return "ultimate";
         if (a.equals("overlord")) return "overlord";
-        if (titleText(a) != null && plugin.getConfig().getBoolean("ranking.join-message", true)) return "ranking";
+        if (joinTitle(a) && plugin.getConfig().getBoolean("ranking.join-message", true)) return "ranking";
         return "basic";
     }
 
-    /** 입장 메시지 특수 기능이 있는 칭호인지 (칭호 창 설명용) */
+    /** 입장 메시지 특수 기능이 있는 칭호인지: Ultimate · OVER LORD · 순위 칭호 1~3위 */
     public static boolean joinTitle(String key) {
-        return key.equals("ultimate") || key.equals("overlord") || titleText(key) != null;
+        if (key.equals("ultimate") || key.equals("overlord")) return true;
+        if (titleText(key) == null) return false;
+        return Integer.parseInt(key.substring(key.lastIndexOf('|') + 1)) <= 3;   // titleText 가 숫자인지 확인함
     }
 
     /** 순위 입장 메시지: 기본 입장 줄을 바꿔 씀 (한 줄만) */
