@@ -4258,7 +4258,7 @@ public class WaveTest {
         drain(lord);
         chatAndWait(lord, "안녕");
         String said = drain(lord);
-        assertTrue(said.contains("a  - Lord2 a : 안녕"), "채팅: 줄 맨 앞과 이름 맨 끝에 난독화 글자: " + said);
+        assertTrue(said.contains(" - Lord2 : 안녕") && !said.contains("a  - "), "채팅에는 난독화 글자 없음 (입장 메시지만): " + said);
         // 메뉴 머리의 "랭크" 는 칭호가 아니라 랭크
         lord.performCommand("메뉴");
         String head = String.join("\n", lord.getOpenInventory().getTopInventory().getItem(19).getItemMeta().lore().stream().map(Msg::plain).toList());

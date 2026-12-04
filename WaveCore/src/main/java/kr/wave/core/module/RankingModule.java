@@ -315,7 +315,7 @@ public class RankingModule extends Module {
         return Module.joinLine((r == 1 ? obfHead(c) : "") + joinTag(c, r, season), "%name%" + (r == 1 ? obfTail(c) : ""), tail);
     }
 
-    /* 시즌 순위 1위: "칭호 + 이름" 줄 맨 앞과 맨 끝에 난독화 글자 (칭호 글자 자체에는 넣지 않음) */
+    /* 시즌 순위 1위 입장 메시지: 줄 맨 앞과 이름 맨 끝에 난독화 글자 (칭호 글자 자체에는 넣지 않음) */
     public static String obfHead(Cat c) {
         return "<b><color:" + titleColors(c, 1).split(":")[0] + "><obf>a</obf></color></b> ";
     }
@@ -323,28 +323,6 @@ public class RankingModule extends Module {
     public static String obfTail(Cat c) {
         String[] cols = titleColors(c, 1).split(":");
         return " <b><color:" + cols[cols.length - 1] + "><obf>a</obf></color></b>";
-    }
-
-    /** 시즌 순위 1위 칭호 키의 분야, 아니면 null */
-    public static Cat firstPlace(String k) {
-        if (k == null || isWeekly(k) || titleText(k) == null || !k.endsWith("|1")) return null;
-        return Cat.of(k.split("\\|")[2]);
-    }
-
-    private static Cat firstPlace(PlayerData d) {
-        return d == null || d.activeTitle == null || !d.titles.contains(d.activeTitle) ? null : firstPlace(d.activeTitle);
-    }
-
-    /** 지금 1위 칭호를 달고 있으면 칭호 앞에 붙일 난독화 글자, 아니면 "" */
-    public static String nameHead(PlayerData d) {
-        Cat c = firstPlace(d);
-        return c == null ? "" : obfHead(c);
-    }
-
-    /** 지금 1위 칭호를 달고 있으면 이름 뒤에 붙일 난독화 글자, 아니면 "" */
-    public static String nameTail(PlayerData d) {
-        Cat c = firstPlace(d);
-        return c == null ? "" : obfTail(c);
     }
 
     /**
