@@ -43,14 +43,6 @@ public class RankModule extends Module {
             rankUp(t, a[1].toLowerCase());
         });
         cmd("랭크초기화", ADMIN, this::resetCmd);
-        cmd("test2", ADMIN, (s, l, a) -> {
-            console("minecraft:team modify default prefix '§7[유저] §7- '");
-            console("minecraft:team modify ace prefix '§e[Ace] §7- §7'");
-            console("minecraft:team modify supreme prefix '§a[💎] §bSupreme §7- '");
-            console("minecraft:team modify exceed prefix '§a[💎] §6Exceed §7- '");
-            console("minecraft:team modify peerles prefix '§4[💎] §cPeerless §7- '");
-            console("minecraft:scoreboard objectives add showhealth health '§c♥'");
-        });
     }
 
     /** Ultimate: 금색 그라데이션 (Ace 의 연한 노랑과 구분되는 진한 금색) */

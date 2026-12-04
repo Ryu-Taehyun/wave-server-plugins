@@ -38,6 +38,10 @@ public class DuelModule extends Module {
     private final Map<UUID, UUID> opponents = new HashMap<>();
     /** 대전 중: 플레이어 -> 이미 낸 돈 (이긴 사람이 두 배로 받음) */
     private final Map<UUID, Long> stakes = new HashMap<>();
+    /** 대전 중: 플레이어 -> 모드 (재미 = 죽어도 아이템 · 경험치 유지) / 대전 번호 (시간 제한이 다음 대전을 끝내지 않게) */
+    private final Map<UUID, String> activeMode = new HashMap<>();
+    private final Map<UUID, Integer> token = new HashMap<>();
+    private int seq;
 
     public DuelModule(WaveCore plugin) {
         super(plugin);
@@ -64,6 +68,17 @@ public class DuelModule extends Module {
         plugin.store().save(d);
     }
 
+    static String modeDesc(String mode) {
+        return "재미".equals(mode) ? "죽어도 아이템 · 경험치 유지" : "죽으면 평소처럼 떨어뜨림";
+    }
+
+    /** 대전이 끝났을 때 (승패 · 무승부 · 취소) 대전 상태를 지움 */
+    private void clearDuel(UUID id) {
+        opponents.remove(id);
+        activeMode.remove(id);
+        token.remove(id);
+    }
+
     private void clearRequest(UUID id) {
         requests.remove(id);
         modes.remove(id);
@@ -80,7 +95,7 @@ public class DuelModule extends Module {
         Player t = Cmd.online(Cmd.arg(a, 0));
         String mode = Cmd.arg(a, 1);
         if (mode == null || !(mode.equals("재미") || mode.equals("노멀"))) {
-            Msg.send(p, "&c모드를 선택하세요! /duel [상대] [재미/노멀] [걸 돈]");
+            Msg.send(p, "&c모드를 선택하세요! /duel [상대] [재미/노멀] [걸 돈] &7(재미 = 죽어도 아이템 · 경험치 유지, 노멀 = 평소처럼 떨어뜨림)");
             return;
         }
         long bet = 0;
@@ -135,7 +150,7 @@ public class DuelModule extends Module {
         Msg.send(t, " ");
         Msg.send(t, "                        <i><b><gradient:#FF3636:#FF5353><i><b>1V1 DUEL</b></i></gradient></b></i>");
         Msg.send(t, " ");
-        Msg.send(t, "      &7" + p.getName() + " 님이 대전 신청을 보냈습니다! &c(모드 : " + mode + ")");
+        Msg.send(t, "      &7" + p.getName() + " 님이 대전 신청을 보냈습니다! &c(모드 : " + mode + " &7- " + modeDesc(mode) + "&c)");
         if (bet > 0) Msg.send(t, "      &e걸린 돈 : " + Msg.num(bet) + "원 &7(수락하면 두 사람 모두 내고, 이긴 사람이 다 가져감)");
         Msg.send(t, "               &7해당 요청은 30초 후 만료됩니다.");
         Msg.send(t, " ");
@@ -199,6 +214,20 @@ public class DuelModule extends Module {
         }
         opponents.put(p.getUniqueId(), req.getUniqueId());
         opponents.put(req.getUniqueId(), p.getUniqueId());
+        String mode = modes.getOrDefault(req.getUniqueId(), "노멀");
+        int id = ++seq;
+        for (Player x : List.of(p, req)) {
+            activeMode.put(x.getUniqueId(), mode);
+            token.put(x.getUniqueId(), id);
+        }
+        // 시간 제한: 끝나지 않으면 무승부 (건 돈은 돌려줌)
+        long limit = Math.max(30, plugin.getConfig().getInt("duel.time-limit-seconds", 180)) * 20L;
+        UUID pid = p.getUniqueId(), rid = req.getUniqueId();
+        if (limit > 600) later(60 + limit - 600, () -> {
+            if (!same(pid, rid, id)) return;
+            for (Player x : List.of(p, req)) if (x.isOnline()) Msg.send(x, "&e[!] 30초 안에 승부가 나지 않으면 무승부로 끝납니다.");
+        });
+        later(60 + limit, () -> draw(pid, rid, id));
         for (int i = 3; i >= 1; i--) {
             int sec = i;
             later((3 - i) * 20L, () -> {
@@ -215,7 +244,7 @@ public class DuelModule extends Module {
             if (w == null) {
                 plugin.getLogger().warning("대전 월드 '" + world("duel") + "' 를 찾을 수 없습니다.");
                 for (Player x : List.of(p, req)) {   // 대전 중으로 묶이지 않게 풀고 건 돈은 돌려줌
-                    opponents.remove(x.getUniqueId());
+                    clearDuel(x.getUniqueId());
                     modes.remove(x.getUniqueId());
                     Long b = stakes.remove(x.getUniqueId());
                     if (b != null) refund(x.getUniqueId(), b);
@@ -227,6 +256,26 @@ public class DuelModule extends Module {
             req.teleport(pos(w, "duel.pos2", -44.55, -50.0, 100.0));
             later(1, () -> Msg.soundAt(p.getLocation(), "entity.ender_dragon.growl", 1, 1));
         });
+    }
+
+    private boolean same(UUID a, UUID b, int id) {
+        return b.equals(opponents.get(a)) && token.getOrDefault(a, -1) == id && token.getOrDefault(b, -1) == id;
+    }
+
+    /** 시간 제한: 무승부 (전적에 안 셈, 건 돈은 돌려주고 스폰으로) */
+    private void draw(UUID a, UUID b, int id) {
+        if (!same(a, b, id)) return;
+        for (UUID u : List.of(a, b)) {
+            clearDuel(u);
+            modes.remove(u);
+            Long bet = stakes.remove(u);
+            if (bet != null) refund(u, bet);
+            Player x = Bukkit.getPlayer(u);
+            if (x == null) continue;
+            Msg.send(x, "&e[!] 시간이 다 되어 무승부로 끝났습니다." + (bet != null ? " &7(걸린 돈 " + Msg.num(bet) + "원을 돌려 드렸습니다)" : ""));
+            Msg.sound(x, "block.note_block.bass", 0.8f, 1f);
+            tpWorld(x, "spawn");
+        }
     }
 
     /** 전투 태그 중이거나 천공의 제단에 있으면 대전 불가 */
@@ -263,6 +312,16 @@ public class DuelModule extends Module {
         Msg.send(e.getPlayer(), "&c대전 중에는 명령어를 사용할 수 없습니다!");
     }
 
+    /** 재미 모드: 죽어도 아이템 · 경험치 유지 (다른 사망 처리보다 먼저) */
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onDeathKeep(PlayerDeathEvent e) {
+        if (!"재미".equals(activeMode.get(e.getEntity().getUniqueId()))) return;
+        e.setKeepInventory(true);
+        e.getDrops().clear();
+        e.setKeepLevel(true);
+        e.setDroppedExp(0);
+    }
+
     @EventHandler
     public void onDeath(PlayerDeathEvent e) {
         end(e.getEntity());
@@ -277,9 +336,10 @@ public class DuelModule extends Module {
     /** loser 가 졌을 때 대전 종료 (죽음 · 나감) */
     private void end(Player loser) {
         UUID lid = loser.getUniqueId();
-        UUID oid = opponents.remove(lid);
+        UUID oid = opponents.get(lid);
         if (oid == null) return;
-        opponents.remove(oid);
+        clearDuel(lid);
+        clearDuel(oid);
         modes.remove(oid);
         modes.remove(lid);
         long bet = stakes.getOrDefault(lid, 0L);

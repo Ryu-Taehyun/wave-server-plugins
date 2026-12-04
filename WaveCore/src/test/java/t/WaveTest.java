@@ -654,9 +654,47 @@ public class WaveTest {
         assertEquals(6000, da.money, "환불");
         assertEquals(4000, db.money);
         assertFalse(plugin.module(kr.wave.core.module.DuelModule.class).inDuel(a));
+        // 대전 장소가 있으면: 재미 모드는 죽어도 아이템 · 경험치 유지, 노멀은 그대로 떨어뜨림
+        server.addSimpleWorld("1v1");
+        db.newbieStart = 0;   // 뉴비 보호는 드롭을 따로 보관하므로 끔
+        java.util.function.Function<PlayerMock, org.bukkit.event.entity.PlayerDeathEvent> dieWith = v -> {
+            var ev = new org.bukkit.event.entity.PlayerDeathEvent(v, org.bukkit.damage.DamageSource.builder(org.bukkit.damage.DamageType.GENERIC).build(),
+                    new java.util.ArrayList<>(java.util.List.of(new ItemStack(Material.DIAMOND, 3))), 7, null);
+            server.getPluginManager().callEvent(ev);
+            return ev;
+        };
+        assertTrue(a.performCommand("duel DuelB 재미"));
+        assertTrue(drain(b).contains("죽어도 아이템 · 경험치 유지"));
+        assertTrue(b.performCommand("accept DuelA"));
+        server.getScheduler().performTicks(61);
+        assertEquals("1v1", a.getWorld().getName(), "대전 장소로 이동");
+        var fun = dieWith.apply(b);
+        assertTrue(fun.getKeepInventory() && fun.getKeepLevel() && fun.getDrops().isEmpty() && fun.getDroppedExp() == 0, "재미: 유지");
+        server.getScheduler().performTicks(200);
+        assertTrue(a.performCommand("duel DuelB 노멀"));
+        assertTrue(b.performCommand("accept DuelA"));
+        var normal = dieWith.apply(b);
+        assertFalse(normal.getKeepInventory());
+        assertEquals(1, normal.getDrops().size(), "노멀: 떨어뜨림");
+        server.getScheduler().performTicks(200);
+        // 시간 제한 (3분): 무승부 · 건 돈 환불 · 전적에 안 셈
+        long ma = da.money, mb = db.money;
+        int wins = da.duelWins;
+        assertTrue(a.performCommand("duel DuelB 노멀 300"));
+        assertTrue(b.performCommand("accept DuelA"));
+        assertEquals(ma - 300, da.money);
+        server.getScheduler().performTicks(60 + 150 * 20 + 5);
+        assertTrue(drain(a).contains("30초 안에 승부가 나지 않으면 무승부"));
+        server.getScheduler().performTicks(30 * 20);
+        assertFalse(plugin.module(kr.wave.core.module.DuelModule.class).inDuel(a), "무승부로 끝남");
+        assertTrue(drain(b).contains("무승부로 끝났습니다"));
+        assertEquals(ma, da.money, "환불");
+        assertEquals(mb, db.money);
+        assertEquals(wins, da.duelWins, "무승부는 전적에 안 셈");
+        assertTrue(a.performCommand("spawn"), "명령어 다시 사용 가능");
         // 프로필 결투 전적
         assertTrue(b.performCommand("정보 DuelA"));
-        assertTrue(b.getOpenInventory().getTopInventory().getItem(25).getItemMeta().lore().stream().map(Msg::plain).anyMatch(l -> l.contains("3승 0패")));
+        assertTrue(b.getOpenInventory().getTopInventory().getItem(25).getItemMeta().lore().stream().map(Msg::plain).anyMatch(l -> l.contains("5승 0패")));
     }
 
     /** 주간 1위: 주가 바뀌면 지난주 분야별 1위에게 7일 칭호 · 두 번 주지 않음 · 기간이 끝나면 지우고 해제 */
@@ -682,6 +720,7 @@ public class WaveTest {
         rm.checkWeek();
         assertEquals(java.time.LocalDate.now().with(java.time.DayOfWeek.MONDAY).toString(), plugin.getConfig().getString("ranking.week"));
         String kills = d1.titles.stream().filter(k -> k.startsWith("week|kills|")).findFirst().orElseThrow();
+        assertEquals(100_000, d2.money - 60_000, "주간 1위 보상 (config ranking.weekly-rewards.money)");
         assertTrue(d2.titles.stream().anyMatch(k -> k.startsWith("week|money|")), "돈은 늘어난 만큼으로");
         assertFalse(d1.titles.stream().anyMatch(k -> k.startsWith("week|money|")));
         assertFalse(d1.titles.stream().anyMatch(k -> k.startsWith("week|duel|")), "기록 없는 분야는 없음");

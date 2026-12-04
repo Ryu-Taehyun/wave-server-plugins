@@ -142,16 +142,6 @@ public class WeaponModule extends Module {
                 Items.russellHelmet(), Items.aristotlePickaxe(), Items.chronos(0), Items.natureBoots()));
         cmd("chronoss", ADMIN, (s, l, a) -> give(s, Items.chronos(0), Items.chronos(1), Items.chronos(2), Items.chronos(3), Items.chronos(4), Items.chronos(5), Items.chronos(6),
                 Items.timeShard(), Items.ruinerEssence(), Items.frostGrave()));
-        cmd("test209292", ADMIN, (s, l, a) -> give(s, Items.newCharacteristic()));
-        cmd("test1133", ADMIN, (s, l, a) -> {
-            if (!(s instanceof Player p)) return;
-            Msg.title(p, "<gradient:#FFF200:#F6E47C:#FFFCD4><italic:false><b>Arbiter o</b><b>f H</b><b>eaven</b></gradient>",
-                    "&6&l[&a&l⚡&6&l] <gradient:#FFF200:#F6E47C:#FFFCD4><italic:false><b>[Lv.</b><obf><b>sd</b></obf><b>] 천</b><b>공의 </b><b>심판자 클레이모어</b></gradient>", 10, 60, 10);
-            Msg.soundAt(p.getLocation(), "block.beacon.power_select", 1, 2);
-            Fx.p(p.getLocation().add(0, 1.5, 0), Particle.TOTEM_OF_UNDYING, 300, 1.5, 0.05, 1.5, 0.5);
-            Fx.lightning(p.getLocation());
-            It.give(p, Items.claymoreSd());
-        });
         String[][] boxes = {{"저장상자1", "box"}, {"저장상자2", "box1"}, {"저장상자3", "final"}, {"저장상자4", "final1"}};
         for (String[] b : boxes) {
             cmd(b[0], ADMIN, (s, l, a) -> {

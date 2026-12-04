@@ -587,23 +587,7 @@ public class RankingModule extends Module {
                 PlayerData d = plugin.store().get(op);
                 d.mailbox.add(Items.rankTrophy(c.titleName, titleColors(c, rank), rank, e.name(), e.shown(c), season));
                 d.titles.add(titleKey(season, c, rank));   // 순위 칭호 (영구, 프로필 → 칭호에서 사용)
-                ConfigurationSection r = rewardFor(rank);
-                if (r != null) {
-                    long money = r.getLong("money", 0);
-                    if (money > 0) {
-                        d.money += money;
-                        d.moneyTotal += money;
-                    }
-                    CrateModule crates = plugin.module(CrateModule.class);
-                    ConfigurationSection keys = r.getConfigurationSection("keys");
-                    if (keys != null && crates != null) for (String k : keys.getKeys(false)) {
-                        var crate = crates.crate(k);
-                        if (crate != null) crates.giveKeys(op, crate, keys.getInt(k), false);
-                        else plugin.getLogger().warning("ranking.rewards: 없는 상자 '" + k + "'");
-                    }
-                    for (String cmd : r.getStringList("commands"))
-                        console(cmd.replace("{player}", e.name()).replace("{rank}", String.valueOf(rank)).replace("{category}", c.label));
-                }
+                giveReward(rewardFor(rank), op, d, e.name(), rank, c);
                 plugin.store().saveAuto(d);
                 Player online = op.getPlayer();
                 if (online != null) {
@@ -620,6 +604,26 @@ public class RankingModule extends Module {
         plugin.getLogger().info("[순위] TOP 10 보상 지급 (" + season + ") " + count + "건");
         Discord.send("season", "🏆 순위 보상 지급", season, Discord.GREEN, "지급", count + "건", "TOP 10", log.length() > 900 ? log.substring(0, 900) + "…" : log.toString());
         return count;
+    }
+
+    /** 보상 칸 (money · keys · commands) 지급. 준 돈 */
+    private long giveReward(ConfigurationSection r, OfflinePlayer op, PlayerData d, String name, int rank, Cat c) {
+        if (r == null) return 0;
+        long money = r.getLong("money", 0);
+        if (money > 0) {
+            d.money += money;
+            d.moneyTotal += money;
+        }
+        CrateModule crates = plugin.module(CrateModule.class);
+        ConfigurationSection keys = r.getConfigurationSection("keys");
+        if (keys != null && crates != null) for (String k : keys.getKeys(false)) {
+            var crate = crates.crate(k);
+            if (crate != null) crates.giveKeys(op, crate, keys.getInt(k), false);
+            else plugin.getLogger().warning("ranking 보상: 없는 상자 '" + k + "'");
+        }
+        for (String cmd : r.getStringList("commands"))
+            console(cmd.replace("{player}", name).replace("{rank}", String.valueOf(rank)).replace("{category}", c.label));
+        return Math.max(0, money);
     }
 
     /** config ranking.rewards 의 "1", "2-3", "4-10" 같은 칸 */
@@ -720,18 +724,20 @@ public class RankingModule extends Module {
     }
 
     private void grantWeekly(Cat c, Entry e, long value) {
-        PlayerData d = plugin.store().get(Bukkit.getOfflinePlayer(e.id()));
+        OfflinePlayer op = Bukkit.getOfflinePlayer(e.id());
+        PlayerData d = plugin.store().get(op);
         String key = WEEK_PREFIX + c.key + "|" + (System.currentTimeMillis() + WEEK_MS);
         String old = null;
         for (String k : d.titles) if (k.startsWith(WEEK_PREFIX + c.key + "|")) old = k;
         if (old != null) d.titles.remove(old);   // 연속 1위: 기간을 새로 7일
         d.titles.add(key);
         if (old != null && old.equals(d.activeTitle)) d.activeTitle = key;   // 달고 있던 칭호는 그대로
+        long money = giveReward(plugin.getConfig().getConfigurationSection("ranking.weekly-rewards"), op, d, e.name(), 1, c);
         plugin.store().save(d);
         Msg.broadcast("&6[주간 순위] &f지난주 " + weekTag(c) + " &f: " + nickName(d.nickColor, e.name(), "&f") + " &7(" + fmt(c, value) + ")");
         Player online = Bukkit.getPlayer(e.id());
         if (online != null) {
-            Msg.send(online, "&e7일 동안 쓸 수 있는 칭호를 받았습니다! " + weekTag(c) + " &8(프로필 → 칭호)");
+            Msg.send(online, "&e7일 동안 쓸 수 있는 칭호를 받았습니다! " + weekTag(c) + (money > 0 ? " &e+" + Msg.num(money) + "원" : "") + " &8(프로필 → 칭호)");
             Msg.sound(online, "ui.toast.challenge_complete", 0.8f, 1.2f);
         }
     }
