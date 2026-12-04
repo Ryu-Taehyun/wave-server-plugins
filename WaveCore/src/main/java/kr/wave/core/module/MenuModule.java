@@ -154,7 +154,7 @@ public class MenuModule extends Module {
             g.set(next.getAsInt(), It.of(Material.GOLDEN_HELMET).name("<b><gradient:#FFB347:#FFCC33><italic:false>경매</gradient></b>")
                     .lore("&8거래%nl%&7기한 안에 가장 높게 부른 사람이 가져갑니다.").build(), e -> run(p, "경매"));
         g.set(next.getAsInt(), It.of(Material.BEACON).name("<b><gradient:#FFE259:#FFA751><italic:false>랭킹</gradient></b>")
-                .lore("&8경쟁%nl%&7부의 제왕 · 킬의 제왕 · 결투의 제왕 순위와%nl%&7주간 1위를 확인합니다.").build(), e -> run(p, "순위"));
+                .lore("&8경쟁%nl%&7부의 제왕 · 킬의 제왕 · 결투의 제왕 순위와%nl%&7시즌 종료 보상을 확인합니다.").build(), e -> run(p, "순위"));
         if (!d.tutorialFinished) {   // 오른쪽 18칸이 다 차서 내 머리 아래에 둠
             g.set(MENU_HEAD + 9, It.of(Material.WRITABLE_BOOK).name("<gradient:#A1FF52:#45FFF6><b>튜토리얼</b></gradient>").lore("&7서버 기능을 따라 해 보고", "&7보상을 받으세요.", "", "&e클릭하여 열기").build(),
                     e -> later(1, () -> plugin.module(TutorialModule.class).open(p)));
@@ -542,25 +542,16 @@ public class MenuModule extends Module {
                 later(1, () -> titles(p));
             });
         }
-        // 주간 1위 칭호 (7일) → 순위 칭호 (시즌 TOP 10 보상): 최근 시즌부터
+        // 순위 칭호 (시즌 TOP 10 보상): 최근 시즌부터
         java.util.List<String> rankTitles = new java.util.ArrayList<>();
-        for (String k : d.titles) if (RankingModule.titleText(k) != null && !RankingModule.isWeekly(k)) rankTitles.add(k);
+        for (String k : d.titles) if (RankingModule.titleText(k) != null) rankTitles.add(k);
         rankTitles.sort(RankingModule.titleOrder());
-        for (String k : d.titles) if (RankingModule.isWeekly(k) && RankingModule.titleText(k) != null) rankTitles.add(0, k);
         for (String key : rankTitles) {
             if (n >= slots.length) break;
             String text = RankingModule.titleText(key);
             boolean active = key.equals(d.activeTitle);
-            boolean week = RankingModule.isWeekly(key);
-            g.set(slots[n++], toggleIcon(week ? Material.CLOCK : Material.GOLD_INGOT, Material.GOLD_INGOT, text, true, active,
-                    preview(key, text, p) + (week ? "%nl%%nl%&7남은 기간 : &f" + kr.wave.core.util.Dur.left(RankingModule.weekUntil(key)) + " &8(주간 순위 1위 보상)" : ""),
-                    week ? "주간 순위 1위 보상" : "시즌 순위 TOP 10 보상"), e -> {
-                plugin.module(RankingModule.class).expireTitles(p);
-                if (!d.titles.contains(key)) {
-                    Msg.send(p, "&c[!] 기간이 끝난 칭호입니다.");
-                    later(1, () -> titles(p));
-                    return;
-                }
+            g.set(slots[n++], toggleIcon(Material.GOLD_INGOT, Material.GOLD_INGOT, text, true, active,
+                    preview(key, text, p), "시즌 순위 TOP 10 보상"), e -> {
                 boolean on = !key.equals(d.activeTitle);
                 if (on) {
                     plugin.module(CoreModule.class).applyTitle(p, "\"" + text + "\"");

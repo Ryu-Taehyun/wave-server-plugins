@@ -699,50 +699,24 @@ public class WaveTest {
         assertTrue(b.getOpenInventory().getTopInventory().getItem(25).getItemMeta().lore().stream().map(Msg::plain).anyMatch(l -> l.contains("5승 0패")));
     }
 
-    /** 주간 1위: 주가 바뀌면 지난주 분야별 1위에게 7일 칭호 · 두 번 주지 않음 · 기간이 끝나면 지우고 해제 */
+    /** 주간 1위 칭호는 없앰: 예전에 받은 주간 칭호는 접속할 때 지우고 해제, /순위 주간 없음 */
     @Test
-    void weeklyTopTitles() {
-        PlayerMock w1 = joinFrom("Week1", "10.3.0.1"), w2 = joinFrom("Week2", "10.3.0.2");
+    void weeklyTitlesRemoved() {
+        PlayerMock w1 = server.addPlayer("Week1");
         server.getScheduler().performTicks(5);
-        var rm = plugin.module(kr.wave.core.module.RankingModule.class);
         var d1 = plugin.store().get(w1);
-        var d2 = plugin.store().get(w2);
-        d1.money = 900_000;   // 많이 가졌지만 이번 주에 늘지 않음
-        d2.money = 10_000;
-        rm.refreshOnline();
-        rm.snapshotWeek();
-        d2.money = 60_000;
-        d1.kills = 5;
-        d2.kills = 3;
-        plugin.getConfig().set("ranking.week", java.time.LocalDate.now().minusWeeks(1).with(java.time.DayOfWeek.MONDAY).toString());
-        drain(w1);
-        assertTrue(w1.performCommand("순위 주간"));
-        String list = drain(w1);
-        assertTrue(list.contains("[👑] 주간 부의 제왕 1위 : 1. Week2 50,000원") && list.contains("1. Week1 5킬"), list);
-        rm.checkWeek();
-        assertEquals(java.time.LocalDate.now().with(java.time.DayOfWeek.MONDAY).toString(), plugin.getConfig().getString("ranking.week"));
-        String kills = d1.titles.stream().filter(k -> k.startsWith("week|kills|")).findFirst().orElseThrow();
-        assertEquals(100_000, d2.money - 60_000, "주간 1위 보상 (config ranking.weekly-rewards.money)");
-        assertTrue(d2.titles.stream().anyMatch(k -> k.startsWith("week|money|")), "돈은 늘어난 만큼으로");
-        assertFalse(d1.titles.stream().anyMatch(k -> k.startsWith("week|money|")));
-        assertFalse(d1.titles.stream().anyMatch(k -> k.startsWith("week|duel|")), "기록 없는 분야는 없음");
-        long left = kr.wave.core.module.RankingModule.weekUntil(kills) - System.currentTimeMillis();
-        assertTrue(left > 6 * 86_400_000L && left <= 7 * 86_400_000L, "7일");
-        assertEquals("[👑] 주간 킬의 제왕 1위", Msg.plainOf(kr.wave.core.module.RankingModule.titleText(kills)));
-        assertFalse(kr.wave.core.module.RankingModule.joinTitle(kills), "주간 칭호는 입장 메시지 없음");
-        assertTrue(drain(w2).contains("[주간 순위] 지난주 [👑] 주간 킬의 제왕 1위 : Week1 (5킬)"));
-        int n = d1.titles.size();
-        rm.checkWeek();
-        assertEquals(n, d1.titles.size(), "같은 주에 두 번 주지 않음");
-        assertEquals(0, rm.weekly(kr.wave.core.module.RankingModule.Cat.KILLS, rm.top(kr.wave.core.module.RankingModule.Cat.KILLS).get(0)), "새 주는 0 부터");
-        // 기간 끝: 칭호 지우고 해제
-        d1.titles.remove(kills);
-        String old = "week|kills|" + (System.currentTimeMillis() - 1000);
+        String old = "week|kills|" + (System.currentTimeMillis() + 86_400_000L);
         d1.titles.add(old);
         d1.activeTitle = old;
-        rm.expireTitles(w1);
+        server.getPluginManager().callEvent(new org.bukkit.event.player.PlayerJoinEvent(w1, net.kyori.adventure.text.Component.empty()));
         assertFalse(d1.titles.contains(old));
         assertNull(d1.activeTitle);
+        assertNull(kr.wave.core.module.RankingModule.titleText(old), "주간 칭호 글자 없음");
+        assertTrue(w1.performCommand("순위 주간"));
+        assertTrue(title(w1).contains("순위 · 돈"), "주간 대신 순위 창: " + title(w1));
+        var inv = w1.getOpenInventory().getTopInventory();
+        assertFalse(allText(inv).contains("주간"), "순위판에 주간 순위 없음");
+        assertTrue(Msg.name(inv.getItem(6)).contains("시즌 종료 보상"), "주간 순위 자리에 시즌 종료 보상");
     }
 
     @Test
@@ -4511,11 +4485,11 @@ public class WaveTest {
         owner.getInventory().setItemInMainHand(null);
         // 순위판: 시즌 종료 보상 안내
         assertTrue(other.performCommand("순위 처치"));
-        String rw = String.join("\n", other.getOpenInventory().getTopInventory().getItem(7).getItemMeta().lore().stream().map(Msg::plain).toList());
+        String rw = String.join("\n", other.getOpenInventory().getTopInventory().getItem(6).getItemMeta().lore().stream().map(Msg::plain).toList());
         assertTrue(rw.contains("1위") && rw.contains("1,000원") && rw.contains("Rose Shadow") && rw.contains("킬의 제왕 트로피"), rw);
         GuiSnapshot.save(other, "ranking_rewards.json");
         assertTrue(other.performCommand("순위 돈"));
-        assertFalse(String.join("\n", other.getOpenInventory().getTopInventory().getItem(7).getItemMeta().lore().stream().map(Msg::plain).toList()).contains("Rose Shadow"), "돈 순위에는 없음");
+        assertFalse(String.join("\n", other.getOpenInventory().getTopInventory().getItem(6).getItemMeta().lore().stream().map(Msg::plain).toList()).contains("Rose Shadow"), "돈 순위에는 없음");
         for (int r = 1; r <= 10; r++) for (String bad : new String[]{"🥇", "🥈", "🥉", "🏆"}) {
             assertFalse(Msg.plainOf(kr.wave.core.module.RankingModule.joinTag(kr.wave.core.module.RankingModule.Cat.MONEY, r, "S1")).contains(bad), "잘리는 이모지 없음");
             assertFalse(Msg.name(Items.rankTrophy("부의 제왕", "#FFFFFF:#000000", r, "x", "1", "S1")).contains(bad));

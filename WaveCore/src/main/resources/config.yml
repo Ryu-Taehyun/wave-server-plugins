@@ -390,13 +390,6 @@ ranking:
   reward-on-season-reset: true
   # 트로피 · 순위 칭호에 새길 시즌 이름. 비우면 "SN" (N = season-reset.number, 예: S7). 직접 쓰면 그 글자 그대로
   season-name: ""
-  # 주간 1위 보상 (분야마다, 7일 칭호와 함께). money: 캐시, keys: {상자ID: 개수}, commands: {player} {rank} {category}
-  weekly-rewards:
-    money: 100000
-    keys: {}
-    commands: []
-  # 주간 1위: 매주 월요일 0시에 지난주 돈 증가 · 처치 · 결투 승리 1위에게 7일 칭호 ([👑] 주간 킬의 제왕 1위). 아래는 자동 기록 (지금 주 월요일)
-  week: ""
   # 순위 범위별 보상 (트로피는 항상 우편함으로). money: 캐시, keys: {상자ID: 개수}, commands: {player} {rank} {category}
   rewards:
     "1":

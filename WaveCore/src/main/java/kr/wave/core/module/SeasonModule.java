@@ -267,7 +267,6 @@ public class SeasonModule extends Module {
                 done.add("순위 TOP 10 보상 " + n + "건");
             }
             ranking.rebuild();
-            ranking.snapshotWeek();   // 지운 값에서 이번 주를 다시 셈 (줄어든 만큼 음수가 되지 않게)
         }
         // 4. 추가 명령어 (예: passadmin season next)
         for (String c : plugin.getConfig().getStringList("season-reset.commands")) {
