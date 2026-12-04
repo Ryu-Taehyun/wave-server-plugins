@@ -348,7 +348,8 @@ public class DuelModule extends Module {
         PlayerData wd = plugin.store().get(oid), ld = data(loser);
         if (bet > 0) wd.money += bet * 2;
         AltModule alt = plugin.module(AltModule.class);
-        boolean counted = alt == null || !alt.sameNetwork(oid, lid);   // 같은 IP 끼리는 전적 · 업적 · 순위에 안 셈
+        boolean sameIp = alt != null && alt.sameNetwork(oid, lid);
+        boolean counted = !sameIp || plugin.getConfig().getBoolean("ranking.count-same-ip", true);   // 같은 IP 끼리 전적 · 순위에 셀지 (업적은 늘 안 셈)
         if (counted) {
             wd.duelWins++;
             wd.duelStreak++;
@@ -366,7 +367,7 @@ public class DuelModule extends Module {
         if (loser.isOnline()) Msg.send(loser, "&c결투에서 졌습니다." + (bet > 0 ? " &7(걸린 돈 " + Msg.num(bet) + "원)" : "") + " &8전적 " + record(ld));
         Player winner = Bukkit.getPlayer(oid);
         if (winner == null) return;
-        if (counted) AchievementModule.add(plugin, winner, "duel", 1);
+        if (counted && !sameIp) AchievementModule.add(plugin, winner, "duel", 1);
         if (counted && wd.duelStreak >= 3)
             Msg.broadcast("&c[결투] &f" + nickName(wd.nickColor, winner.getName(), "&f") + " &f님이 결투 &e" + wd.duelStreak + "연승&f 중입니다!");
         Msg.send(winner, " ");

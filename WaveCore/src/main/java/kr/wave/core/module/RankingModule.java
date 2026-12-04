@@ -259,14 +259,15 @@ public class RankingModule extends Module {
         put(data(e.getPlayer()));
     }
 
-    /** 처치 수: 같은 곳(부계정) 끼리 · 같은 상대를 10분 안에 다시 처치한 것은 세지 않음 */
+    /** 처치 수: 같은 상대를 10분 안에 다시 처치한 것은 세지 않음. 같은 곳(부계정) 끼리는 ranking.count-same-ip 가 false 면 안 셈 (업적은 늘 안 셈) */
     @EventHandler(priority = EventPriority.MONITOR)
     public void onKill(PlayerDeathEvent e) {
         Player victim = e.getEntity();
         Player killer = victim.getKiller();
         if (killer == null || killer == victim) return;
         AltModule alt = plugin.module(AltModule.class);
-        if (alt != null && alt.sameNetwork(killer.getUniqueId(), victim.getUniqueId())) {
+        boolean sameIp = alt != null && alt.sameNetwork(killer.getUniqueId(), victim.getUniqueId());
+        if (sameIp && !plugin.getConfig().getBoolean("ranking.count-same-ip", true)) {
             Msg.actionBar(killer, "&7같은 곳(IP)에서 접속한 계정 처치는 처치 순위에 들어가지 않습니다.");
             return;
         }
@@ -284,7 +285,7 @@ public class RankingModule extends Module {
         plugin.store().saveAuto(d);
         put(d);   // 순위에 바로 반영 (기다리지 않음)
         resort();
-        AchievementModule.pvpKill(plugin, killer);
+        if (!sameIp) AchievementModule.pvpKill(plugin, killer);   // 업적 보상은 부계정으로 못 모음
     }
 
     /* ======================= 순위 칭호 입장 메시지 ======================= */

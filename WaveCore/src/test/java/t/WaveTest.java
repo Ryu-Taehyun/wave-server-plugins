@@ -4398,7 +4398,14 @@ public class WaveTest {
         server.getScheduler().performTicks(2);
         twin.setKiller(k);
         server.getPluginManager().callEvent(new org.bukkit.event.entity.PlayerDeathEvent(twin, org.bukkit.damage.DamageSource.builder(org.bukkit.damage.DamageType.PLAYER_ATTACK).withCausingEntity(k).withDirectEntity(k).build(), new java.util.ArrayList<>(), 0, null));
-        assertEquals(1, plugin.store().get(k).kills, "같은 곳(부계정) 처치는 세지 않음");
+        assertEquals(2, plugin.store().get(k).kills, "같은 곳(부계정) 처치도 셈 (ranking.count-same-ip 기본 true)");
+        plugin.getConfig().set("ranking.count-same-ip", false);
+        PlayerMock twin2 = joinFrom("Twin2", "10.1.1.1");
+        server.getScheduler().performTicks(2);
+        twin2.setKiller(k);
+        server.getPluginManager().callEvent(new org.bukkit.event.entity.PlayerDeathEvent(twin2, org.bukkit.damage.DamageSource.builder(org.bukkit.damage.DamageType.PLAYER_ATTACK).withCausingEntity(k).withDirectEntity(k).build(), new java.util.ArrayList<>(), 0, null));
+        assertEquals(2, plugin.store().get(k).kills, "false 면 같은 곳 처치는 세지 않음");
+        plugin.getConfig().set("ranking.count-same-ip", true);
         // TOP 10 입장 메시지
         // 순위 칭호를 단 사람만 (칭호 특수 기능)
         for (var e : java.util.Map.of(11, 1, 5, 7).entrySet()) {
