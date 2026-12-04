@@ -1,5 +1,6 @@
 package kr.wave.core.module;
 
+import kr.wave.core.Items;
 import kr.wave.core.WaveCore;
 import kr.wave.core.data.PlayerData;
 import kr.wave.core.util.Cmd;
@@ -79,6 +80,10 @@ public class MailModule extends Module {
      * 경고 창을 띄웠으면 true (부른 쪽은 다른 창을 열지 말 것)
      */
     public boolean sendHand(Player p, OfflinePlayer t, String name, Runnable send) {
+        if (Items.isTrophy(p.getInventory().getItemInMainHand())) {
+            blockTrophy(p, p.getInventory().getItemInMainHand().clone());
+            return true;
+        }
         long left = SEND_COOLDOWN - (System.currentTimeMillis() - sendAt.getOrDefault(p.getUniqueId(), 0L));
         if (left > 0) {
             Msg.send(p, "&c[📬] 아이템은 15초에 한 번 보낼 수 있습니다. &7(" + (left + 999) / 1000 + "초 남음)");
@@ -120,6 +125,17 @@ public class MailModule extends Module {
             if (!g.isEmpty() && !g.equals("Epic") && !g.equals("Upgrade")) return true;
         }
         return false;
+    }
+
+    /** 순위 트로피는 우편 · 선물로 보낼 수 없음 */
+    private void blockTrophy(Player p, ItemStack item) {
+        Gui g = new Gui(3, "&4&l✖ 전송 불가");
+        g.set(4, It.of(org.bukkit.Material.BARRIER).name("&c&l✖ 보낼 수 없는 아이템")
+                .lore("&f순위 트로피는 다른 플레이어에게 보낼 수 없습니다.", "", "&7트로피는 순위를 달성한 주인만의 증표입니다.", "&8우편 · 친구 선물 모두 막혀 있습니다.").build());
+        g.set(13, item);
+        g.set(22, It.of(org.bukkit.Material.RED_CONCRETE).name("&c&l닫기").build(), e -> p.closeInventory());
+        g.fill().open(p);
+        Msg.sound(p, "entity.villager.no", 1f, 1f);
     }
 
     /** 고위험 조작 알림: 희귀 아이템을 보내기 전에 한 번 더 확인 */

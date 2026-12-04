@@ -439,6 +439,7 @@ public class RankingModule extends Module {
             p.closeInventory();
             weeklyList(p);
         });
+        g.set(7, It.of(Material.CHEST_MINECART).name("&6&l시즌 종료 보상 &7· " + c.label).lore(rewardLore(c).toArray(new String[0])).build());
         if (list.isEmpty()) g.set(22, It.of(Material.BARRIER).name("&7아직 순위가 없습니다.").build());
         g.pages(p, pg, pages, n -> later(1, () -> open(p, c, n)));
         g.nav(p, null).fill().open(p);
@@ -588,7 +589,7 @@ public class RankingModule extends Module {
                 d.mailbox.add(Items.rankTrophy(c.titleName, titleColors(c, rank), rank, e.name(), e.shown(c), season));
                 d.titles.add(titleKey(season, c, rank));   // 순위 칭호 (영구, 프로필 → 칭호에서 사용)
                 giveReward(rewardFor(rank), op, d, e.name(), rank, c);
-                if (c == Cat.KILLS && rank <= 3) d.mailbox.add(Items.nickPaper("roseshadow", "킬의 제왕 랭킹 1~3위 보상입니다."));
+                if (c == Cat.KILLS && rank <= 3) d.mailbox.add(Items.nickPaper("roseshadow", season + " 킬의 제왕 랭킹 " + rank + "위 보상입니다."));
                 plugin.store().saveAuto(d);
                 Player online = op.getPlayer();
                 if (online != null) {
@@ -625,6 +626,73 @@ public class RankingModule extends Module {
         for (String cmd : r.getStringList("commands"))
             console(cmd.replace("{player}", name).replace("{rank}", String.valueOf(rank)).replace("{category}", c.label));
         return Math.max(0, money);
+    }
+
+    /** 순위판에 보여 줄 보상 (config ranking.rewards 칸마다 + 트로피 · 칭호 + 처치 1~3위 Rose Shadow) */
+    private List<String> rewardLore(Cat c) {
+        List<String> out = new ArrayList<>();
+        ConfigurationSection sec = plugin.getConfig().getConfigurationSection("ranking.rewards");
+        CrateModule crates = plugin.module(CrateModule.class);
+        if (sec != null) for (String k : sec.getKeys(false)) {
+            ConfigurationSection r = sec.getConfigurationSection(k);
+            if (r == null) continue;
+            int lo;
+            try {
+                lo = Integer.parseInt(k.split("-")[0].trim());
+            } catch (NumberFormatException ex) {
+                continue;
+            }
+            out.add("");
+            out.add("&e&l" + k.trim().replace("-", "~") + "위");
+            out.add("&7- &f" + c.titleName + " 트로피 &8· &f순위 칭호");
+            if (r.getLong("money", 0) > 0) out.add("&7- &f" + Msg.num(r.getLong("money")) + "원");
+            ConfigurationSection keys = r.getConfigurationSection("keys");
+            if (keys != null) for (String key : keys.getKeys(false)) {
+                var crate = crates == null ? null : crates.crate(key);
+                out.add("&7- &f" + (crate == null ? key : crate.name()) + " &7x" + keys.getInt(key));
+            }
+            if (c == Cat.KILLS && lo <= 3) out.add("&7- &f닉네임 색상 <b>" + ROSE_SHADOW + "Rose Shadow</gradient></b>" + (k.contains("-") && Integer.parseInt(k.split("-")[1].trim()) > 3 ? " &8(3위까지)" : ""));
+        }
+        out.add("");
+        out.add("&8보상은 시즌이 끝나면 우편함으로 옵니다.");
+        return out;
+    }
+
+    /* ---------------- 트로피 보호: 주인만 줍기 · 폭발 · 불 · 사라짐 방지 ---------------- */
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onTrophyPickup(org.bukkit.event.entity.EntityPickupItemEvent e) {
+        ItemStack it = e.getItem().getItemStack();
+        if (!Items.isTrophy(it)) return;
+        // shortcut: 주인은 설명의 이름으로 확인, 닉네임을 바꾼 주인은 못 주움 (생기면 UUID 를 아이템에 저장)
+        if (e.getEntity() instanceof Player p && p.getName().equalsIgnoreCase(Items.trophyOwner(it))) return;
+        e.setCancelled(true);
+        if (e.getEntity() instanceof Player p && actionCd.getOrDefault(p.getUniqueId(), 0L) < System.currentTimeMillis()) {
+            actionCd.put(p.getUniqueId(), System.currentTimeMillis() + 3000);
+            Msg.actionBar(p, "&c다른 플레이어의 트로피는 주울 수 없습니다.");
+        }
+    }
+
+    private final Map<UUID, Long> actionCd = new HashMap<>();
+
+    @EventHandler(ignoreCancelled = true)
+    public void onTrophyHopper(org.bukkit.event.inventory.InventoryPickupItemEvent e) {
+        if (Items.isTrophy(e.getItem().getItemStack())) e.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onTrophyDamage(org.bukkit.event.entity.EntityDamageEvent e) {
+        if (e.getEntity() instanceof org.bukkit.entity.Item i && Items.isTrophy(i.getItemStack())) e.setCancelled(true);   // 폭발 · 불 · 용암 · 선인장
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onTrophyBurn(org.bukkit.event.entity.EntityCombustEvent e) {
+        if (e.getEntity() instanceof org.bukkit.entity.Item i && Items.isTrophy(i.getItemStack())) e.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onTrophyDespawn(org.bukkit.event.entity.ItemDespawnEvent e) {
+        if (Items.isTrophy(e.getEntity().getItemStack())) e.setCancelled(true);
     }
 
     /** config ranking.rewards 의 "1", "2-3", "4-10" 같은 칸 */

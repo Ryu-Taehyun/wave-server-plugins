@@ -121,7 +121,7 @@ public class WeaponModule extends Module {
     /** 사망 시 드롭되지 않고 리스폰 때 돌려받는 아이템 */
     public static boolean isKeepOnDeath(ItemStack it) {
         String n = Msg.name(it);
-        return n.contains(Items.N_CLAYMORE_SD) || n.contains(Items.N_FROST) || Items.isNewChar(n);
+        return n.contains(Items.N_CLAYMORE_SD) || n.contains(Items.N_FROST) || Items.isNewChar(n) || Items.isTrophy(it);
     }
 
     @Override

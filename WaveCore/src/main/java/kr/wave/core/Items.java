@@ -333,7 +333,23 @@ public final class Items {
                         "",
                         "&7주인 : &f" + owner,
                         "&7기록 : &f" + record,
-                        "&8──────────────────" + SEASON_KEEP).build();
+                        "&8──────────────────" + SEASON_KEEP + "%nl%&c&l드롭 방지 · 우편 전송 불가 · 주인만 주울 수 있습니다.").build();
+    }
+
+    /** 순위 트로피 (이름 + "주인 :" 줄이 있어야 함: 모루로 이름만 바꾼 아이템은 아님) */
+    public static boolean isTrophy(ItemStack it) {
+        return !It.isAir(it) && Msg.name(it).contains(N_RANK_TROPHY) && trophyOwner(it) != null;
+    }
+
+    /** 트로피 설명의 "주인 : 이름". 없으면 null */
+    public static String trophyOwner(ItemStack it) {
+        var lore = it.getItemMeta() == null ? null : it.getItemMeta().lore();
+        if (lore == null) return null;
+        for (var c : lore) {
+            String l = Msg.plain(c).trim();
+            if (l.startsWith("주인 :")) return l.substring(4).trim();
+        }
+        return null;
     }
 
     /** 설정 파일에서 이름으로 부르는 서버 아이템 (상자 보상, 보스 전리품 등). 없으면 null */

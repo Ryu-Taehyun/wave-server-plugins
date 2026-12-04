@@ -4475,6 +4475,47 @@ public class WaveTest {
         }
         ItemStack trophy = top.mailbox.stream().filter(it -> Msg.name(it).contains("트로피")).findFirst().orElseThrow();
         assertFalse(Items.seasonKeepIn(new ItemStack[]{trophy}).isEmpty(), "트로피는 시즌이 지나도 유지");
+        ItemStack paper = plugin.store().get(k).mailbox.stream().filter(it -> Msg.name(it).contains("Rose Shadow")).findFirst().orElseThrow();
+        assertTrue(paper.getItemMeta().lore().stream().map(Msg::plain).anyMatch(l -> l.contains("킬의 제왕 랭킹 1위 보상입니다.")), "변경권 설명에 시즌 · 순위 지정");
+        // 트로피: 드롭 방지 · 우편 금지 (GUI) · 주인만 줍기 · 폭발 · 불 · 사라짐 방지
+        PlayerMock owner = ps.get(11), other = ps.get(0);
+        assertTrue(kr.wave.core.module.WeaponModule.isKeepOnDeath(trophy), "드롭 방지 · 사망 시 유지");
+        var dropped = owner.getWorld().dropItem(owner.getLocation(), trophy.clone());
+        var dropEv = new org.bukkit.event.player.PlayerDropItemEvent(owner, dropped);
+        server.getPluginManager().callEvent(dropEv);
+        assertTrue(dropEv.isCancelled(), "버릴 수 없음");
+        var pickOther = new org.bukkit.event.entity.EntityPickupItemEvent(other, dropped, 0);
+        server.getPluginManager().callEvent(pickOther);
+        assertTrue(pickOther.isCancelled(), "다른 플레이어는 못 주움");
+        var pickOwner = new org.bukkit.event.entity.EntityPickupItemEvent(owner, dropped, 0);
+        server.getPluginManager().callEvent(pickOwner);
+        assertFalse(pickOwner.isCancelled(), "주인은 주움");
+        var boom = new org.bukkit.event.entity.EntityDamageEvent(dropped, org.bukkit.event.entity.EntityDamageEvent.DamageCause.BLOCK_EXPLOSION, org.bukkit.damage.DamageSource.builder(org.bukkit.damage.DamageType.EXPLOSION).build(), 10);
+        server.getPluginManager().callEvent(boom);
+        assertTrue(boom.isCancelled(), "폭발 · 불에 안 사라짐");
+        var despawn = new org.bukkit.event.entity.ItemDespawnEvent(dropped, dropped.getLocation());
+        server.getPluginManager().callEvent(despawn);
+        assertTrue(despawn.isCancelled(), "시간이 지나도 안 사라짐");
+        var dirt = owner.getWorld().dropItem(owner.getLocation(), new ItemStack(Material.DIRT));
+        var pickDirt = new org.bukkit.event.entity.EntityPickupItemEvent(other, dirt, 0);
+        server.getPluginManager().callEvent(pickDirt);
+        assertFalse(pickDirt.isCancelled(), "다른 아이템은 그대로");
+        owner.getInventory().setItemInMainHand(trophy.clone());
+        int otherMail = plugin.store().get(other).mailbox.size();
+        assertTrue(owner.performCommand("메일 보내기 R1"));
+        assertTrue(title(owner).contains("전송 불가"), title(owner));
+        assertEquals(otherMail, plugin.store().get(other).mailbox.size(), "트로피는 우편으로 못 보냄");
+        assertTrue(Items.isTrophy(owner.getInventory().getItemInMainHand()), "손에 그대로");
+        GuiSnapshot.save(owner, "trophy_block.json");
+        owner.closeInventory();
+        owner.getInventory().setItemInMainHand(null);
+        // 순위판: 시즌 종료 보상 안내
+        assertTrue(other.performCommand("순위 처치"));
+        String rw = String.join("\n", other.getOpenInventory().getTopInventory().getItem(7).getItemMeta().lore().stream().map(Msg::plain).toList());
+        assertTrue(rw.contains("1위") && rw.contains("1,000원") && rw.contains("Rose Shadow") && rw.contains("킬의 제왕 트로피"), rw);
+        GuiSnapshot.save(other, "ranking_rewards.json");
+        assertTrue(other.performCommand("순위 돈"));
+        assertFalse(String.join("\n", other.getOpenInventory().getTopInventory().getItem(7).getItemMeta().lore().stream().map(Msg::plain).toList()).contains("Rose Shadow"), "돈 순위에는 없음");
         for (int r = 1; r <= 10; r++) for (String bad : new String[]{"🥇", "🥈", "🥉", "🏆"}) {
             assertFalse(Msg.plainOf(kr.wave.core.module.RankingModule.joinTag(kr.wave.core.module.RankingModule.Cat.MONEY, r, "S1")).contains(bad), "잘리는 이모지 없음");
             assertFalse(Msg.name(Items.rankTrophy("부의 제왕", "#FFFFFF:#000000", r, "x", "1", "S1")).contains(bad));
