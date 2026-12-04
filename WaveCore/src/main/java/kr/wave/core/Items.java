@@ -375,12 +375,12 @@ public final class Items {
             case "magenta" -> "&a&l닉네임 색상 변경권 &d&l(Magenta)";
             case "gradient" -> "&a&l닉네임 색상 변경권 <b><gradient:#FFF176:#FFB732>(Gradient Gold)</gradient></b>";
             case "glacier" -> "&a&l닉네임 색상 변경권 <b><gradient:#39C7FF:#C2FFF5>(Glacier)</gradient></b>";
-            case "darknessred" -> "&a&l닉네임 색상 변경권 <b><gradient:#FF4D6D:#A4133C:#74182E>(Darkness Red)</gradient></b>";
+            case "roseshadow" -> "&a&l닉네임 색상 변경권 <b><gradient:#FF4D6D:#A4133C:#74182E>(Rose Shadow)</gradient></b>";
             default -> "&a&l닉네임 색상 변경권 &c&l(Red)";
         };
         It b = It.of(Material.PAPER).name(name)
                 .lore("%nl%&7" + source + "%nl%&7사용 시 채팅, 킬 알림, 탭리스트, 입장 메시지의 닉네임에 특수한 색상이 부여됩니다.%nl%%nl%&a우클릭 시 사용");
-        if (color.equals("magenta") || color.equals("gradient") || color.equals("glacier") || color.equals("darknessred")) b.ench(Enchantment.FORTUNE, 10);
+        if (color.equals("magenta") || color.equals("gradient") || color.equals("glacier") || color.equals("roseshadow")) b.ench(Enchantment.FORTUNE, 10);
         return b.build();
     }
 

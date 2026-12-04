@@ -443,7 +443,7 @@ public class CoreModule extends Module {
 
     private void nicknameColorCmd(CommandSender s, String l, String[] a) {
         if (a.length < 2) {
-            Msg.send(s, "&c/nicknamecolor <플레이어> <red|gold|purple|magenta|gradient|glacier|darknessred|reset>");
+            Msg.send(s, "&c/nicknamecolor <플레이어> <red|gold|purple|magenta|gradient|glacier|roseshadow|reset>");
             return;
         }
         Player t = Cmd.online(a[0]);
@@ -460,14 +460,14 @@ public class CoreModule extends Module {
             case "magenta" -> setNick(s, t, d, prefix, 4, "&d", "&dMagenta");
             case "gradient" -> setNick(s, t, d, prefix, 5, "&6", GRADIENT_GOLD + "Gradient Gold</gradient>");
             case "glacier" -> setNick(s, t, d, prefix, 6, "&b", GLACIER + "Glacier</gradient>");
-            case "darknessred" -> setNick(s, t, d, prefix, 7, "&c", DARKNESS_RED + "Darkness Red</gradient>");
+            case "roseshadow" -> setNick(s, t, d, prefix, 7, "&c", ROSE_SHADOW + "Rose Shadow</gradient>");
             case "reset" -> {
                 d.nickColor = 0;
                 d.nickPapers.clear();
                 t.playerListName(Msg.c(prefix + " &f" + t.getName()));
                 Msg.send(s, "&a[System] &7플레이어 &f" + t.getName() + "&7 의 닉네임 색상이 초기화 되었습니다.");
             }
-            default -> Msg.send(s, "&cred / gold / purple / magenta / gradient / glacier / darknessred / reset 중 하나를 입력하세요.");
+            default -> Msg.send(s, "&cred / gold / purple / magenta / gradient / glacier / roseshadow / reset 중 하나를 입력하세요.");
         }
         plugin.store().save(d);
     }
@@ -554,7 +554,7 @@ public class CoreModule extends Module {
         }
 
         // 닉네임 색상 변경권
-        String[][] papers = {{"(Red)", "1", "red"}, {"(Gold)", "2", "gold"}, {"(Purple)", "3", "purple"}, {"(Magenta)", "4", "magenta"}, {"(Gradient Gold)", "5", "gradient"}, {"(Glacier)", "6", "glacier"}, {"(Darkness Red)", "7", "darknessred"}};
+        String[][] papers = {{"(Red)", "1", "red"}, {"(Gold)", "2", "gold"}, {"(Purple)", "3", "purple"}, {"(Magenta)", "4", "magenta"}, {"(Gradient Gold)", "5", "gradient"}, {"(Glacier)", "6", "glacier"}, {"(Rose Shadow)", "7", "roseshadow"}};
         if (n.startsWith("닉네임 색상 변경권")) {
             for (String[] pp : papers) {
                 if (n.equals("닉네임 색상 변경권 " + pp[0])) {
@@ -568,7 +568,7 @@ public class CoreModule extends Module {
                         case "purple" -> 0xAA00AA;
                         case "gradient" -> 0xFFB732;
                         case "glacier" -> 0x7FDDFB;
-                        case "darknessred" -> 0xD6335A;
+                        case "roseshadow" -> 0xD6335A;
                         default -> 0xFF55FF;
                     };
                     Fx.helix(p, Fx.rgb(hex), Fx.rgb(0xFFFFFF), 0.7, 2.3, 25);

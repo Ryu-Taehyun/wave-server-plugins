@@ -2057,9 +2057,9 @@ public class WaveTest {
         k.getInventory().setItemInMainHand(Items.nickPaper("glacier", "test"));
         server.getPluginManager().callEvent(new org.bukkit.event.player.PlayerInteractEvent(k, org.bukkit.event.block.Action.RIGHT_CLICK_AIR, k.getInventory().getItemInMainHand(), null, org.bukkit.block.BlockFace.UP, org.bukkit.inventory.EquipmentSlot.HAND));
         assertEquals(6, kd.nickColor);
-        k.getInventory().setItemInMainHand(Items.nickPaper("darknessred", "test"));
+        k.getInventory().setItemInMainHand(Items.nickPaper("roseshadow", "test"));
         server.getPluginManager().callEvent(new org.bukkit.event.player.PlayerInteractEvent(k, org.bukkit.event.block.Action.RIGHT_CLICK_AIR, k.getInventory().getItemInMainHand(), null, org.bukkit.block.BlockFace.UP, org.bukkit.inventory.EquipmentSlot.HAND));
-        assertEquals(7, kd.nickColor, "Darkness Red");
+        assertEquals(7, kd.nickColor, "Rose Shadow");
         assertTrue(kr.wave.core.module.Module.nickName(7, "X", "&f").contains("#FF4D6D:#A4133C:#74182E"), "로즈 섀도 그라데이션");
         // 메뉴: 6개 색상, 그라데이션 미리보기
         k.performCommand("메뉴");
@@ -4468,10 +4468,10 @@ public class WaveTest {
         PlayerData top = plugin.store().get(ps.get(11));
         assertEquals(before + 1000, top.money, "1위 보상");
         assertTrue(top.mailbox.stream().anyMatch(it -> Msg.name(it).contains("부의 제왕 트로피 · 1위")), "순위가 새겨진 트로피");
-        assertTrue(plugin.store().get(k).mailbox.stream().anyMatch(it -> Msg.name(it).equals("닉네임 색상 변경권 (Darkness Red)")), "킬의 제왕 1~3위: Darkness Red");
+        assertTrue(plugin.store().get(k).mailbox.stream().anyMatch(it -> Msg.name(it).equals("닉네임 색상 변경권 (Rose Shadow)")), "킬의 제왕 1~3위: Rose Shadow");
         for (PlayerMock x : ps) {
             int kRank = rm.rankOf(kr.wave.core.module.RankingModule.Cat.KILLS, x.getUniqueId());
-            assertEquals(kRank >= 1 && kRank <= 3, plugin.store().get(x).mailbox.stream().anyMatch(it -> Msg.name(it).contains("Darkness Red")), "처치 1~3위만: " + x.getName());
+            assertEquals(kRank >= 1 && kRank <= 3, plugin.store().get(x).mailbox.stream().anyMatch(it -> Msg.name(it).contains("Rose Shadow")), "처치 1~3위만: " + x.getName());
         }
         ItemStack trophy = top.mailbox.stream().filter(it -> Msg.name(it).contains("트로피")).findFirst().orElseThrow();
         assertFalse(Items.seasonKeepIn(new ItemStack[]{trophy}).isEmpty(), "트로피는 시즌이 지나도 유지");

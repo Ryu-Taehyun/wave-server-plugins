@@ -588,7 +588,7 @@ public class RankingModule extends Module {
                 d.mailbox.add(Items.rankTrophy(c.titleName, titleColors(c, rank), rank, e.name(), e.shown(c), season));
                 d.titles.add(titleKey(season, c, rank));   // 순위 칭호 (영구, 프로필 → 칭호에서 사용)
                 giveReward(rewardFor(rank), op, d, e.name(), rank, c);
-                if (c == Cat.KILLS && rank <= 3) d.mailbox.add(Items.nickPaper("darknessred", "킬의 제왕 랭킹 1~3위 보상입니다."));
+                if (c == Cat.KILLS && rank <= 3) d.mailbox.add(Items.nickPaper("roseshadow", "킬의 제왕 랭킹 1~3위 보상입니다."));
                 plugin.store().saveAuto(d);
                 Player online = op.getPlayer();
                 if (online != null) {
