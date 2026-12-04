@@ -36,12 +36,14 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -76,6 +78,7 @@ public class HouseModule extends Module {
     public void enable() {
         cmd("집", null, this::command, "house");
         for (World w : Bukkit.getWorlds()) for (Chunk c : w.getLoadedChunks()) scan(c);
+        Bukkit.getScheduler().runTaskTimer(plugin, this::reclaimInactive, 20L * 60 * 5, 20L * 60 * 60);   // 켜고 5분 뒤, 그 뒤 1시간마다
     }
 
     /* ---------------- 집 이름 · 주인 ---------------- */
@@ -138,7 +141,8 @@ public class HouseModule extends Module {
                 "&7팀원 &f" + TEAM_MIN + "명 &7이상 · 팀마다 한 채", "&7팀원 모두 철문을 열 수 있습니다.").build());
         g.set(24, It.of(Material.IRON_DOOR).name("&f&l철문 · 상자").lore("&7바깥에서는 &f주인 · 팀원&7만 열고 닫습니다.",
                 "&7안쪽에서는 누구나 열 수 있어 갇히지 않습니다.", "&7문은 한 짝씩 열립니다.", "",
-                "&7집 안 상자도 &f주인 · 팀원&7만 열 수 있습니다.", "&7시즌이 끝나면 상자 아이템은 &e우편함&7으로 오고,", "&7집은 다시 빈 집이 됩니다.").build());
+                "&7집 안 상자도 &f주인 · 팀원&7만 열 수 있습니다.", "&7시즌이 끝나면 상자 아이템은 &e우편함&7으로 오고,", "&7집은 다시 빈 집이 됩니다.",
+                plugin.getConfig().getInt("house.inactive-days", 15) > 0 ? "&c" + plugin.getConfig().getInt("house.inactive-days", 15) + "일&7 넘게 접속하지 않아도 같습니다." : "").build());
         g.set(30, It.of(Material.ELYTRA).name("&c&l금지").lore("&7미지의 구역에서는 &c겉날개&7를 쓸 수 없습니다.").build());
         g.set(32, It.of(Material.BOOK).name("&a&l명령어").lore("&e/집 &7- 내 집 확인", "&e/집 공동주인 <닉네임> &7- 공동 주인 추가",
                 "&e/집 공동주인해제 &7- 공동 주인 빼기", "&e/집 안내 &7- 이 창 다시 보기").build());
@@ -180,7 +184,7 @@ public class HouseModule extends Module {
 
     /** 시즌 초기화: 상자 아이템을 주인 우편함으로 보낸 뒤 모든 집을 빈 집으로. {옮긴 아이템 수, 비운 집 수} */
     public int[] resetHouses() {
-        int moved = emptyChests();   // 주인을 지우기 전에 (받을 사람이 필요)
+        int moved = emptyChests(id -> true, "시즌 초기화로");   // 주인을 지우기 전에 (받을 사람이 필요)
         List<String> ids = new ArrayList<>(global().houses.keySet());
         global().houses.clear();
         plugin.store().saveGlobal();
@@ -188,11 +192,37 @@ public class HouseModule extends Module {
         return new int[]{moved, ids.size()};
     }
 
-    /** 집 안 보관함을 셜커 상자로 묶어 주인(팀집은 팀 마스터) 우편함으로 보내고 비움. 옮긴 아이템 수 */
-    int emptyChests() {
+    /** 주인(팀집은 팀원 모두)이 house.inactive-days 일 넘게 접속하지 않은 집을 회수. 상자 아이템은 우편함으로. 회수한 집 수 */
+    public int reclaimInactive() {
+        int days = plugin.getConfig().getInt("house.inactive-days", 15);
+        if (days <= 0) return 0;
+        long cut = System.currentTimeMillis() - days * 86_400_000L;
+        List<String> gone = new ArrayList<>();
+        for (String id : new ArrayList<>(global().houses.keySet())) {
+            GlobalData.Team t = isTeam(id) ? ownerTeam(id) : null;
+            Collection<UUID> who = isTeam(id) ? (t == null ? List.of() : t.members.keySet()) : owners(id);
+            if (!who.isEmpty() && who.stream().allMatch(u -> inactive(u, cut))) gone.add(id);
+        }
+        if (gone.isEmpty()) return 0;
+        int moved = emptyChests(gone::contains, days + "일 넘게 접속하지 않아");
+        for (String id : gone) global().houses.remove(id);
+        plugin.store().saveGlobal();
+        for (String id : gone) render(id);
+        plugin.getLogger().info("[집] " + days + "일 미접속 집 " + gone.size() + "채 회수 " + gone + " (상자 아이템 " + moved + "개 우편 발송)");
+        return gone.size();
+    }
+
+    private boolean inactive(UUID u, long cut) {
+        if (Bukkit.getPlayer(u) != null) return false;
+        long seen = plugin.store().get(u).lastSeen;
+        return seen > 0 && seen < cut;   // 0 = 기록 없음 → 회수하지 않음
+    }
+
+    /** 고른 집 안 보관함을 셜커 상자로 묶어 주인(팀집은 팀 마스터) 우편함으로 보내고 비움. 옮긴 아이템 수 */
+    int emptyChests(Predicate<String> which, String why) {
         int moved = 0;
         for (World w : Bukkit.getWorlds()) {
-            for (var en : plugin.hooks().regionBounds(w, r -> houseOfRegion(r) != null).entrySet()) {
+            for (var en : plugin.hooks().regionBounds(w, r -> houseOfRegion(r) != null && which.test(houseOfRegion(r))).entrySet()) {
                 String id = houseOfRegion(en.getKey());
                 int[] r = en.getValue();
                 List<ItemStack> items = new ArrayList<>();
@@ -208,7 +238,7 @@ public class HouseModule extends Module {
                     plugin.getLogger().warning("[집] 주인 없는 " + label(id) + " 상자의 아이템 " + items.size() + "개를 비웠습니다.");
                     continue;
                 }
-                List<ItemStack> boxes = pack(items, label(id));
+                List<ItemStack> boxes = pack(items, label(id), why);
                 for (ItemStack box : boxes) plugin.module(MailModule.class).send(to, box);
                 moved += items.size();
             }
@@ -230,7 +260,7 @@ public class HouseModule extends Module {
     }
 
     /** 아이템을 셜커 상자(27칸)에 나눠 담음 */
-    static List<ItemStack> pack(List<ItemStack> items, String label) {
+    static List<ItemStack> pack(List<ItemStack> items, String label, String why) {
         List<ItemStack> out = new ArrayList<>();
         int total = (items.size() + 26) / 27;
         for (int i = 0; i < items.size(); i += 27) {
@@ -240,7 +270,7 @@ public class HouseModule extends Module {
             sb.getInventory().setContents(items.subList(i, Math.min(items.size(), i + 27)).toArray(new ItemStack[0]));
             meta.setBlockState(sb);
             meta.displayName(Msg.item("&e" + label + " 보관함" + (total > 1 ? " &7(" + (i / 27 + 1) + "/" + total + ")" : "")));
-            meta.lore(Msg.lore("&7시즌 초기화로 집 상자에 있던 아이템을 묶었습니다.", "&7설치해서 열면 꺼낼 수 있습니다."));
+            meta.lore(Msg.lore("&7" + why + " 집 상자에 있던 아이템을 묶었습니다.", "&7설치해서 열면 꺼낼 수 있습니다."));
             box.setItemMeta(meta);
             out.add(box);
         }

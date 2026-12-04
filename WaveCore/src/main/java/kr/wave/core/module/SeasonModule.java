@@ -279,6 +279,8 @@ public class SeasonModule extends Module {
         Msg.broadcast(TAG + "&e새 시즌이 시작되었습니다! &7(" + now + ")");
         kr.wave.core.util.Discord.send("season", "🌱 시즌 초기화", "새 시즌이 시작되었습니다.", kr.wave.core.util.Discord.GREEN,
                 "실행자", s.getName(), "플레이어", players + "명", "내용", summary, "백업", backup.getName());
+        if (on(Part.HOUSES)) Msg.broadcast("&5[미지의 구역] &f모든 집이 &d빈 집&f이 되었습니다! 먼저 차지하세요. "
+                + "<click:run_command:'/미지의구역'><hover:show_text:'<gray>클릭하면 미지의 구역으로 이동합니다'><light_purple><u>[지금 이동]</u></light_purple></hover></click>");
         Msg.broadcast(" ");
         for (Player p : Bukkit.getOnlinePlayers()) {
             Msg.title(p, "<gradient:#FFD84D:#FF9F1C><b>새 시즌 시작!</b></gradient>", "&7모두 같은 출발선에서 다시 시작합니다", 10, 60, 20);

@@ -576,6 +576,29 @@ public class WaveTest {
             assertEquals(30, n);
             assertEquals(210, diamonds, "개수 그대로 (1+2+…+20)");
             assertArrayEquals(new int[]{0, 0}, hm.resetHouses(), "두 번째는 빈 상자 · 빈 집");
+            // 15일 미접속 회수: 16일 지난 주인만, 접속 중이거나 기록 없는 주인은 그대로
+            UUID gone = UUID.randomUUID(), recent = UUID.randomUUID(), never = UUID.randomUUID();
+            long day = 86_400_000L, now = System.currentTimeMillis();
+            plugin.store().get(gone).lastSeen = now - 16 * day;
+            plugin.store().get(recent).lastSeen = now - 14 * day;
+            plugin.store().get(owner).lastSeen = now - 30 * day;   // 접속 중
+            var houses = plugin.store().global().houses;
+            houses.put("A-1", gone.toString());
+            houses.put("B-2", recent.toString());
+            houses.put("C-3", owner.getUniqueId().toString());
+            houses.put("D-4", never.toString());
+            inv1.setItem(0, new ItemStack(Material.EMERALD, 3));
+            assertEquals(1, hm.reclaimInactive());
+            assertEquals(java.util.Set.of("B-2", "C-3", "D-4"), houses.keySet());
+            assertTrue(inv1.isEmpty(), "회수한 집 상자도 비움");
+            var gm = plugin.store().get(gone).mailbox;
+            assertEquals(1, gm.size());
+            assertTrue(Msg.plain(gm.get(0).getItemMeta().lore().get(0)).contains("15일 넘게 접속하지 않아"), Msg.plain(gm.get(0).getItemMeta().lore().get(0)));
+            plugin.getConfig().set("house.inactive-days", 0);
+            plugin.store().get(recent).lastSeen = now - 99 * day;
+            assertEquals(0, hm.reclaimInactive(), "0 = 끄기");
+            plugin.getConfig().set("house.inactive-days", 15);
+            houses.clear();
         } finally {
             f.set(plugin, real);
         }
@@ -3445,7 +3468,8 @@ public class WaveTest {
         String rep = String.join("\n", d.seasonReport);
         assertTrue(rep.contains("80,000원") && rep.contains("Lv.12") && rep.contains("돈 순위"), rep);
         assertFalse(d.seasonReportNew, "접속 중이면 바로 보여 주고 본 것으로 처리");
-        drain(p);
+        String after = drain(p);
+        assertTrue(after.contains("[미지의 구역] 모든 집이 빈 집이 되었습니다! 먼저 차지하세요. [지금 이동]"), after);
         assertTrue(p.performCommand("시즌결산"));
         assertTrue(dumpChat(p, "season_report.jsonl").contains("시즌 결산"), "/시즌결산 으로 다시 보기");
         assertEquals(1, d.mailbox.stream().filter(it -> Msg.name(it).contains("부의 제왕 트로피 · 1위")).count());
