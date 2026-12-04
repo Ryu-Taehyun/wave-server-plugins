@@ -25,6 +25,8 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.FireworkMeta;
 
+import java.util.List;
+
 /** rank.sk : 랭크 (Ace/Supreme/Exceed/Peerless), test.sk : 킬 특수 효과 */
 public class RankModule extends Module {
 
@@ -102,36 +104,79 @@ public class RankModule extends Module {
         for (Player p : Bukkit.getOnlinePlayers()) {
             PlayerData d = data(p);
             long total = d.exMoneyTotal;
-            MailModule mail = plugin.module(MailModule.class);
-            if (total >= RankPerks.cash("ace") && !d.ranks.contains("ace")) {
-                rankUp(p, "ace");
-                console("minecraft:team join ace " + p.getName());
-                d.titles.add("ace");
-                mail.send(p.getUniqueId(), new ItemStack(Material.NETHERITE_INGOT, 10));
-                mail.send(p.getUniqueId(), new ItemStack(Material.NETHERITE_UPGRADE_SMITHING_TEMPLATE, 10));
-            }
-            if (total >= RankPerks.cash("supreme") && !d.ranks.contains("supreme")) {
-                rankUp(p, "supreme");
-                console("minecraft:team join supreme " + p.getName());
-                d.titles.add("supreme");
-            }
-            if (total >= RankPerks.cash("exceed") && !d.ranks.contains("exceed")) {
-                rankUp(p, "exceed");
-                console("minecraft:team join exceed " + p.getName());
-                d.titles.add("exceed");
-            }
-            if (total >= RankPerks.cash("peerless") && !d.ranks.contains("peerless")) {
-                rankUp(p, "peerless");
-                console("minecraft:team join peerles " + p.getName());
-                d.titles.add("peerless");
-                mail.send(p.getUniqueId(), Items.nickPaper("red", "Peerless 랭크 달성 보상입니다."));
-            }
-            if (total >= RankPerks.cash("ultimate") && !d.ranks.contains("ultimate")) {
-                rankUp(p, "ultimate");
-                d.titles.add("ultimate");
+            for (String rank : RANKS) {
+                if (total < RankPerks.cash(rank) || d.ranks.contains(rank)) continue;
+                rankUp(p, rank);
+                if (!rank.equals("ultimate")) console("minecraft:team join " + (rank.equals("peerless") ? "peerles" : rank) + " " + p.getName());
+                d.titles.add(rank);
+                for (Reward r : rewards(plugin, rank)) r.give().accept(p);
+                Msg.send(p, "&e[!] &f" + title(rank) + " &f랭크 달성 보상이 도착했습니다! &7(아이템은 /우편함, 상자 키는 바로 지급)");
             }
             weeklyMail(p, d);   // 승급을 모두 마친 뒤: 그 순간 가장 높은 랭크의 금액
         }
+    }
+
+    public static final String[] RANKS = {"ace", "supreme", "exceed", "peerless", "ultimate"};
+
+    /** 랭크 달성 보상 한 줄: 랭크 창에 보이는 글자 + 지급 (창 목록과 실제 지급이 같은 표) */
+    public record Reward(String label, java.util.function.Consumer<Player> give) {
+    }
+
+    private static Reward mail(WaveCore pl, String label, java.util.function.Supplier<ItemStack> item) {
+        return new Reward(label, p -> pl.module(MailModule.class).send(p.getUniqueId(), item.get()));
+    }
+
+    /** 상자 키 (가상 키: 상자 메뉴에서 바로 사용) */
+    private static Reward keys(WaveCore pl, String label, String crate, int n) {
+        return new Reward(label + " &7x " + n, p -> {
+            CrateModule cm = pl.module(CrateModule.class);
+            var c = cm == null ? null : cm.crate(crate);
+            if (c != null) cm.giveKeys(p, c, n, false);
+            else pl.getLogger().warning("[랭크] 달성 보상 상자 '" + crate + "' 를 찾을 수 없습니다.");
+        });
+    }
+
+    private static Reward check(WaveCore pl, String rank, long amount) {
+        String name = rank.substring(0, 1).toUpperCase() + rank.substring(1);
+        return mail(pl, "&e[🪙] 캐시 수표 &f" + Msg.num(amount) + "원", () -> Items.check(amount, name + " 랭크 달성 보상"));
+    }
+
+    private static final String K_WEAPON = "<gradient:#67BFE8:#755C6E>다양한 무기 룰렛 키</gradient>", K_HEAVEN = "<gradient:#F83131:#00FF4F>천국과 지옥 룰렛 키</gradient>",
+            K_SEALED = "<gradient:#3DE8FA:#FFFFFF>Sealed Master Power 키</gradient>", K_RUINER = "<gradient:#FF0000:#530427>The Ruiner's Grudge 키</gradient>",
+            K_CHRONOS = "<gradient:#BFA66E:#FFE2E2:#B2D6B6>Chronos's Judgment 키</gradient>", ALTAR = "<gradient:#FFF200:#FFFCD4>[☀] 천공의 제단 이동권</gradient>";
+
+    /** 랭크 달성 보상 (랭크가 오를수록 커짐). 아이템은 우편함, 상자 키는 가상 키로 바로 */
+    public static List<Reward> rewards(WaveCore pl, String rank) {
+        return switch (rank) {
+            case "ace" -> List.of(
+                    mail(pl, "&f네더라이트 주괴 &7x 10", () -> new ItemStack(Material.NETHERITE_INGOT, 10)),
+                    mail(pl, "&f네더라이트 업그레이드 형판 &7x 10", () -> new ItemStack(Material.NETHERITE_UPGRADE_SMITHING_TEMPLATE, 10)),
+                    keys(pl, K_WEAPON, "combat", 3),
+                    check(pl, rank, 10_000));
+            case "supreme" -> List.of(
+                    keys(pl, K_WEAPON, "combat", 5),
+                    keys(pl, K_HEAVEN, "enderpearl", 3),
+                    mail(pl, "&6마법이 부여된 황금 사과 &7x 2", () -> new ItemStack(Material.ENCHANTED_GOLDEN_APPLE, 2)),
+                    check(pl, rank, 30_000));
+            case "exceed" -> List.of(
+                    keys(pl, K_SEALED, "sealedp", 3),
+                    keys(pl, K_WEAPON, "combat", 5),
+                    mail(pl, "&6마법이 부여된 황금 사과 &7x 4", () -> new ItemStack(Material.ENCHANTED_GOLDEN_APPLE, 4)),
+                    check(pl, rank, 50_000));
+            case "peerless" -> List.of(
+                    mail(pl, "&a닉네임 색상 변경권 &c&l(Red)", () -> Items.nickPaper("red", "Peerless 랭크 달성 보상입니다.")),
+                    keys(pl, K_RUINER, "theruiner", 3),
+                    keys(pl, K_SEALED, "sealedp", 3),
+                    mail(pl, ALTAR + " &7x 3", () -> { ItemStack t = Items.altarTicket(); t.setAmount(3); return t; }),
+                    check(pl, rank, 100_000));
+            case "ultimate" -> List.of(
+                    keys(pl, K_CHRONOS, "chronos", 3),
+                    keys(pl, K_RUINER, "theruiner", 5),
+                    keys(pl, K_SEALED, "sealedp", 5),
+                    mail(pl, ALTAR + " &7x 5", () -> { ItemStack t = Items.altarTicket(); t.setAmount(5); return t; }),
+                    check(pl, rank, 200_000));
+            default -> List.of();
+        };
     }
 
     /* ======================= Ultimate 혜택 ======================= */

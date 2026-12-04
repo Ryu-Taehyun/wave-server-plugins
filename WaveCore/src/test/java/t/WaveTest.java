@@ -135,7 +135,9 @@ public class WaveTest {
         assertTrue(d.ranks.contains("ace"));
         assertTrue(d.ranks.contains("supreme"));
         assertFalse(d.ranks.contains("exceed"));
-        assertEquals(3, d.mailbox.size(), "Ace 보상 2 + Supreme 주간 우편 1 (룰렛 보상은 없앰)");
+        assertEquals(6, d.mailbox.size(), "Ace 우편 3 (주괴·형판·수표) + Supreme 우편 2 (사과·수표) + Supreme 주간 우편 1");
+        var combat = plugin.module(kr.wave.core.module.CrateModule.class).crate("combat");
+        assertEquals(8, plugin.module(kr.wave.core.module.CrateModule.class).virtualKeys(p, combat), "무기 룰렛 키 Ace 3 + Supreme 5 (가상 키)");
     }
 
     @Test
@@ -4252,7 +4254,7 @@ public class WaveTest {
         // 순위 칭호: 칭호에 새겨진 시즌 · 순위 그대로 (지금 순위와 상관없음)
         d.activeTitle = rk;
         String rl = joinLine(lord);
-        assertTrue(rl.contains("[👑] S1 부의 제왕 1위 | Lord2 님이 접속했습니다."), rl);
+        assertTrue(rl.contains("a [👑] S1 부의 제왕 1위 a | Lord2 님이 접속했습니다."), rl);
         // 4~10위 순위 칭호는 기본 줄
         d.activeTitle = rk5;
         String r5 = joinLine(lord);
@@ -4384,7 +4386,7 @@ public class WaveTest {
             dd.activeTitle = key;
         }
         String join = joinLine(ps.get(11));
-        assertTrue(join.contains("[👑] S1 부의 제왕 1위 | R12 님이 접속했습니다.") && !join.contains("서버에"), "기본 줄을 바꿔 씀: " + join);
+        assertTrue(join.contains("a [👑] S1 부의 제왕 1위 a | R12 님이 접속했습니다.") && !join.contains("서버에"), "기본 줄을 바꿔 씀: " + join);
         assertTrue(!join.contains("!"), "느낌표 대신 마침표: " + join);
         // 4~10위는 Ranking #순위
         var jl = Msg.c(kr.wave.core.module.RankingModule.joinLine(kr.wave.core.module.RankingModule.Cat.MONEY, 1, "S1").replace("%name%", "X"));
@@ -4433,7 +4435,7 @@ public class WaveTest {
         assertEquals("S1", season);
         String tkey = kr.wave.core.module.RankingModule.titleKey(season, kr.wave.core.module.RankingModule.Cat.MONEY, 1);
         assertTrue(top.titles.contains(tkey), top.titles.toString());
-        assertEquals("[👑] S1 부의 제왕 1위", Msg.plainOf(kr.wave.core.module.RankingModule.titleText(tkey)));
+        assertEquals("a [👑] S1 부의 제왕 1위 a", Msg.plainOf(kr.wave.core.module.RankingModule.titleText(tkey)));
         assertEquals("[★] S1 킬의 제왕 4위", Msg.plainOf(kr.wave.core.module.RankingModule.titleText(kr.wave.core.module.RankingModule.titleKey("S1", kr.wave.core.module.RankingModule.Cat.KILLS, 4))));
         assertTrue(plugin.store().get(ps.get(5)).titles.stream().anyMatch(tk -> Msg.plainOf(String.valueOf(kr.wave.core.module.RankingModule.titleText(tk))).contains("S1 부의 제왕 7위")));
         PlayerMock champ = ps.get(11);
@@ -5130,14 +5132,17 @@ public class WaveTest {
         assertTrue(d.titles.contains("ultimate"));
         assertTrue(plugin.module(kr.wave.core.module.OverlordModule.class).unlocked(d));
         server.getScheduler().performTicks(25);
-        long checks = d.mailbox.stream().filter(it -> Msg.name(it).contains("캐시 수표")).count();
+        java.util.function.Predicate<org.bukkit.inventory.ItemStack> weekly = it -> Msg.name(it).contains("캐시 수표") && it.getItemMeta().lore().stream().map(Msg::plain).anyMatch(l -> l.contains("주간 우편"));
+        long checks = d.mailbox.stream().filter(weekly).count();
         assertEquals(1, checks, "이번 주 우편 1통");
+        assertEquals(5, d.mailbox.stream().filter(it -> Msg.name(it).contains("캐시 수표") && it.getItemMeta().lore().stream().map(Msg::plain).anyMatch(l -> l.contains("랭크 달성 보상"))).count(), "랭크마다 달성 보상 수표");
+        assertEquals(3, plugin.module(kr.wave.core.module.CrateModule.class).virtualKeys(p, plugin.module(kr.wave.core.module.CrateModule.class).crate("chronos")), "Ultimate 크로노스 키 3");
         assertFalse(d.mailbox.stream().anyMatch(it -> Msg.name(it).contains("룰렛 키") || Msg.name(it).contains("Gradient Gold")), "룰렛 키 · Gradient Gold 닉네임 색상권은 없음");
         server.getScheduler().performTicks(25);
-        assertEquals(1, d.mailbox.stream().filter(it -> Msg.name(it).contains("캐시 수표")).count(), "같은 주에는 한 번만");
+        assertEquals(1, d.mailbox.stream().filter(weekly).count(), "같은 주에는 한 번만");
         d.rankMailWeek = "2000-01-03";
         server.getScheduler().performTicks(25);
-        assertEquals(2, d.mailbox.stream().filter(it -> Msg.name(it).contains("캐시 수표")).count(), "다음 주에 또 한 통");
+        assertEquals(2, d.mailbox.stream().filter(weekly).count(), "다음 주에 또 한 통");
         String chat = dumpChat(watcher, "ult_rank.jsonl");
         assertTrue(chat.contains("✦ RANK UP ✦") && chat.contains("Ultimate") && chat.contains("UltiPlayer"), chat);
         assertEquals("<gradient:#FFE259:#FFA751>[👑] Ultimate</gradient>", kr.wave.core.module.ProfileModule.rankLabel(d));
@@ -5168,6 +5173,7 @@ public class WaveTest {
         var ri = p.getOpenInventory().getTopInventory();
         assertTrue(Msg.name(ri.getItem(15)).contains("Ultimate") && Msg.name(ri.getItem(14)).contains("Peerless") && Msg.name(ri.getItem(22)).contains("OVER LORD"));
         assertTrue(allText(ri).contains("달성했습니다"));
+        assertTrue(allText(ri).contains("✦ 달성 보상") && allText(ri).contains("Chronos's Judgment 키 x 3") && allText(ri).contains("★ 랭크 혜택"), allText(ri));
         GuiSnapshot.save(p, "ult_ranks.json");
         // 칭호 목록
         p.closeInventory();

@@ -305,7 +305,9 @@ public class RankingModule extends Module {
 
     /** 입장 태그 (예: [👑] S1 부의 제왕 1위) */
     public static String joinTag(Cat c, int r, String season) {
-        return "<b><gradient:" + titleColors(c, r) + ">[" + medal(r) + "] " + season + " " + c.titleName + " " + r + "위</gradient></b>";
+        String inner = "[" + medal(r) + "] " + season + " " + c.titleName + " " + r + "위";
+        if (r == 1) inner = "<obf>a</obf> " + inner + " <obf>a</obf>";   // 1위만 양옆에 난독화 글자
+        return "<b><gradient:" + titleColors(c, r) + ">" + inner + "</gradient></b>";
     }
 
     /** 실제 입장 메시지 한 줄 (%name% 자리에 이름) */
@@ -478,8 +480,7 @@ public class RankingModule extends Module {
             return null;
         }
         if (c == null) return null;
-        // 예: 👑 S7 부의 제왕 1위 (굵게, 순위별 그라데이션)
-        return "<b><gradient:" + titleColors(c, r) + ">[" + medal(r) + "] " + p[1] + " " + c.titleName + " " + r + "위</gradient></b>";
+        return joinTag(c, r, p[1]);   // 예: [👑] S7 부의 제왕 1위 (굵게, 순위별 그라데이션, 1위는 양옆 난독화)
     }
 
     /** "S12" -> 12 (숫자가 없으면 0) */

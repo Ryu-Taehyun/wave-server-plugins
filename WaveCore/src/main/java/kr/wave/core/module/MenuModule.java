@@ -407,9 +407,23 @@ public class MenuModule extends Module {
         g.nav(p, () -> profile(p)).border().open(p);
     }
 
-    /** 랭크 설명 머리: 필요 유료 캐시 + "달성 보상:" */
-    private static String rankHead(String rank) {
-        return "%nl%&7필요 : &e" + Msg.num(RankPerks.cash(rank)) + " 유료 캐시%nl%%nl%&7달성 보상:";
+    /** 랭크 설명: 필요 캐시 → 달성 보상 → 특수 효과 → 랭크 혜택 → 칭호 → 달성 여부 */
+    private String rankLore(PlayerData d, String rank, String title, java.util.List<String> effects, java.util.List<String> perks) {
+        StringBuilder sb = new StringBuilder("%nl%&7필요 : &e" + Msg.num(RankPerks.cash(rank)) + " 유료 캐시");
+        sb.append("%nl%%nl%&6&l✦ 달성 보상 &8(아이템은 우편함, 상자 키는 바로)");
+        for (RankModule.Reward r : RankModule.rewards(plugin, rank)) sb.append("%nl%&8 • ").append(r.label());
+        if (!effects.isEmpty()) {
+            sb.append("%nl%%nl%&d&l⚔ 특수 효과");
+            for (String e : effects) sb.append("%nl%&8 • ").append(e);
+        }
+        String pl = perkLines(rank);
+        if (!perks.isEmpty() || !pl.isEmpty()) {
+            sb.append("%nl%%nl%&b&l★ 랭크 혜택");
+            for (String e : perks) sb.append("%nl%&8 • ").append(e);
+            sb.append(pl);
+        }
+        sb.append("%nl%%nl%&e&l👑 칭호%nl%&8 • ").append(title);
+        return sb.append(d.ranks.contains(rank) ? "%nl%%nl%&a&l달성했습니다!" : "%nl%%nl%&c&l아직 달성 조건을 만족하지 못했습니다.").toString();
     }
 
     /** 랭크별 혜택 줄 (config ranks:) — 그 랭크가 실제로 받는 값 중, 기본보다 좋은 것만 */
@@ -418,13 +432,13 @@ public class MenuModule extends Module {
         StringBuilder sb = new StringBuilder();
         long baseFee = cfg.getLong("auction.fee-percent", 5), baseSlots = cfg.getLong("auction.max-per-player", 5), baseHours = cfg.getLong("auction.max-hours", 48);
         long fee = RankPerks.at(rank, "auction-fee-percent", baseFee), slots = RankPerks.at(rank, "auction-slots", baseSlots), hours = RankPerks.at(rank, "auction-max-hours", baseHours);
-        if (fee < baseFee) sb.append("%nl%&e경매 판매 수수료 &f").append(fee).append("% &7(기본 ").append(baseFee).append("%)");
-        if (slots > baseSlots) sb.append("%nl%&e경매 동시 등록 &f").append(slots).append("개 &7(기본 ").append(baseSlots).append("개)");
-        if (hours > baseHours) sb.append("%nl%&e경매 최대 시간 &f").append(hours).append("시간 &7(기본 ").append(baseHours).append("시간)");
+        if (fee < baseFee) sb.append("%nl%&8 • &e경매 판매 수수료 &f").append(fee).append("% &7(기본 ").append(baseFee).append("%)");
+        if (slots > baseSlots) sb.append("%nl%&8 • &e경매 동시 등록 &f").append(slots).append("개 &7(기본 ").append(baseSlots).append("개)");
+        if (hours > baseHours) sb.append("%nl%&8 • &e경매 최대 시간 &f").append(hours).append("시간 &7(기본 ").append(baseHours).append("시간)");
         long att = RankPerks.at(rank, "attendance-bonus-percent", 0), ach = RankPerks.at(rank, "achievement-bonus-percent", 0), weekly = RankPerks.exact(rank, "weekly-cash");
-        if (att > 0) sb.append("%nl%&e출석 보상 &f+").append(att).append("%");
-        if (ach > 0) sb.append("%nl%&e업적 보상 &f+").append(ach).append("%");
-        if (weekly > 0) sb.append("%nl%&e매주 우편 &7(캐시 수표 ").append(Msg.num(weekly)).append("원)");
+        if (att > 0) sb.append("%nl%&8 • &e출석 보상 &f+").append(att).append("%");
+        if (ach > 0) sb.append("%nl%&8 • &e업적 보상 &f+").append(ach).append("%");
+        if (weekly > 0) sb.append("%nl%&8 • &e매주 우편 &7(캐시 수표 ").append(Msg.num(weekly)).append("원)");
         return sb.toString();
     }
 
@@ -443,20 +457,18 @@ public class MenuModule extends Module {
             if (un) o.ench(Enchantment.UNBREAKING, 1);
             g.set(22, o.hide().build(), e -> later(1, () -> ol.open(p)));
         }
-        String done = "%nl%%nl%&a&l달성했습니다!";
-        String notYet = "%nl%%nl%&c&l아직 달성 조건을 만족하지 못했습니다.";
-        g.set(11, It.of(Material.COPPER_INGOT).name("&7[Rank] &aAce").lore(rankHead("ace") + "%nl%&e&l미지의 구역 입장 가능%nl%&f네더라이트 주괴 x 10%nl%&f네더라이트 업그레이드 형판 x 10%nl%&6칭호 &7- " + RankModule.title("ace")
-                + perkLines("ace") + (d.ranks.contains("ace") ? done : notYet)).build());
-        g.set(12, It.of(Material.IRON_INGOT).name("&b[💎] &7[Rank] &bSupreme").lore(rankHead("supreme") + "%nl%&6킬 특수 효과 &7- Lightning%nl%&6칭호 &7- " + RankModule.title("supreme")
-                + perkLines("supreme") + (d.ranks.contains("supreme") ? done : notYet)).build());
-        g.set(13, It.of(Material.GOLD_INGOT).name("&6[💎] &7[Rank] &6Exceed").lore(rankHead("exceed") + "%nl%&6킬 특수 효과 &7- &eFirework (Red, White)%nl%&esethome 개수 증가 &7(1 → 2)%nl%&6칭호 &7- " + RankModule.title("exceed")
-                + perkLines("exceed") + (d.ranks.contains("exceed") ? done : notYet)).build());
-        g.set(14, It.of(Material.DIAMOND).name("&c[💎] &7[Rank] &cPeerless").lore(rankHead("peerless") + "%nl%&6킬 특수 효과 &7- &6Explosion%nl%&esethome 개수 증가 &7(1 → 3)%nl%&a&l닉네임 색상 변경권 &c&l(Red)%nl%&6칭호 &7- " + RankModule.title("peerless")
-                + perkLines("peerless") + (d.ranks.contains("peerless") ? done : notYet)).build());
-        g.set(15, It.of(Material.NETHERITE_INGOT).name("<gradient:" + RankModule.ULTIMATE_COLORS + ">[👑] [Rank] Ultimate</gradient>").lore(rankHead("ultimate")
-                + "%nl%&6킬 특수 효과 &7- <gradient:" + RankModule.ULTIMATE_COLORS + ">Ultimate</gradient>%nl%&6칭호 &7- " + RankModule.ULTIMATE_LABEL + "%nl%&e오버 로드 해제%nl%&e서버가 꽉 차도 &f예약 입장%nl%&eUltimate 입장 메시지"
-                + perkLines("ultimate")
-                + (d.ranks.contains("ultimate") ? done : notYet)).build());
+        var none = java.util.List.<String>of();
+        g.set(11, It.of(Material.COPPER_INGOT).name("&7[Rank] &aAce").lore(rankLore(d, "ace", RankModule.title("ace"), none,
+                java.util.List.of("&e&l미지의 구역 입장"))).build());
+        g.set(12, It.of(Material.IRON_INGOT).name("&b[💎] &7[Rank] &bSupreme").lore(rankLore(d, "supreme", RankModule.title("supreme"),
+                java.util.List.of("&f킬 특수 효과 &7- &bLightning"), none)).build());
+        g.set(13, It.of(Material.GOLD_INGOT).name("&6[💎] &7[Rank] &6Exceed").lore(rankLore(d, "exceed", RankModule.title("exceed"),
+                java.util.List.of("&f킬 특수 효과 &7- &eFirework &7(Red, White)"), java.util.List.of("&esethome 개수 &f2개 &7(기본 1개)"))).build());
+        g.set(14, It.of(Material.DIAMOND).name("&c[💎] &7[Rank] &cPeerless").lore(rankLore(d, "peerless", RankModule.title("peerless"),
+                java.util.List.of("&f킬 특수 효과 &7- &6Explosion"), java.util.List.of("&esethome 개수 &f3개 &7(기본 1개)"))).build());
+        g.set(15, It.of(Material.NETHERITE_INGOT).name("<gradient:" + RankModule.ULTIMATE_COLORS + ">[👑] [Rank] Ultimate</gradient>").lore(rankLore(d, "ultimate", RankModule.ULTIMATE_LABEL,
+                java.util.List.of("&f킬 특수 효과 &7- <gradient:" + RankModule.ULTIMATE_COLORS + ">Ultimate</gradient>", "&f전용 입장 메시지 &7(Ultimate 칭호를 달면)"),
+                java.util.List.of("&e오버 로드 해제", "&e서버가 꽉 차도 &f예약 입장"))).build());
         g.nav(p, () -> profile(p)).fill().open(p);
     }
 
