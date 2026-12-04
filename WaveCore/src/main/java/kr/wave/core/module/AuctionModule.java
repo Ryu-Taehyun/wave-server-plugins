@@ -262,7 +262,7 @@ public class AuctionModule extends Module {
                 Msg.sound(winner, "entity.player.levelup", 0.6f, 1.5f);
             }
             if (a.bid >= plugin.getConfig().getLong("auction.broadcast-min", 1_000_000))
-                sayAll(TAG + "&e" + a.bidderName + "&f님이 &6%item%&f을(를) &e" + Msg.num(a.bid) + " 캐시&f에 낙찰받았습니다!", a.item);
+                sayAll(TAG + "&e" + a.bidderName + "&f님이 &6%item%&f" + Msg.josa(Msg.plainOf(kr.wave.core.Items.describeShort(a.item)).replaceAll(" x\\d+$", ""), "을/를") + " &e" + Msg.num(a.bid) + " 캐시&f에 낙찰받았습니다!", a.item);
         }
         plugin.store().saveGlobal();
         return done.size();

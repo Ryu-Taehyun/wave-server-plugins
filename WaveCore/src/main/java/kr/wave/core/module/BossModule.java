@@ -335,7 +335,7 @@ public class BossModule extends Module {
         Fx.burst(c.clone().add(0, 2, 0), Particle.TOTEM_OF_UNDYING, 150, 0.6);
         Msg.soundAt(c, "entity.wither.spawn", 3, 1.3f);
         Msg.broadcast("");
-        Msg.broadcast("&6&l[!] " + NAME + " &e이(가) 천공의 제단에 강림했습니다!");
+        Msg.broadcast("&6&l[!] " + NAME + " &e" + Msg.josa(NAME, "이/가") + " 천공의 제단에 강림했습니다!");
         Msg.broadcast("&7제한 시간 " + fmt((long) (cfg().getDouble("fight-minutes", 5) * 60)) + " &7· 전투가 끝날 때까지 제단에서 명령어와 텔레포트가 막힙니다.");
         Bukkit.broadcast(Msg.c("&e[☀] 천공의 제단 이동권&7을 우클릭하여 입장하세요. &8(클릭: 천공의 제단 메뉴)")
                 .clickEvent(ClickEvent.runCommand("/천공의제단")).hoverEvent(HoverEvent.showText(Msg.c("&a클릭하여 천공의 제단 메뉴 열기"))));
@@ -464,7 +464,7 @@ public class BossModule extends Module {
         boss.remove();
         damage.clear();
         clearBoss();
-        Msg.broadcast("&6&l[!] " + NAME + " &7이(가) 제한 시간이 지나 천공으로 돌아갔습니다.");
+        Msg.broadcast("&6&l[!] " + NAME + " &7" + Msg.josa(NAME, "이/가") + " 제한 시간이 지나 천공으로 돌아갔습니다.");
         for (Player p : inside) {
             Msg.title(p, "&c&l시간 초과", "&7이전 위치로 돌아갑니다.", 5, 40, 10);
             sendBack(p);
@@ -931,7 +931,7 @@ public class BossModule extends Module {
         Fx.pillar(l, 20, GOLD, Particle.END_ROD);
         Fx.shockwave(l.clone().add(0, 0.1, 0), GOLD_L, 10, 16);
         Msg.soundAt(l, "ui.toast.challenge_complete", 2, 1);
-        Msg.broadcast("&6&l[!] " + NAME + " &e이(가) 쓰러졌습니다! &7(참가자 " + participants.size() + "명)");
+        Msg.broadcast("&6&l[!] " + NAME + " &e" + Msg.josa(NAME, "이/가") + " 쓰러졌습니다! &7(참가자 " + participants.size() + "명)");
 
         for (UUID u : participants) AchievementModule.add(plugin, Bukkit.getPlayer(u), "boss", 1);
         returnees.clear();
@@ -1378,7 +1378,7 @@ public class BossModule extends Module {
                 plugin.module(MailModule.class).send(winner, r.item);
             }
             if (claymore) {
-                claymoreFanfare(w, r.item, "&e" + name + " &f님이 주사위 &6&l" + best + " &f(으)로");
+                claymoreFanfare(w, r.item, "&e" + name + " &f님이 주사위 &6&l" + best + " &f" + Msg.josa(String.valueOf(best), "으로/로"));
             } else {
                 tell("&a" + name + " &f님이 " + Items.describeShort(r.item) + " &f획득" + (participants.size() > 1 ? " &7(주사위 " + best + ")" : ""));
             }

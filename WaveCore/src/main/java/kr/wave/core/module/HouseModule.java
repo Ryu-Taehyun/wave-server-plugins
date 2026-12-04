@@ -547,7 +547,7 @@ public class HouseModule extends Module {
             }
             plugin.store().saveGlobal();
             render(id);
-            Msg.send(s, "&a[집] " + id + " 을(를) 빈 집으로 돌렸습니다.");
+            Msg.send(s, "&a[집] " + id + Msg.josa(id, "을/를") + " 빈 집으로 돌렸습니다.");
             return;
         }
         if (!(s instanceof Player p)) return;

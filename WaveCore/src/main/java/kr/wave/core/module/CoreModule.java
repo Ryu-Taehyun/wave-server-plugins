@@ -773,12 +773,12 @@ public class CoreModule extends Module {
                 case VOID -> what = "공허에서 소멸했습니다.";
                 default -> what = "사망했습니다.";
             }
-            Msg.broadcast(head + " &f이(가) " + what);
+            Msg.broadcast(head + " &f님이 " + what);
         } else if (!(attacker instanceof Player)) {
             String type = attacker.getType().name().toLowerCase();
             String mob = type.contains("zombie") ? "좀비" : type.contains("skeleton") ? "스켈레톤" : type.contains("creeper") ? "크리퍼"
                     : type.contains("spider") ? "거미" : type.contains("enderman") ? "엔더맨" : "몬스터";
-            Msg.broadcast(head + " &f(이)가 &e" + mob + "&f에게 사망했습니다.");
+            Msg.broadcast(head + " &f님이 &e" + mob + "&f에게 사망했습니다.");
         }
     }
 
@@ -1019,7 +1019,7 @@ public class CoreModule extends Module {
         String reason = a.length >= 2 ? Cmd.rest(a, 1) : "사유 미작성";
         plugin.module(SanctionModule.class).ban(t, 0, reason, s.getName());
         GlobalData.Ban ban = global().bans.get(t.getUniqueId());
-        Msg.send(s, "&c[&fSecurity&c] §a" + t.getName() + "님을 차단했습니다. 코드: ##" + (ban == null ? "-" : ban.code));
+        Msg.send(s, "&c[&fSecurity&c] §a" + t.getName() + "님을 차단했습니다. 코드: #" + (ban == null ? "-" : ban.code));
     }
 
     private void unbanCmd(CommandSender s, String l, String[] a) {

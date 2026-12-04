@@ -3947,7 +3947,10 @@ public class WaveTest {
         assertTrue(admin.performCommand("경고삭제 Bad 2"));
         assertEquals(1, d.warnings);
         // 임시 차단: 바로 내보내고, 기간이 지나면 저절로 풀림
+        drain(admin);
         assertTrue(admin.performCommand("임시밴 Bad 2h 핵 사용"));
+        String banNotice = dumpChat(admin, "chat_ban_temp.jsonl");
+        assertTrue(banNotice.contains("SECURITY NOTICE") && banNotice.contains("Bad") && banNotice.contains("사유 : 핵 사용") && banNotice.contains("해제 :"), banNotice);
         GlobalData.Ban ban = plugin.store().global().bans.get(t.getUniqueId());
         assertNotNull(ban);
         assertFalse(ban.permanent());
@@ -3968,7 +3971,9 @@ public class WaveTest {
         admin.performCommand("임시밴 Bad 이틀 x");
         assertTrue(drain(admin).contains("기간 형식"));
         // 영구 차단도 기록됨
+        drain(admin);
         admin.performCommand("serverban Bad 테스트");
+        assertTrue(dumpChat(admin, "chat_ban_perm.jsonl").contains("영구 차단"));
         assertTrue(plugin.store().global().bans.get(t.getUniqueId()).permanent());
         assertTrue(d.sanctions.stream().anyMatch(x -> x.contains("영구 차단")));
         admin.performCommand("unserverban Bad");

@@ -362,7 +362,7 @@ public class MenuModule extends Module {
 
     /** 가진 것이 하나도 없을 때 가운데 안내 */
     private static ItemStack none(String what, String how) {
-        return It.of(Material.GRAY_DYE).name("&7보유한 " + what + "이(가) 없습니다.").lore("&8" + how).build();
+        return It.of(Material.GRAY_DYE).name("&7보유한 " + what + Msg.josa(what, "이/가") + " 없습니다.").lore("&8" + how).build();
     }
 
     private static ItemStack glow(ItemStack it) {

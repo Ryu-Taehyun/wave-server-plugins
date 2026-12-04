@@ -364,7 +364,7 @@ public class WeaponModule extends Module {
                     d.mailbox.add(part);
                 }
             });
-            for (Player o : Bukkit.getOnlinePlayers()) Msg.send(o, "&a&l[전체 지급] &f" + label + " &f이(가) &e우편함&f으로 지급되었습니다. &7(/우편함)");
+            for (Player o : Bukkit.getOnlinePlayers()) Msg.send(o, "&a&l[전체 지급] &f" + label + " &f" + Msg.josa(label, "이/가") + " &e우편함&f으로 지급되었습니다. &7(/우편함)");
             Msg.send(s, "&a[!] &f" + n + "명의 우편함으로 " + label + " &f지급을 마쳤습니다.");
             plugin.getLogger().info("[전체 지급] " + s.getName() + " -> 우편 " + n + "명 : " + Msg.plainOf(label));
             return;
@@ -384,7 +384,7 @@ public class WeaponModule extends Module {
             }
             if (toMail) mailed++;
             n++;
-            Msg.send(o, "&a&l[전체 지급] &f" + label + " &f이(가) 지급되었습니다." + (toMail ? " &7(인벤토리가 가득 차 일부는 우편함으로)" : ""));
+            Msg.send(o, "&a&l[전체 지급] &f" + label + " &f" + Msg.josa(label, "이/가") + " 지급되었습니다." + (toMail ? " &7(인벤토리가 가득 차 일부는 우편함으로)" : ""));
             Msg.sound(o, "entity.player.levelup", 0.6f, 1.6f);
         }
         Msg.send(s, "&a[!] &f접속 중인 " + n + "명에게 " + label + " &f지급했습니다." + (mailed > 0 ? " &7(" + mailed + "명은 일부 우편함으로)" : ""));

@@ -183,7 +183,7 @@ public class SanctionModule extends Module {
             return;
         }
         ban(t, dur, Cmd.rest(a, 2), s.getName());
-        Msg.send(s, TAG + "&f" + t.getName() + "&7를 &f" + Dur.text(dur) + "&7 동안 차단했습니다.");
+        Msg.send(s, TAG + "&f" + t.getName() + "&7님을 &f" + Dur.text(dur) + "&7 동안 차단했습니다.");
     }
 
     /** 차단 (duration 0 = 영구). 접속 중이면 내보내고 전체 공지 */
@@ -199,10 +199,17 @@ public class SanctionModule extends Module {
         CoreModule core = plugin.module(CoreModule.class);
         if (t.getPlayer() != null) t.getPlayer().kick(Msg.c(core.banMessage(ban)));
         String what = duration > 0 ? Dur.text(duration) + " 차단" : "영구 차단";
-        Msg.broadcast("&c-----------------------------------------------------%nl%%nl%§c&l[&f&l Security Notice &c&l] &c&l이용약관 위반 유저 "
-                + (duration > 0 ? "임시 차단" : "차단") + " 알림%nl%&7%nl%&7&l플레이어 이름 : &e" + t.getName()
-                + (duration > 0 ? "%nl%&7&l기간 : &f" + Dur.text(duration) : "") + "%nl%&7&l사유 : &c" + Msg.esc(reason)
-                + "%nl%%nl%&c-----------------------------------------------------");
+        // 전체 공지: 다른 공지(레벨업 · 랭크업)와 같은 상자, 붉은 색
+        String nick = nickName(plugin.store().get(t.getUniqueId()).nickColor, String.valueOf(t.getName()), "&f");
+        java.util.List<String> lines = new java.util.ArrayList<>(List.of(
+                "&7이용약관을 위반한 " + nick + " &7님이 서버에서 " + (duration > 0 ? "&c&l" + Dur.text(duration) + " 차단" : "&4&l영구 차단") + "&7되었습니다.",
+                "",
+                "&8▪ &7사유 : &f" + Msg.esc(reason)));
+        if (duration > 0) lines.add("&8▪ &7해제 : &f" + Dur.when(ban.until));
+        lines.add("");
+        lines.add("&8모두가 즐거운 서버를 위해 규칙을 지켜 주세요.");
+        kr.wave.core.util.Fanfare.announce("#FF4B4B:#8B0000", "🚫 SECURITY NOTICE", null, lines.toArray(new String[0]));
+        for (Player o : Bukkit.getOnlinePlayers()) Msg.sound(o, "block.anvil.land", 0.4f, 0.6f);
         record(t, duration > 0 ? "임시 차단" : "영구 차단", what + " · " + reason + " · 코드 #" + ban.code, by);
     }
 
