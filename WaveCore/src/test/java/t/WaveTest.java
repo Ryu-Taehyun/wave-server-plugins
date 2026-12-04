@@ -518,6 +518,67 @@ public class WaveTest {
         assertEquals(5, w.getEntitiesByClass(org.bukkit.entity.Item.class).size(), "아무도 안 고른 5개는 제단에");
     }
 
+    /** 집 상자: 주인만 열기 · 시즌 초기화 때 셜커 상자로 묶어 우편함 (WorldGuard 구역은 가짜로) */
+    @Test
+    void houseChestsOwnerOnlyAndSeasonMail() throws Exception {
+        var hm = plugin.module(kr.wave.core.module.HouseModule.class);
+        org.bukkit.World w = server.addSimpleWorld("warc");
+        var f = kr.wave.core.WaveCore.class.getDeclaredField("hooks");
+        f.setAccessible(true);
+        Object real = f.get(plugin);
+        f.set(plugin, new kr.wave.core.Hooks(plugin) {
+            @Override
+            public java.util.List<String> regionIds(org.bukkit.Location l) {
+                boolean in = l.getWorld() == w && l.getBlockX() >= 0 && l.getBlockX() <= 8 && l.getBlockZ() >= 0 && l.getBlockZ() <= 8;
+                return in ? java.util.List.of("__global__", "house_a1") : java.util.List.of("__global__");
+            }
+
+            @Override
+            public java.util.Map<String, int[]> regionBounds(org.bukkit.World ww, java.util.function.Predicate<String> filter) {
+                return ww == w && filter.test("house_a1") ? java.util.Map.of("house_a1", new int[]{0, 60, 0, 8, 63, 8}) : java.util.Map.of();
+            }
+        });
+        try {
+            PlayerMock owner = server.addPlayer("ChestOwner"), thief = server.addPlayer("ChestThief");
+            plugin.store().global().houses.put("A-1", owner.getUniqueId().toString());
+            org.bukkit.block.Block c1 = w.getBlockAt(2, 61, 2), c2 = w.getBlockAt(6, 61, 6), out = w.getBlockAt(20, 61, 20);
+            for (var b : java.util.List.of(c1, c2, out)) b.setType(Material.CHEST);
+            java.util.function.BiFunction<PlayerMock, org.bukkit.block.Block, Boolean> open = (pl, b) -> {
+                var ev = new org.bukkit.event.player.PlayerInteractEvent(pl, org.bukkit.event.block.Action.RIGHT_CLICK_BLOCK, null, b, org.bukkit.block.BlockFace.UP);
+                server.getPluginManager().callEvent(ev);
+                return ev.useInteractedBlock() != org.bukkit.event.Event.Result.DENY;
+            };
+            assertTrue(open.apply(owner, c1), "주인은 열 수 있음");
+            assertFalse(open.apply(thief, c1), "다른 사람은 못 엶");
+            assertTrue(open.apply(thief, out), "집 밖 상자는 그대로");
+            // 시즌 초기화: 30개 → 셜커 상자 2개로 주인 우편함
+            var inv1 = ((org.bukkit.block.Chest) c1.getState(false)).getBlockInventory();
+            var inv2 = ((org.bukkit.block.Chest) c2.getState(false)).getBlockInventory();
+            for (int i = 0; i < 20; i++) inv1.setItem(i, new ItemStack(Material.DIAMOND, i + 1));
+            for (int i = 0; i < 10; i++) inv2.setItem(i, new ItemStack(Material.IRON_INGOT, 5));
+            ((org.bukkit.block.Chest) out.getState(false)).getBlockInventory().setItem(0, new ItemStack(Material.DIRT));
+            assertEquals(30, hm.emptyChests());
+            assertTrue(inv1.isEmpty() && inv2.isEmpty(), "집 상자는 비움");
+            assertFalse(((org.bukkit.block.Chest) out.getState(false)).getBlockInventory().isEmpty(), "집 밖 상자는 그대로");
+            var mail = plugin.store().get(owner).mailbox;
+            assertEquals(2, mail.size(), "27칸씩 셜커 상자 2개");
+            assertTrue(Msg.name(mail.get(0)).contains("개인집 A-1 보관함") && Msg.name(mail.get(0)).contains("1/2"), Msg.name(mail.get(0)));
+            int n = 0, diamonds = 0;
+            for (ItemStack box : mail) {
+                var sb = (org.bukkit.block.ShulkerBox) ((org.bukkit.inventory.meta.BlockStateMeta) box.getItemMeta()).getBlockState();
+                for (ItemStack it : sb.getInventory().getContents()) if (it != null) {
+                    n++;
+                    if (it.getType() == Material.DIAMOND) diamonds += it.getAmount();
+                }
+            }
+            assertEquals(30, n);
+            assertEquals(210, diamonds, "개수 그대로 (1+2+…+20)");
+            assertEquals(0, hm.emptyChests(), "두 번째는 빈 상자");
+        } finally {
+            f.set(plugin, real);
+        }
+    }
+
     private static String drain(PlayerMock p) {
         StringBuilder sb = new StringBuilder();
         net.kyori.adventure.text.Component c;
@@ -3861,7 +3922,7 @@ public class WaveTest {
         assertTrue(all.contains("컬렉션 공개") && all.contains("무기 타격 파티클") && all.contains("칭호") && all.contains("닉네임 색상"), all);
         GuiSnapshot.save(a, "profile_settings.json");
         // 컬렉션 비공개
-        click(a, 28, ClickType.LEFT);
+        click(a, 29, ClickType.LEFT);
         server.getScheduler().performTicks(2);
         assertFalse(da.collectionPublic);
         assertTrue(allText(a.getOpenInventory().getTopInventory()).contains("비공개"));
@@ -3878,7 +3939,7 @@ public class WaveTest {
         assertTrue(a.performCommand("메뉴"));
         click(a, 22, ClickType.LEFT);
         server.getScheduler().performTicks(2);
-        click(a, 30, ClickType.LEFT);
+        click(a, 31, ClickType.LEFT);
         server.getScheduler().performTicks(2);
         assertEquals("무기 타격 파티클", title(a));
         var inv = a.getOpenInventory().getTopInventory();
@@ -3935,7 +3996,7 @@ public class WaveTest {
         assertTrue(a.performCommand("메뉴"));
         click(a, 22, ClickType.LEFT);
         server.getScheduler().performTicks(2);
-        click(a, 30, ClickType.LEFT);
+        click(a, 31, ClickType.LEFT);
         server.getScheduler().performTicks(2);
         String mixed = allText(a.getOpenInventory().getTopInventory());
         assertTrue(mixed.contains("켜짐") && mixed.contains("꺼짐") && mixed.contains("아이템을 보유하고 있지 않습니다."), mixed);
@@ -3999,7 +4060,7 @@ public class WaveTest {
         click(lord, 22, ClickType.LEFT);
         server.getScheduler().performTicks(2);
         assertFalse(allText(lord.getOpenInventory().getTopInventory()).contains("입장 메시지"), "입장 메시지 설정 없음");
-        assertEquals(Material.CLOCK, lord.getOpenInventory().getTopInventory().getItem(32).getType(), "출석이 32번 칸으로");
+        assertEquals(Material.CLOCK, lord.getOpenInventory().getTopInventory().getItem(33).getType(), "출석은 33번 칸 (아래 줄 29 · 31 · 33 가운데 정렬)");
         // 칭호 창: 특수 기능은 순위 · OVER LORD 칭호에만
         click(lord, 10, ClickType.LEFT);
         server.getScheduler().performTicks(2);

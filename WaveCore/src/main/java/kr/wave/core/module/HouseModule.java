@@ -16,6 +16,7 @@ import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.BlockState;
+import org.bukkit.block.Container;
 import org.bukkit.block.Sign;
 import org.bukkit.block.data.Bisected;
 import org.bukkit.block.data.type.Door;
@@ -32,6 +33,7 @@ import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.world.ChunkLoadEvent;
 import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -49,6 +51,8 @@ import java.util.regex.Pattern;
  * - 빈 집 표지판 우클릭 → 구매: 개인집 30,000 유료 캐시 / 300,000 캐시 (한 사람 한 채),
  *   팀집 40,000 유료 캐시 / 400,000 캐시 (팀 마스터, 팀원 5명 이상, 팀마다 한 채, 팀 소유)
  * - 철문(2칸, 같이 열림): 주인(개인집 최대 2명) · 팀원만 열고 닫음. 안쪽에서는 누구나 열 수 있음 (갇히지 않게)
+ * - 집 안 상자 · 통: 주인(팀집은 팀원)만 열 수 있음 (WorldGuard 구역 house_a1 · team_1_house 로 판단)
+ * - 시즌 초기화: 집 상자 아이템을 셜커 상자로 묶어 주인 우편함으로 보내고 비움
  * - 미지의 구역(unknown 워프 월드): 들어오면 안에 있는 사람에게 입장 알림 · 처음이면 안내 창 한 번 · 겉날개 금지
  * - /집 · /집 안내 · /집 공동주인 <닉네임> · /집 공동주인해제 · 관리자 /집 회수 <A-1|T1>
  */
@@ -56,6 +60,7 @@ public class HouseModule extends Module {
 
     private static final Pattern PERSONAL = Pattern.compile("^개인집 ([A-Z]-\\d+)$");
     private static final Pattern TEAM = Pattern.compile("^(T\\d+) 팀집$");
+    private static final Pattern HOUSE_REGION = Pattern.compile("^house_([a-z])(\\d+)$"), TEAM_REGION = Pattern.compile("^team_(\\d+)_house$");
     static final long PERSONAL_PAID = 30_000, PERSONAL_CASH = 300_000, TEAM_PAID = 40_000, TEAM_CASH = 400_000;
     static final int TEAM_MIN = 5, MAX_OWNERS = 2;
     private static final BlockFace[] SIDES = {BlockFace.NORTH, BlockFace.SOUTH, BlockFace.EAST, BlockFace.WEST};
@@ -131,13 +136,105 @@ public class HouseModule extends Module {
         g.set(22, It.of(Material.WHITE_BANNER).name("&b&l팀집").lore("&7팀 마스터가 문 위 &f표지판&7을 우클릭해 삽니다.", "",
                 "&7가격 : &e" + Msg.num(TEAM_PAID) + " 유료 캐시 &7또는 &f" + Msg.num(TEAM_CASH) + " 캐시",
                 "&7팀원 &f" + TEAM_MIN + "명 &7이상 · 팀마다 한 채", "&7팀원 모두 철문을 열 수 있습니다.").build());
-        g.set(24, It.of(Material.IRON_DOOR).name("&f&l철문").lore("&7바깥에서는 &f주인 · 팀원&7만 열고 닫습니다.",
-                "&7안쪽에서는 누구나 열 수 있어 갇히지 않습니다.", "&7문은 한 짝씩 열립니다.").build());
+        g.set(24, It.of(Material.IRON_DOOR).name("&f&l철문 · 상자").lore("&7바깥에서는 &f주인 · 팀원&7만 열고 닫습니다.",
+                "&7안쪽에서는 누구나 열 수 있어 갇히지 않습니다.", "&7문은 한 짝씩 열립니다.", "",
+                "&7집 안 상자도 &f주인 · 팀원&7만 열 수 있습니다.", "&7시즌이 끝나면 상자 아이템은 &e우편함&7으로 옵니다.").build());
         g.set(30, It.of(Material.ELYTRA).name("&c&l금지").lore("&7미지의 구역에서는 &c겉날개&7를 쓸 수 없습니다.").build());
         g.set(32, It.of(Material.BOOK).name("&a&l명령어").lore("&e/집 &7- 내 집 확인", "&e/집 공동주인 <닉네임> &7- 공동 주인 추가",
                 "&e/집 공동주인해제 &7- 공동 주인 빼기", "&e/집 안내 &7- 이 창 다시 보기").build());
         g.nav(p, null).fill().open(p);
         Msg.sound(p, "block.enchantment_table.use", 0.8f, 1f);
+    }
+
+    /* ---------------- 집 상자 (주인만) · 시즌 초기화 ---------------- */
+
+    /** WorldGuard 구역 이름 → 집 (house_a1 → A-1, team_1_house → T1). 집 구역이 아니면 null */
+    static String houseOfRegion(String rid) {
+        Matcher m = HOUSE_REGION.matcher(rid);
+        if (m.matches()) return m.group(1).toUpperCase() + "-" + m.group(2);
+        m = TEAM_REGION.matcher(rid);
+        return m.matches() ? "T" + m.group(1) : null;
+    }
+
+    private String houseAt(Location l) {
+        for (String rid : plugin.hooks().regionIds(l)) {
+            String id = houseOfRegion(rid);
+            if (id != null) return id;
+        }
+        return null;
+    }
+
+    /** 집 안 상자 · 통 등: 주인(팀집은 팀원)만 열 수 있음 */
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onContainer(PlayerInteractEvent e) {
+        Block b = e.getClickedBlock();
+        if (e.getAction() != Action.RIGHT_CLICK_BLOCK || b == null || !(b.getState(false) instanceof Container)) return;
+        Player p = e.getPlayer();
+        if (p.hasPermission(ADMIN)) return;
+        String id = houseAt(b.getLocation());
+        if (id == null || isOwner(p, id)) return;
+        e.setCancelled(true);
+        Msg.actionBar(p, "&c" + label(id) + " 상자는 집 주인만 열 수 있습니다.");
+        Msg.sound(p, "block.chest.locked", 0.8f, 1f);
+    }
+
+    /** 시즌 초기화: 집 안 보관함을 셜커 상자로 묶어 주인(팀집은 팀 마스터) 우편함으로 보내고 비움. 옮긴 아이템 수 */
+    public int emptyChests() {
+        int moved = 0;
+        for (World w : Bukkit.getWorlds()) {
+            for (var en : plugin.hooks().regionBounds(w, r -> houseOfRegion(r) != null).entrySet()) {
+                String id = houseOfRegion(en.getKey());
+                int[] r = en.getValue();
+                List<ItemStack> items = new ArrayList<>();
+                for (int x = r[0]; x <= r[3]; x++) for (int y = r[1]; y <= r[4]; y++) for (int z = r[2]; z <= r[5]; z++) {
+                    if (!(w.getBlockAt(x, y, z).getState(false) instanceof Container c)) continue;
+                    var inv = c instanceof org.bukkit.block.Chest ch ? ch.getBlockInventory() : c.getInventory();   // 큰 상자는 칸마다 한 번씩
+                    for (ItemStack it : inv.getContents()) if (it != null && !it.getType().isAir()) items.add(it.clone());
+                    inv.clear();
+                }
+                if (items.isEmpty()) continue;
+                UUID to = mailTo(id);
+                if (to == null) {
+                    plugin.getLogger().warning("[집] 주인 없는 " + label(id) + " 상자의 아이템 " + items.size() + "개를 비웠습니다.");
+                    continue;
+                }
+                List<ItemStack> boxes = pack(items, label(id));
+                for (ItemStack box : boxes) plugin.module(MailModule.class).send(to, box);
+                moved += items.size();
+            }
+        }
+        return moved;
+    }
+
+    /** 우편 받을 사람: 개인집은 처음 산 사람, 팀집은 팀 마스터(없으면 첫 팀원) */
+    private UUID mailTo(String id) {
+        if (!isTeam(id)) return owners(id).isEmpty() ? null : owners(id).get(0);
+        GlobalData.Team t = ownerTeam(id);
+        if (t == null) return null;
+        UUID first = null;
+        for (var en : t.members.entrySet()) {
+            if ("마스터".equals(en.getValue())) return en.getKey();
+            if (first == null) first = en.getKey();
+        }
+        return first;
+    }
+
+    /** 아이템을 셜커 상자(27칸)에 나눠 담음 */
+    static List<ItemStack> pack(List<ItemStack> items, String label) {
+        List<ItemStack> out = new ArrayList<>();
+        int total = (items.size() + 26) / 27;
+        for (int i = 0; i < items.size(); i += 27) {
+            ItemStack box = new ItemStack(Material.SHULKER_BOX);
+            var meta = (org.bukkit.inventory.meta.BlockStateMeta) box.getItemMeta();
+            var sb = (org.bukkit.block.ShulkerBox) meta.getBlockState();
+            sb.getInventory().setContents(items.subList(i, Math.min(items.size(), i + 27)).toArray(new ItemStack[0]));
+            meta.setBlockState(sb);
+            meta.displayName(Msg.item("&e" + label + " 보관함" + (total > 1 ? " &7(" + (i / 27 + 1) + "/" + total + ")" : "")));
+            meta.lore(Msg.lore("&7시즌 초기화로 집 상자에 있던 아이템을 묶었습니다.", "&7설치해서 열면 꺼낼 수 있습니다."));
+            box.setItemMeta(meta);
+            out.add(box);
+        }
+        return out;
     }
 
     static boolean isTeam(String id) {

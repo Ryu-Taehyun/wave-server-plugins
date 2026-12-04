@@ -227,8 +227,8 @@ public class MenuModule extends Module {
         g.set(12, It.of(Material.PAPER).name("&e&l닉네임 색상").lore("&8치장", "&7채팅 · 탭 목록 이름 색을 바꿉니다.", "&7현재 : " + color, "", "&e클릭하여 설정").build(), e -> later(1, () -> nickColors(p)));
         g.set(14, It.of(Material.IRON_SWORD).hide().name("&e&l킬 특수 효과").lore("&8치장", "&7처치 연출과 크라운 처치 알림 표식을 고릅니다.", "", "&e클릭하여 설정").build(), e -> later(1, () -> killEffects(p)));
         g.set(16, It.of(Material.EMERALD).name("&e&l랭크").lore("&8정보", "&7현재 랭크 : " + ProfileModule.rankLabel(d), "", "&e클릭하여 랭크 조건 보기").build(), e -> later(1, () -> ranks(p)));
-        // 개인 설정
-        g.set(28, It.of(d.collectionPublic ? Material.LIME_DYE : Material.GRAY_DYE).name("&a&l컬렉션 공개")
+        // 개인 설정 (아래 줄 가운데 29 · 31 · 33)
+        g.set(29, It.of(d.collectionPublic ? Material.LIME_DYE : Material.GRAY_DYE).name("&a&l컬렉션 공개")
                 .lore("&8개인 설정", "&7다른 플레이어가 /정보 창에서", "&7내 컬렉션 진행을 볼 수 있게 합니다.", "",
                         "&7상태 : " + (d.collectionPublic ? "&a공개" : "&c비공개"), "", "&e클릭하여 " + (d.collectionPublic ? "비공개로" : "공개로") + " 바꾸기").build(), e -> {
             d.collectionPublic = !d.collectionPublic;
@@ -238,9 +238,9 @@ public class MenuModule extends Module {
             later(1, () -> profile(p));
         });
         long hidden = WeaponModule.FX_WEAPONS.stream().filter(w -> d.hideFx.contains(w.key())).count();
-        g.set(30, It.of(Material.BLAZE_POWDER).name("&6&l무기 타격 파티클").lore("&8개인 설정", "&7가지고 있는 무기의 타격 파티클을", "&7내 화면에서 켜거나 끕니다. (다른 사람에게는 그대로)", "",
+        g.set(31, It.of(Material.BLAZE_POWDER).name("&6&l무기 타격 파티클").lore("&8개인 설정", "&7가지고 있는 무기의 타격 파티클을", "&7내 화면에서 켜거나 끕니다. (다른 사람에게는 그대로)", "",
                 "&7꺼 둔 무기 : &f" + hidden + "개", "", "&e클릭하여 설정").build(), e -> later(1, () -> hitFx(p, 1)));
-        g.set(32, It.of(Material.CLOCK).name("&6&l출석").lore("&8정보", "&7연속 출석 : &f" + d.attendStreak + "일", "", "&e클릭하여 출석 현황 보기").build(),
+        g.set(33, It.of(Material.CLOCK).name("&6&l출석").lore("&8정보", "&7연속 출석 : &f" + d.attendStreak + "일", "", "&e클릭하여 출석 현황 보기").build(),
                 e -> later(1, () -> plugin.module(AttendanceModule.class).open(p)));
         g.nav(p, () -> menu(p)).fill().open(p);
     }
