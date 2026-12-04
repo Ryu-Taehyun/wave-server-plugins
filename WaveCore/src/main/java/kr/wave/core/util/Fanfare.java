@@ -77,11 +77,6 @@ public final class Fanfare {
         for (CommandSender v : to) frame(v, colors, title, extra == null ? null : extra.apply(v), lines);
     }
 
-    /** 한 사람에게만, 채팅 상자만 (화면 제목 · 효과음은 이미 다른 연출이 냈을 때) */
-    public static void box(Player p, String colors, String title, String... lines) {
-        frame(p, colors, title, null, lines);
-    }
-
     /** 한 사람에게만 (레벨업처럼 개인 알림) + 화면 가운데 제목 · 효과음 */
     public static void tell(Player p, String colors, String title, String subtitle, String... lines) {
         frame(p, colors, title, null, lines);

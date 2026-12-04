@@ -321,8 +321,6 @@ public class CollectionModule extends Module {
         d.collectionAnnounced[a.idx()] = true;
         plugin.store().save(d);
         kr.wave.core.util.Fanfare.broadcast(p, got, a.name(), a.colors(), a.title(), "&e" + p.getName() + " &f님이", a.josa());
-        kr.wave.core.util.Fanfare.box(p, a.colors(), "COLLECTION", "&f컬렉션 아이템 " + a.name() + " &f" + a.josa() + " 획득했습니다!",
-                "&7/collection &7을 입력하여 수집 진도를 확인하세요.");   // 레벨업 등 다른 개인 알림과 같은 상자
     }
 
     /** 교환권처럼 바로 손에 넣은 경우: 처음이 아니어도 공지 + 연출 (클레이모어 교환과 같음). 공지 대상 아이템이 아니면 false */
