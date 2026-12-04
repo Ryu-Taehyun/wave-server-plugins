@@ -443,7 +443,7 @@ public class CoreModule extends Module {
 
     private void nicknameColorCmd(CommandSender s, String l, String[] a) {
         if (a.length < 2) {
-            Msg.send(s, "&c/nicknamecolor <플레이어> <red|gold|purple|magenta|gradient|glacier|reset>");
+            Msg.send(s, "&c/nicknamecolor <플레이어> <red|gold|purple|magenta|gradient|glacier|gradientred|reset>");
             return;
         }
         Player t = Cmd.online(a[0]);
@@ -460,13 +460,14 @@ public class CoreModule extends Module {
             case "magenta" -> setNick(s, t, d, prefix, 4, "&d", "&dMagenta");
             case "gradient" -> setNick(s, t, d, prefix, 5, "&6", GRADIENT_GOLD + "Gradient Gold</gradient>");
             case "glacier" -> setNick(s, t, d, prefix, 6, "&b", GLACIER + "Glacier</gradient>");
+            case "gradientred" -> setNick(s, t, d, prefix, 7, "&c", GRADIENT_RED + "Gradient Red</gradient>");
             case "reset" -> {
                 d.nickColor = 0;
                 d.nickPapers.clear();
                 t.playerListName(Msg.c(prefix + " &f" + t.getName()));
                 Msg.send(s, "&a[System] &7플레이어 &f" + t.getName() + "&7 의 닉네임 색상이 초기화 되었습니다.");
             }
-            default -> Msg.send(s, "&cred / gold / purple / magenta / gradient / glacier / reset 중 하나를 입력하세요.");
+            default -> Msg.send(s, "&cred / gold / purple / magenta / gradient / glacier / gradientred / reset 중 하나를 입력하세요.");
         }
         plugin.store().save(d);
     }
@@ -485,12 +486,13 @@ public class CoreModule extends Module {
         String tabName = switch (color) {
             case 5 -> "<#FFF176>" + p.getName() + "</#FFB732>";   // TAB 그라데이션 형식
             case 6 -> "<#39C7FF>" + p.getName() + "</#C2FFF5>";
+            case 7 -> "<#FF0000>" + p.getName() + "</#530427>";
             default -> code + p.getName();
         };
         if (color == 0) console("tab player " + p.getName() + " customtabname ");
         else console("tab player " + p.getName() + " customtabname " + tabName);
         p.playerListName(Msg.c(plugin.hooks().prefix(p) + " &7- " + nickName(color, p.getName(), "&f")));
-        console("tab player " + p.getName() + " tagprefix %luckperms_prefix% &7- " + (color == 5 ? "&#FFD54F" : color == 6 ? "&#7FDDFB" : code));
+        console("tab player " + p.getName() + " tagprefix %luckperms_prefix% &7- " + (color == 5 ? "&#FFD54F" : color == 6 ? "&#7FDDFB" : color == 7 ? "&#C8102E" : code));
         plugin.store().save(d);
     }
 
@@ -552,7 +554,7 @@ public class CoreModule extends Module {
         }
 
         // 닉네임 색상 변경권
-        String[][] papers = {{"(Red)", "1", "red"}, {"(Gold)", "2", "gold"}, {"(Purple)", "3", "purple"}, {"(Magenta)", "4", "magenta"}, {"(Gradient Gold)", "5", "gradient"}, {"(Glacier)", "6", "glacier"}};
+        String[][] papers = {{"(Red)", "1", "red"}, {"(Gold)", "2", "gold"}, {"(Purple)", "3", "purple"}, {"(Magenta)", "4", "magenta"}, {"(Gradient Gold)", "5", "gradient"}, {"(Glacier)", "6", "glacier"}, {"(Gradient Red)", "7", "gradientred"}};
         if (n.startsWith("닉네임 색상 변경권")) {
             for (String[] pp : papers) {
                 if (n.equals("닉네임 색상 변경권 " + pp[0])) {
@@ -566,6 +568,7 @@ public class CoreModule extends Module {
                         case "purple" -> 0xAA00AA;
                         case "gradient" -> 0xFFB732;
                         case "glacier" -> 0x7FDDFB;
+                        case "gradientred" -> 0xC8102E;
                         default -> 0xFF55FF;
                     };
                     Fx.helix(p, Fx.rgb(hex), Fx.rgb(0xFFFFFF), 0.7, 2.3, 25);

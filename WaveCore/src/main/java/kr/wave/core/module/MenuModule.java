@@ -215,6 +215,7 @@ public class MenuModule extends Module {
             case 4 -> "&dMagenta";
             case 5 -> GRADIENT_GOLD + "Gradient Gold</gradient>";
             case 6 -> GLACIER + "Glacier</gradient>";
+            case 7 -> GRADIENT_RED + "Gradient Red</gradient>";
             default -> "&c설정되지 않음";
         };
         String title = plugin.hooks().prefix(p);
@@ -385,6 +386,7 @@ public class MenuModule extends Module {
                 {16, "magenta", 4, "&6닉네임 색상 &7- &d&lMagenta", "Pre-Order Package 4 보상입니다.", "&d"},
                 {20, "gradient", 5, "&6닉네임 색상 &7- <b><gradient:#FFF176:#FFB732>Gradient Gold</gradient></b>", "Pre-Order 시작의 룰렛 보상입니다.", ""},
                 {24, "glacier", 6, "&6닉네임 색상 &7- <b><gradient:#39C7FF:#C2FFF5>Glacier</gradient></b>", "S6 Glacier Storm 보상입니다.", ""},
+                {0, "gradientred", 7, "&6닉네임 색상 &7- <b><gradient:#FF0000:#530427>Gradient Red</gradient></b>", "킬의 제왕 랭킹 1~3위 보상입니다.", ""},
         };
         for (Object[] c : colors) {
             String key = (String) c[1];
@@ -400,7 +402,7 @@ public class MenuModule extends Module {
                 }
                 boolean on = d.nickColor != (int) c[2];
                 plugin.module(CoreModule.class).applyNickColor(p, on ? (int) c[2] : 0);
-                Msg.send(p, "&e[!] &7닉네임 색상 - " + nickName((int) c[2], key.substring(0, 1).toUpperCase() + key.substring(1), "&f") + (on ? " &a적용&7되었습니다." : " &c해제&7되었습니다."));
+                Msg.send(p, "&e[!] &7닉네임 색상 - " + ((String) c[3]).replace("&6닉네임 색상 &7- ", "") + (on ? " &a적용&7되었습니다." : " &c해제&7되었습니다."));
                 Msg.sound(p, on ? "entity.player.levelup" : "block.note_block.bass", 0.6f, on ? 1.8f : 1f);
                 later(1, () -> nickColors(p));
             });
