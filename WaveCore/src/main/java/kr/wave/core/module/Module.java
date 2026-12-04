@@ -116,7 +116,7 @@ public abstract class Module implements Listener {
 
     public static final String GRADIENT_GOLD = "<gradient:#FFF176:#FFB732>";   // 크라운 표식과 같은 색
     public static final String GLACIER = "<gradient:#39C7FF:#C2FFF5>";
-    public static final String DARKNESS_RED = "<gradient:#FF0000:#530427>";   // 파멸의 지배자 칭호와 같은 색 (킬의 제왕 1~3위)
+    public static final String DARKNESS_RED = "<gradient:#FF4D6D:#A4133C:#74182E>";   // 로즈 섀도, 끝을 조금 밝게 (킬의 제왕 1~3위)
 
     /** 닉네임 색상을 입힌 이름 (그라데이션 색상은 이름을 감싸야 해서 앞에 붙이는 코드만으로는 안 됨) */
     public static String nickName(int c, String name, String def) {
@@ -136,7 +136,7 @@ public abstract class Module implements Listener {
             case 4 -> "&d";
             case 5 -> "<#FFD54F>";
             case 6 -> "<#7FDDFB>";
-            case 7 -> "<#C8102E>";
+            case 7 -> "<#D6335A>";
             default -> def;
         };
     }

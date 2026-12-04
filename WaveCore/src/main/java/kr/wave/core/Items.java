@@ -375,7 +375,7 @@ public final class Items {
             case "magenta" -> "&a&l닉네임 색상 변경권 &d&l(Magenta)";
             case "gradient" -> "&a&l닉네임 색상 변경권 <b><gradient:#FFF176:#FFB732>(Gradient Gold)</gradient></b>";
             case "glacier" -> "&a&l닉네임 색상 변경권 <b><gradient:#39C7FF:#C2FFF5>(Glacier)</gradient></b>";
-            case "darknessred" -> "&a&l닉네임 색상 변경권 <b><gradient:#FF0000:#530427>(Darkness Red)</gradient></b>";
+            case "darknessred" -> "&a&l닉네임 색상 변경권 <b><gradient:#FF4D6D:#A4133C:#74182E>(Darkness Red)</gradient></b>";
             default -> "&a&l닉네임 색상 변경권 &c&l(Red)";
         };
         It b = It.of(Material.PAPER).name(name)

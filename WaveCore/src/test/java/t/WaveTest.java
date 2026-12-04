@@ -2060,7 +2060,7 @@ public class WaveTest {
         k.getInventory().setItemInMainHand(Items.nickPaper("darknessred", "test"));
         server.getPluginManager().callEvent(new org.bukkit.event.player.PlayerInteractEvent(k, org.bukkit.event.block.Action.RIGHT_CLICK_AIR, k.getInventory().getItemInMainHand(), null, org.bukkit.block.BlockFace.UP, org.bukkit.inventory.EquipmentSlot.HAND));
         assertEquals(7, kd.nickColor, "Darkness Red");
-        assertTrue(kr.wave.core.module.Module.nickName(7, "X", "&f").contains("#FF0000:#530427"), "파멸의 지배자와 같은 그라데이션");
+        assertTrue(kr.wave.core.module.Module.nickName(7, "X", "&f").contains("#FF4D6D:#A4133C:#74182E"), "로즈 섀도 그라데이션");
         // 메뉴: 6개 색상, 그라데이션 미리보기
         k.performCommand("메뉴");
         click(k, 22, ClickType.LEFT);

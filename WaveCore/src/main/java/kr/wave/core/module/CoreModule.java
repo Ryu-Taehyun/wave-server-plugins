@@ -486,13 +486,13 @@ public class CoreModule extends Module {
         String tabName = switch (color) {
             case 5 -> "<#FFF176>" + p.getName() + "</#FFB732>";   // TAB 그라데이션 형식
             case 6 -> "<#39C7FF>" + p.getName() + "</#C2FFF5>";
-            case 7 -> "<#FF0000>" + p.getName() + "</#530427>";
+            case 7 -> "<#FF4D6D>" + p.getName() + "</#74182E>";
             default -> code + p.getName();
         };
         if (color == 0) console("tab player " + p.getName() + " customtabname ");
         else console("tab player " + p.getName() + " customtabname " + tabName);
         p.playerListName(Msg.c(plugin.hooks().prefix(p) + " &7- " + nickName(color, p.getName(), "&f")));
-        console("tab player " + p.getName() + " tagprefix %luckperms_prefix% &7- " + (color == 5 ? "&#FFD54F" : color == 6 ? "&#7FDDFB" : color == 7 ? "&#C8102E" : code));
+        console("tab player " + p.getName() + " tagprefix %luckperms_prefix% &7- " + (color == 5 ? "&#FFD54F" : color == 6 ? "&#7FDDFB" : color == 7 ? "&#D6335A" : code));
         plugin.store().save(d);
     }
 
@@ -568,7 +568,7 @@ public class CoreModule extends Module {
                         case "purple" -> 0xAA00AA;
                         case "gradient" -> 0xFFB732;
                         case "glacier" -> 0x7FDDFB;
-                        case "darknessred" -> 0xC8102E;
+                        case "darknessred" -> 0xD6335A;
                         default -> 0xFF55FF;
                     };
                     Fx.helix(p, Fx.rgb(hex), Fx.rgb(0xFFFFFF), 0.7, 2.3, 25);
