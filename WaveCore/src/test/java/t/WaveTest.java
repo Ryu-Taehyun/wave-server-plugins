@@ -1008,14 +1008,33 @@ public class WaveTest {
         assertTrue(p.performCommand("미지의구역"));
         assertTrue(drain(p).contains("랭크부터"));
         plugin.store().get(p).ranks.add("ace");
-        plugin.store().global().setWarp("unknown", new org.bukkit.Location(p.getWorld(), 10.5, 70, -20.5));
+        org.bukkit.World home = p.getWorld(), zone = server.addSimpleWorld("war");
+        plugin.store().global().setWarp("unknown", new org.bukkit.Location(zone, 10.5, 70, -20.5));
+        // 겉날개: 미지의 구역 밖에서는 됨
+        var glideOut = new org.bukkit.event.entity.EntityToggleGlideEvent(p, true);
+        server.getPluginManager().callEvent(glideOut);
+        assertFalse(glideOut.isCancelled(), "다른 월드에서는 겉날개 사용 가능");
         assertTrue(p.performCommand("워프"));
         assertEquals(Material.CRYING_OBSIDIAN, p.getOpenInventory().getTopInventory().getItem(23).getType());
         click(p, 23, ClickType.LEFT);
-        server.getScheduler().performTicks(65);
+        server.getScheduler().performTicks(75);
+        assertEquals(zone, p.getWorld());
         assertEquals(10.5, p.getLocation().getX(), 0.01);
         assertEquals(-20.5, p.getLocation().getZ(), 0.01);
-        // 겉날개 금지
+        // 첫 입장 안내 창 (한 번만)
+        assertTrue(guiOpen(p), "첫 입장 안내 창");
+        assertTrue(p.getOpenInventory().getTitle().contains("미지의 구역 안내"));
+        var top = p.getOpenInventory().getTopInventory();
+        assertTrue(top.getItem(20).getItemMeta().lore().stream().map(Msg::plain).anyMatch(l -> l.contains("30,000")), "개인집 가격");
+        assertEquals(Material.ELYTRA, top.getItem(30).getType());
+        p.closeInventory();
+        p.teleport(new org.bukkit.Location(home, 0, 64, 0));
+        p.teleport(new org.bukkit.Location(zone, 0, 70, 0));
+        server.getScheduler().performTicks(15);
+        assertFalse(guiOpen(p), "두 번째 입장에는 안내 창 없음");
+        assertTrue(p.performCommand("집 안내"));
+        assertTrue(p.getOpenInventory().getTitle().contains("미지의 구역 안내"), "/집 안내 로 다시 보기");
+        // 겉날개 금지 (미지의 구역 안)
         var glide = new org.bukkit.event.entity.EntityToggleGlideEvent(p, true);
         server.getPluginManager().callEvent(glide);
         assertTrue(glide.isCancelled());

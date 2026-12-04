@@ -27,6 +27,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.block.Action;
+import org.bukkit.event.entity.EntityToggleGlideEvent;
+import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.world.ChunkLoadEvent;
 import org.bukkit.inventory.EquipmentSlot;
@@ -47,14 +49,15 @@ import java.util.regex.Pattern;
  * - 빈 집 표지판 우클릭 → 구매: 개인집 30,000 유료 캐시 / 300,000 캐시 (한 사람 한 채),
  *   팀집 40,000 유료 캐시 / 400,000 캐시 (팀 마스터, 팀원 5명 이상, 팀마다 한 채, 팀 소유)
  * - 철문(2칸, 같이 열림): 주인(개인집 최대 2명) · 팀원만 열고 닫음. 안쪽에서는 누구나 열 수 있음 (갇히지 않게)
- * - /집 · /집 공동주인 <닉네임> · /집 공동주인해제 · 관리자 /집 회수 <A-1|T1>
+ * - 미지의 구역(unknown 워프 월드): 처음 들어오면 안내 창 한 번 · 겉날개 금지
+ * - /집 · /집 안내 · /집 공동주인 <닉네임> · /집 공동주인해제 · 관리자 /집 회수 <A-1|T1>
  */
 public class HouseModule extends Module {
 
     private static final Pattern PERSONAL = Pattern.compile("^개인집 ([A-Z]-\\d+)$");
     private static final Pattern TEAM = Pattern.compile("^(T\\d+) 팀집$");
-    private static final long PERSONAL_PAID = 30_000, PERSONAL_CASH = 300_000, TEAM_PAID = 40_000, TEAM_CASH = 400_000;
-    private static final int TEAM_MIN = 5, MAX_OWNERS = 2;
+    static final long PERSONAL_PAID = 30_000, PERSONAL_CASH = 300_000, TEAM_PAID = 40_000, TEAM_CASH = 400_000;
+    static final int TEAM_MIN = 5, MAX_OWNERS = 2;
     private static final BlockFace[] SIDES = {BlockFace.NORTH, BlockFace.SOUTH, BlockFace.EAST, BlockFace.WEST};
 
     /** 집 → 지금까지 본 표지판 위치 (청크를 불러올 때 채움). 주인이 바뀌면 전부 다시 씀 */
@@ -81,6 +84,52 @@ public class HouseModule extends Module {
 
     private static String idOf(Sign s) {
         return idOf(Msg.plain(s.getSide(Side.FRONT).line(0)));
+    }
+
+    /* ---------------- 미지의 구역 (= /wave setwarp unknown 이 있는 월드) ---------------- */
+
+    boolean inZone(Player p) {
+        Location w = global().warp("unknown");
+        return w != null && p.getWorld().equals(w.getWorld());
+    }
+
+    /** 겉날개: 미지의 구역에서만 금지 (관리자 제외) */
+    @EventHandler(ignoreCancelled = true)
+    public void onGlide(EntityToggleGlideEvent e) {
+        if (!e.isGliding() || !(e.getEntity() instanceof Player p) || p.hasPermission(ADMIN) || !inZone(p)) return;
+        e.setCancelled(true);
+        Msg.actionBar(p, "&c미지의 구역에서는 겉날개를 사용할 수 없습니다.");
+    }
+
+    /** 처음 들어올 때 한 번만 집전 안내 창 */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onWorld(PlayerChangedWorldEvent e) {
+        Player p = e.getPlayer();
+        if (!inZone(p)) return;
+        if (p.isGliding() && !p.hasPermission(ADMIN)) p.setGliding(false);
+        PlayerData d = data(p);
+        if (d.unknownGuideSeen) return;
+        d.unknownGuideSeen = true;
+        later(10, () -> { if (p.isOnline() && inZone(p)) guide(p); });
+    }
+
+    public void guide(Player p) {
+        Gui g = new Gui(5, "&8미지의 구역 안내");
+        g.set(4, It.of(Material.CRYING_OBSIDIAN).name("&5&l미지의 구역").lore("&7집을 사고 지키며 싸우는 &cPVP &7구역입니다.",
+                "&7가운데 &a안전 스폰&7(상점 · 수리 · 창고)만 PVP 가 없습니다.").build());
+        g.set(20, It.of(Material.OAK_SIGN).name("&e&l개인집").lore("&7빈 집 문 위 &f표지판&7을 우클릭해 삽니다.", "",
+                "&7가격 : &e" + Msg.num(PERSONAL_PAID) + " 유료 캐시 &7또는 &f" + Msg.num(PERSONAL_CASH) + " 캐시",
+                "&7한 사람 한 채 · 공동 주인 최대 &f" + MAX_OWNERS + "명", "&7큰 상자 3개 + 안쪽 &f쪽방").build());
+        g.set(22, It.of(Material.WHITE_BANNER).name("&b&l팀집").lore("&7팀 마스터가 문 위 &f표지판&7을 우클릭해 삽니다.", "",
+                "&7가격 : &e" + Msg.num(TEAM_PAID) + " 유료 캐시 &7또는 &f" + Msg.num(TEAM_CASH) + " 캐시",
+                "&7팀원 &f" + TEAM_MIN + "명 &7이상 · 팀마다 한 채", "&7팀원 모두 철문을 열 수 있습니다.").build());
+        g.set(24, It.of(Material.IRON_DOOR).name("&f&l철문").lore("&7바깥에서는 &f주인 · 팀원&7만 열고 닫습니다.",
+                "&7안쪽에서는 누구나 열 수 있어 갇히지 않습니다.", "&7문은 한 짝씩 열립니다.").build());
+        g.set(30, It.of(Material.ELYTRA).name("&c&l금지").lore("&7미지의 구역에서는 &c겉날개&7를 쓸 수 없습니다.").build());
+        g.set(32, It.of(Material.BOOK).name("&a&l명령어").lore("&e/집 &7- 내 집 확인", "&e/집 공동주인 <닉네임> &7- 공동 주인 추가",
+                "&e/집 공동주인해제 &7- 공동 주인 빼기", "&e/집 안내 &7- 이 창 다시 보기").build());
+        g.nav(p, null).fill().open(p);
+        Msg.sound(p, "block.enchantment_table.use", 0.8f, 1f);
     }
 
     static boolean isTeam(String id) {
@@ -359,6 +408,7 @@ public class HouseModule extends Module {
         if (!(s instanceof Player p)) return;
         String mine = personalOf(p.getUniqueId());
         switch (sub) {
+            case "안내" -> guide(p);
             case "공동주인" -> {
                 if (a.length < 2) {
                     Msg.send(p, "&c/집 공동주인 <닉네임>");
@@ -404,7 +454,7 @@ public class HouseModule extends Module {
                 String th = t == null ? null : teamHouseOf(t);
                 Msg.send(p, "&7[집] 개인집 : &f" + (mine == null ? "없음" : mine + " &7(주인 " + String.join(", ", owners(mine).stream().map(HouseModule::name).toList()) + ")"));
                 Msg.send(p, "&7[집] 팀집 : &f" + (th == null ? "없음" : th));
-                Msg.send(p, "&8빈 집 문 위 표지판을 우클릭하면 살 수 있습니다. · /집 공동주인 <닉네임> · /집 공동주인해제");
+                Msg.send(p, "&8빈 집 문 위 표지판을 우클릭하면 살 수 있습니다. · /집 공동주인 <닉네임> · /집 공동주인해제 · /집 안내");
             }
         }
     }

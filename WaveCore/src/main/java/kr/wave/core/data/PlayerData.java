@@ -78,6 +78,7 @@ public class PlayerData {
     public final Set<String> collectionClaimed = new HashSet<>();
     /** 튜토리얼 */
     public boolean tutorialStarted, tutorialFinished;
+    public boolean unknownGuideSeen;   // 미지의 구역 첫 입장 안내 창
     public final Set<String> tutorialSteps = new HashSet<>();
     /** 구매 제한 상품 구매 횟수 (상품 키 -> 횟수) */
     public final java.util.Map<String, Integer> purchases = new java.util.HashMap<>();
@@ -171,6 +172,7 @@ public class PlayerData {
         collectionClaimed.addAll(y.getStringList("collection-claimed"));
         tutorialStarted = y.getBoolean("tutorial.started");
         tutorialFinished = y.getBoolean("tutorial.finished");
+        unknownGuideSeen = y.getBoolean("unknown-guide");
         tutorialSteps.addAll(y.getStringList("tutorial.steps"));
         ConfigurationSection pu = y.getConfigurationSection("purchases");
         if (pu != null) for (String k : pu.getKeys(false)) purchases.put(k, pu.getInt(k));
@@ -260,6 +262,7 @@ public class PlayerData {
         y.set("collection-claimed", new ArrayList<>(collectionClaimed));
         y.set("tutorial.started", tutorialStarted);
         y.set("tutorial.finished", tutorialFinished);
+        y.set("unknown-guide", unknownGuideSeen);
         y.set("tutorial.steps", new ArrayList<>(tutorialSteps));
         for (java.util.Map.Entry<String, Integer> en : purchases.entrySet()) y.set("purchases." + en.getKey(), en.getValue());
         y.set("saved-item", savedItem);

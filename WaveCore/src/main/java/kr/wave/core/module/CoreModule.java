@@ -819,14 +819,6 @@ public class CoreModule extends Module {
         }
     }
 
-    /** 겉날개 금지: 활공을 시작하지 못하게 막음 (관리자 제외) */
-    @EventHandler(ignoreCancelled = true)
-    public void onGlide(org.bukkit.event.entity.EntityToggleGlideEvent e) {
-        if (!e.isGliding() || !(e.getEntity() instanceof Player p) || p.hasPermission(ADMIN)) return;
-        e.setCancelled(true);
-        Msg.actionBar(p, "&c겉날개는 이 서버에서 사용할 수 없습니다.");
-    }
-
     /* ======================= 텔레포트 ======================= */
 
     private void startTeleport(Player p, String label, String warp) {
