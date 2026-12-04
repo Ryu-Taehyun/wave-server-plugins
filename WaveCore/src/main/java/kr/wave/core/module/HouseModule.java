@@ -107,14 +107,15 @@ public class HouseModule extends Module {
         Player p = e.getPlayer();
         if (!inZone(p)) return;
         if (p.isGliding() && !p.hasPermission(ADMIN)) p.setGliding(false);
+        PlayerData d = data(p);
         if (!p.hasPermission(ADMIN)) {               // 관리자는 몰래 들어감
+            String who = joinLine(plugin.module(CoreModule.class).basicJoinTitle(p, d), nickName(d.nickColor, p.getName(), "&f"), "&7님이 입장했습니다.");
             for (Player o : Bukkit.getOnlinePlayers()) {
                 if (o == p || !o.getWorld().equals(p.getWorld())) continue;
-                Msg.send(o, "&5[미지의 구역] &e" + p.getName() + " &7님이 입장했습니다.");
+                Msg.send(o, "&5[미지의 구역] " + who);
                 Msg.sound(o, "block.respawn_anchor.charge", 0.6f, 1.4f);
             }
         }
-        PlayerData d = data(p);
         if (d.unknownGuideSeen) return;
         d.unknownGuideSeen = true;
         later(10, () -> { if (p.isOnline() && inZone(p)) guide(p); });

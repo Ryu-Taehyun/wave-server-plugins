@@ -1026,7 +1026,8 @@ public class WaveTest {
         assertEquals(zone, p.getWorld());
         assertEquals(10.5, p.getLocation().getX(), 0.01);
         assertEquals(-20.5, p.getLocation().getZ(), 0.01);
-        assertTrue(drain(inside).contains(p.getName() + " 님이 입장했습니다."), "안에 있던 사람에게 입장 알림");
+        String in = drain(inside);
+        assertTrue(in.contains("[미지의 구역] ") && in.contains(" | " + p.getName() + " 님이 입장했습니다."), "안에 있던 사람에게 입장 알림 (칭호 | 닉네임): " + in);
         assertFalse(drain(p).contains(p.getName() + " 님이 입장"), "본인에게는 알림 없음");
         // 첫 입장 안내 창 (한 번만)
         assertTrue(guiOpen(p), "첫 입장 안내 창");
