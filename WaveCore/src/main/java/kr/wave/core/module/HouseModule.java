@@ -49,7 +49,7 @@ import java.util.regex.Pattern;
  * - 빈 집 표지판 우클릭 → 구매: 개인집 30,000 유료 캐시 / 300,000 캐시 (한 사람 한 채),
  *   팀집 40,000 유료 캐시 / 400,000 캐시 (팀 마스터, 팀원 5명 이상, 팀마다 한 채, 팀 소유)
  * - 철문(2칸, 같이 열림): 주인(개인집 최대 2명) · 팀원만 열고 닫음. 안쪽에서는 누구나 열 수 있음 (갇히지 않게)
- * - 미지의 구역(unknown 워프 월드): 처음 들어오면 안내 창 한 번 · 겉날개 금지
+ * - 미지의 구역(unknown 워프 월드): 들어오면 안에 있는 사람에게 입장 알림 · 처음이면 안내 창 한 번 · 겉날개 금지
  * - /집 · /집 안내 · /집 공동주인 <닉네임> · /집 공동주인해제 · 관리자 /집 회수 <A-1|T1>
  */
 public class HouseModule extends Module {
@@ -107,6 +107,13 @@ public class HouseModule extends Module {
         Player p = e.getPlayer();
         if (!inZone(p)) return;
         if (p.isGliding() && !p.hasPermission(ADMIN)) p.setGliding(false);
+        if (!p.hasPermission(ADMIN)) {               // 관리자는 몰래 들어감
+            for (Player o : Bukkit.getOnlinePlayers()) {
+                if (o == p || !o.getWorld().equals(p.getWorld())) continue;
+                Msg.send(o, "&5[미지의 구역] &e" + p.getName() + " &7님이 입장했습니다.");
+                Msg.sound(o, "block.respawn_anchor.charge", 0.6f, 1.4f);
+            }
+        }
         PlayerData d = data(p);
         if (d.unknownGuideSeen) return;
         d.unknownGuideSeen = true;

@@ -1014,6 +1014,11 @@ public class WaveTest {
         var glideOut = new org.bukkit.event.entity.EntityToggleGlideEvent(p, true);
         server.getPluginManager().callEvent(glideOut);
         assertFalse(glideOut.isCancelled(), "다른 월드에서는 겉날개 사용 가능");
+        PlayerMock inside = server.addPlayer();
+        server.getScheduler().performTicks(5);      // 접속 직후 스폰 이동이 끝난 뒤
+        inside.teleport(new org.bukkit.Location(zone, 0, 70, 0));
+        server.getScheduler().performTicks(15);
+        drain(inside);
         assertTrue(p.performCommand("워프"));
         assertEquals(Material.CRYING_OBSIDIAN, p.getOpenInventory().getTopInventory().getItem(23).getType());
         click(p, 23, ClickType.LEFT);
@@ -1021,6 +1026,8 @@ public class WaveTest {
         assertEquals(zone, p.getWorld());
         assertEquals(10.5, p.getLocation().getX(), 0.01);
         assertEquals(-20.5, p.getLocation().getZ(), 0.01);
+        assertTrue(drain(inside).contains(p.getName() + " 님이 입장했습니다."), "안에 있던 사람에게 입장 알림");
+        assertFalse(drain(p).contains(p.getName() + " 님이 입장"), "본인에게는 알림 없음");
         // 첫 입장 안내 창 (한 번만)
         assertTrue(guiOpen(p), "첫 입장 안내 창");
         assertTrue(p.getOpenInventory().getTitle().contains("미지의 구역 안내"));
