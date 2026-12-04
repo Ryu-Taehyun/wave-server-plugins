@@ -4357,7 +4357,15 @@ public class WaveTest {
         plugin.store().get(admin).money = 999_999_999L;   // 제외 목록
         var rm = plugin.module(kr.wave.core.module.RankingModule.class);
         ps.get(0).performCommand("메뉴");
-        click(ps.get(0), 28, ClickType.LEFT);   // 메뉴의 랭킹 버튼
+        var mi = ps.get(0).getOpenInventory().getTopInventory();
+        int rs = -1, as = -1;
+        for (int i = 0; i < mi.getSize(); i++) {
+            if (mi.getItem(i) == null) continue;
+            if (Msg.name(mi.getItem(i)).equals("랭킹")) rs = i;
+            if (Msg.name(mi.getItem(i)).equals("경매")) as = i;
+        }
+        assertEquals(as + 1, rs, "랭킹은 경매 바로 옆");
+        click(ps.get(0), rs, ClickType.LEFT);   // 메뉴의 랭킹 버튼
         server.getScheduler().performTicks(2);
         assertTrue(title(ps.get(0)).contains("순위 · "), "메뉴에서 랭킹 열림: " + title(ps.get(0)));
         ps.get(0).closeInventory();

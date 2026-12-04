@@ -91,9 +91,6 @@ public class MenuModule extends Module {
         Gui g = new Gui(5, "&8&l서버 메뉴");
         // 왼쪽 한 칸에 내 머리, 오른쪽(3~8열)에 나머지 버튼을 차례로 모음
         g.set(MENU_HEAD, infoHead(p));
-        // 오른쪽 18칸이 다 차서 내 머리 아래에 둠
-        g.set(MENU_HEAD + 9, It.of(Material.BEACON).name("<b><gradient:#FFE259:#FFA751><italic:false>랭킹</gradient></b>")
-                .lore("&8경쟁%nl%&7부의 제왕 · 킬의 제왕 · 결투의 제왕 순위와%nl%&7주간 1위를 확인합니다.").build(), e -> run(p, "순위"));
         java.util.function.IntSupplier next = new java.util.function.IntSupplier() {
             int i;
             @Override
@@ -156,8 +153,10 @@ public class MenuModule extends Module {
         if (plugin.getConfig().getBoolean("auction.enabled", true))
             g.set(next.getAsInt(), It.of(Material.GOLDEN_HELMET).name("<b><gradient:#FFB347:#FFCC33><italic:false>경매</gradient></b>")
                     .lore("&8거래%nl%&7기한 안에 가장 높게 부른 사람이 가져갑니다.").build(), e -> run(p, "경매"));
-        if (!d.tutorialFinished) {
-            g.set(next.getAsInt(), It.of(Material.WRITABLE_BOOK).name("<gradient:#A1FF52:#45FFF6><b>튜토리얼</b></gradient>").lore("&7서버 기능을 따라 해 보고", "&7보상을 받으세요.", "", "&e클릭하여 열기").build(),
+        g.set(next.getAsInt(), It.of(Material.BEACON).name("<b><gradient:#FFE259:#FFA751><italic:false>랭킹</gradient></b>")
+                .lore("&8경쟁%nl%&7부의 제왕 · 킬의 제왕 · 결투의 제왕 순위와%nl%&7주간 1위를 확인합니다.").build(), e -> run(p, "순위"));
+        if (!d.tutorialFinished) {   // 오른쪽 18칸이 다 차서 내 머리 아래에 둠
+            g.set(MENU_HEAD + 9, It.of(Material.WRITABLE_BOOK).name("<gradient:#A1FF52:#45FFF6><b>튜토리얼</b></gradient>").lore("&7서버 기능을 따라 해 보고", "&7보상을 받으세요.", "", "&e클릭하여 열기").build(),
                     e -> later(1, () -> plugin.module(TutorialModule.class).open(p)));
         }
         g.nav(p, null).fill().open(p);
