@@ -290,10 +290,8 @@ public class CollectionModule extends Module {
                     "#FFF200:#F6E47C:#FFFCD4", "Arbiter of Heaven", "를"),
             new Ann(4, it -> it.getType() == Material.DIAMOND_SWORD && Msg.nameHas(it, Items.N_FROST), Items.FROST_NAME,
                     "#39C7FF:#C2FFF5:#F5DAF8", "Glacier Storm", "를"),
-            // 아이템 이름의 남색은 채팅에서 잘 안 보여 밝은 색으로
-            new Ann(5, it -> it.getType() == Material.MUSIC_DISC_5 && Items.isNewChar(Msg.name(it)),
-                    "<gradient:#8C93FF:#FAD4D4><italic:false><b>[🌙] [Lv.</b><obf><b>DD</b></obf><b>] 초승달의 서약</b></gradient>",
-                    "#8C93FF:#FAD4D4", "Prologue of Inscribed", "을"));
+            new Ann(5, it -> it.getType() == Material.MUSIC_DISC_5 && Items.isNewChar(Msg.name(it)), Items.NEW_CHAR_NAME,
+                    "#1E2586:#FAD4D4", "Prologue of Inscribed", "을"));   // 아이템 이름 · 등급 색 그대로 (클레이모어 · 프로스트와 같은 방식)
 
     /** 인벤토리에서 이 공지 대상 아이템 (없으면 null) */
     private static ItemStack find(Player p, Ann a) {
