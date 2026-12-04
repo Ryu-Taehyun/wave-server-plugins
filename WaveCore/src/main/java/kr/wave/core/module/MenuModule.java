@@ -216,6 +216,8 @@ public class MenuModule extends Module {
             case 5 -> GRADIENT_GOLD + "Gradient Gold</gradient>";
             case 6 -> GLACIER + "Glacier</gradient>";
             case 7 -> ROSE_SHADOW + "Rose Shadow</gradient>";
+            case 8 -> SOLAR_FLARE + "Solar Flare</gradient>";
+            case 9 -> ELECTRIC_VIOLET + "Electric Violet</gradient>";
             default -> "&c설정되지 않음";
         };
         String title = plugin.hooks().prefix(p);
@@ -387,6 +389,8 @@ public class MenuModule extends Module {
                 {20, "gradient", 5, "&6닉네임 색상 &7- <b><gradient:#FFF176:#FFB732>Gradient Gold</gradient></b>", "Pre-Order 시작의 룰렛 보상입니다.", ""},
                 {24, "glacier", 6, "&6닉네임 색상 &7- <b><gradient:#39C7FF:#C2FFF5>Glacier</gradient></b>", "S6 Glacier Storm 보상입니다.", ""},
                 {0, "roseshadow", 7, "&6닉네임 색상 &7- <b><gradient:#FF4D6D:#A4133C:#74182E>Rose Shadow</gradient></b>", "킬의 제왕 랭킹 1~3위 보상입니다.", ""},
+                {0, "solarflare", 8, "&6닉네임 색상 &7- <b><gradient:#FFF06B:#FFB86B:#FF8A9B>Solar Flare</gradient></b>", "부의 제왕 랭킹 1~3위 보상입니다.", ""},
+                {0, "electricviolet", 9, "&6닉네임 색상 &7- <b><gradient:#E0A8FF:#A99CFF:#7FD8FF>Electric Violet</gradient></b>", "결투의 제왕 랭킹 1~3위 보상입니다.", ""},
         };
         for (Object[] c : colors) {
             String key = (String) c[1];

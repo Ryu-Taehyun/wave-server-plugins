@@ -559,7 +559,7 @@ public class RankingModule extends Module {
                 d.mailbox.add(Items.rankTrophy(c.titleName, titleColors(c, rank), rank, e.name(), e.shown(c), season));
                 d.titles.add(titleKey(season, c, rank));   // 순위 칭호 (영구, 프로필 → 칭호에서 사용)
                 giveReward(rewardFor(rank), op, d, e.name(), rank, c);
-                if (c == Cat.KILLS && rank <= 3) d.mailbox.add(Items.nickPaper("roseshadow", season + " 킬의 제왕 랭킹 " + rank + "위 보상입니다."));
+                if (rank <= 3) d.mailbox.add(Items.nickPaper(nickReward(c)[0], season + " " + c.titleName + " 랭킹 " + rank + "위 보상입니다."));
                 plugin.store().saveAuto(d);
                 Player online = op.getPlayer();
                 if (online != null) {
@@ -598,7 +598,16 @@ public class RankingModule extends Module {
         return Math.max(0, money);
     }
 
-    /** 순위판에 보여 줄 보상 (config ranking.rewards 칸마다 + 트로피 · 칭호 + 처치 1~3위 Rose Shadow) */
+    /** 분야별 1~3위 닉네임 색상 변경권: {변경권 키, 이름, 그라데이션} */
+    public static String[] nickReward(Cat c) {
+        return switch (c) {
+            case KILLS -> new String[]{"roseshadow", "Rose Shadow", ROSE_SHADOW};
+            case MONEY -> new String[]{"solarflare", "Solar Flare", SOLAR_FLARE};
+            case DUEL -> new String[]{"electricviolet", "Electric Violet", ELECTRIC_VIOLET};
+        };
+    }
+
+    /** 순위판에 보여 줄 보상 (config ranking.rewards 칸마다 + 트로피 · 칭호 + 1~3위 닉네임 색상) */
     private List<String> rewardLore(Cat c) {
         List<String> out = new ArrayList<>();
         ConfigurationSection sec = plugin.getConfig().getConfigurationSection("ranking.rewards");
@@ -625,7 +634,7 @@ public class RankingModule extends Module {
                 var crate = crates == null ? null : crates.crate(key);
                 out.add("&7상자 키 &8- &f" + (crate == null ? key : crate.name()) + " &7x" + keys.getInt(key));
             }
-            if (c == Cat.KILLS && lo <= 3) out.add("&7닉네임 색상 &8- <b>" + ROSE_SHADOW + "Rose Shadow</gradient></b>" + (k.contains("-") && Integer.parseInt(k.split("-")[1].trim()) > 3 ? " &8(3위까지)" : ""));
+            if (lo <= 3) out.add("&7닉네임 색상 &8- <b>" + nickReward(c)[2] + nickReward(c)[1] + "</gradient></b>" + (k.contains("-") && Integer.parseInt(k.split("-")[1].trim()) > 3 ? " &8(3위까지)" : ""));
         }
         out.add("");
         out.add("&8보상은 시즌이 끝나면 우편함으로 옵니다.");

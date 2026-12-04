@@ -2034,6 +2034,14 @@ public class WaveTest {
         k.getInventory().setItemInMainHand(Items.nickPaper("roseshadow", "test"));
         server.getPluginManager().callEvent(new org.bukkit.event.player.PlayerInteractEvent(k, org.bukkit.event.block.Action.RIGHT_CLICK_AIR, k.getInventory().getItemInMainHand(), null, org.bukkit.block.BlockFace.UP, org.bukkit.inventory.EquipmentSlot.HAND));
         assertEquals(7, kd.nickColor, "Rose Shadow");
+        for (String[] nc : new String[][]{{"solarflare", "8"}, {"electricviolet", "9"}}) {
+            k.getInventory().setItemInMainHand(Items.nickPaper(nc[0], "test"));
+            server.getPluginManager().callEvent(new org.bukkit.event.player.PlayerInteractEvent(k, org.bukkit.event.block.Action.RIGHT_CLICK_AIR, k.getInventory().getItemInMainHand(), null, org.bukkit.block.BlockFace.UP, org.bukkit.inventory.EquipmentSlot.HAND));
+            assertEquals(Integer.parseInt(nc[1]), kd.nickColor, nc[0]);
+        }
+        assertTrue(kr.wave.core.module.Module.nickName(8, "X", "&f").contains("#FFF06B:#FFB86B:#FF8A9B") && kr.wave.core.module.Module.nickName(9, "X", "&f").contains("#E0A8FF:#A99CFF:#7FD8FF"));
+        k.getInventory().setItemInMainHand(Items.nickPaper("roseshadow", "test"));
+        server.getPluginManager().callEvent(new org.bukkit.event.player.PlayerInteractEvent(k, org.bukkit.event.block.Action.RIGHT_CLICK_AIR, k.getInventory().getItemInMainHand(), null, org.bukkit.block.BlockFace.UP, org.bukkit.inventory.EquipmentSlot.HAND));
         assertTrue(kr.wave.core.module.Module.nickName(7, "X", "&f").contains("#FF4D6D:#A4133C:#74182E"), "로즈 섀도 그라데이션");
         // 메뉴: 6개 색상, 그라데이션 미리보기
         k.performCommand("메뉴");
@@ -4449,6 +4457,7 @@ public class WaveTest {
         }
         ItemStack trophy = top.mailbox.stream().filter(it -> Msg.name(it).contains("트로피")).findFirst().orElseThrow();
         assertFalse(Items.seasonKeepIn(new ItemStack[]{trophy}).isEmpty(), "트로피는 시즌이 지나도 유지");
+        assertTrue(top.mailbox.stream().anyMatch(it -> Msg.name(it).equals("닉네임 색상 변경권 (Solar Flare)")), "부의 제왕 1위: Solar Flare");
         ItemStack paper = plugin.store().get(k).mailbox.stream().filter(it -> Msg.name(it).contains("Rose Shadow")).findFirst().orElseThrow();
         assertTrue(paper.getItemMeta().lore().stream().map(Msg::plain).anyMatch(l -> l.contains("킬의 제왕 랭킹 1위 보상입니다.")), "변경권 설명에 시즌 · 순위 지정");
         // 트로피: 드롭 방지 · 우편 금지 (GUI) · 주인만 줍기 · 폭발 · 불 · 사라짐 방지
@@ -4499,7 +4508,7 @@ public class WaveTest {
         assertTrue(rw.contains("칭호 - [👑] S1 킬의 제왕 1위") && rw.contains("트로피 - [✦] 킬의 제왕 트로피 · 2~3위") && rw.contains("캐시 - 1,000원") && rw.contains("닉네임 색상 - Rose Shadow"), rw);
         GuiSnapshot.save(other, "ranking_rewards.json");
         assertTrue(other.performCommand("순위 돈"));
-        assertFalse(String.join("\n", other.getOpenInventory().getTopInventory().getItem(6).getItemMeta().lore().stream().map(Msg::plain).toList()).contains("Rose Shadow"), "돈 순위에는 없음");
+        assertTrue(String.join("\n", other.getOpenInventory().getTopInventory().getItem(6).getItemMeta().lore().stream().map(Msg::plain).toList()).contains("닉네임 색상 - Solar Flare"), "돈 순위: Solar Flare");
         for (int r = 1; r <= 10; r++) for (String bad : new String[]{"🥇", "🥈", "🥉", "🏆"}) {
             assertFalse(Msg.plainOf(kr.wave.core.module.RankingModule.joinTag(kr.wave.core.module.RankingModule.Cat.MONEY, r, "S1")).contains(bad), "잘리는 이모지 없음");
             assertFalse(Msg.name(Items.rankTrophy("부의 제왕", "#FFFFFF:#000000", r, "x", "1", "S1")).contains(bad));

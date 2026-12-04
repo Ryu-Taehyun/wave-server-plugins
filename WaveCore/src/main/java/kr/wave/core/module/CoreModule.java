@@ -443,7 +443,7 @@ public class CoreModule extends Module {
 
     private void nicknameColorCmd(CommandSender s, String l, String[] a) {
         if (a.length < 2) {
-            Msg.send(s, "&c/nicknamecolor <플레이어> <red|gold|purple|magenta|gradient|glacier|roseshadow|reset>");
+            Msg.send(s, "&c/nicknamecolor <플레이어> <red|gold|purple|magenta|gradient|glacier|roseshadow|solarflare|electricviolet|reset>");
             return;
         }
         Player t = Cmd.online(a[0]);
@@ -461,13 +461,15 @@ public class CoreModule extends Module {
             case "gradient" -> setNick(s, t, d, prefix, 5, "&6", GRADIENT_GOLD + "Gradient Gold</gradient>");
             case "glacier" -> setNick(s, t, d, prefix, 6, "&b", GLACIER + "Glacier</gradient>");
             case "roseshadow" -> setNick(s, t, d, prefix, 7, "&c", ROSE_SHADOW + "Rose Shadow</gradient>");
+            case "solarflare" -> setNick(s, t, d, prefix, 8, "&6", SOLAR_FLARE + "Solar Flare</gradient>");
+            case "electricviolet" -> setNick(s, t, d, prefix, 9, "&d", ELECTRIC_VIOLET + "Electric Violet</gradient>");
             case "reset" -> {
                 d.nickColor = 0;
                 d.nickPapers.clear();
                 t.playerListName(Msg.c(prefix + " &f" + t.getName()));
                 Msg.send(s, "&a[System] &7플레이어 &f" + t.getName() + "&7 의 닉네임 색상이 초기화 되었습니다.");
             }
-            default -> Msg.send(s, "&cred / gold / purple / magenta / gradient / glacier / roseshadow / reset 중 하나를 입력하세요.");
+            default -> Msg.send(s, "&cred / gold / purple / magenta / gradient / glacier / roseshadow / solarflare / electricviolet / reset 중 하나를 입력하세요.");
         }
         plugin.store().save(d);
     }
@@ -487,12 +489,14 @@ public class CoreModule extends Module {
             case 5 -> "<#FFF176>" + p.getName() + "</#FFB732>";   // TAB 그라데이션 형식
             case 6 -> "<#39C7FF>" + p.getName() + "</#C2FFF5>";
             case 7 -> "<#FF4D6D>" + p.getName() + "</#74182E>";
+            case 8 -> "<#FFF06B>" + p.getName() + "</#FF8A9B>";
+            case 9 -> "<#E0A8FF>" + p.getName() + "</#7FD8FF>";
             default -> code + p.getName();
         };
         if (color == 0) console("tab player " + p.getName() + " customtabname ");
         else console("tab player " + p.getName() + " customtabname " + tabName);
         p.playerListName(Msg.c(plugin.hooks().prefix(p) + " &7- " + nickName(color, p.getName(), "&f")));
-        console("tab player " + p.getName() + " tagprefix %luckperms_prefix% &7- " + (color == 5 ? "&#FFD54F" : color == 6 ? "&#7FDDFB" : color == 7 ? "&#D6335A" : code));
+        console("tab player " + p.getName() + " tagprefix %luckperms_prefix% &7- " + (color == 5 ? "&#FFD54F" : color == 6 ? "&#7FDDFB" : color == 7 ? "&#D6335A" : color == 8 ? "&#FFB86B" : color == 9 ? "&#A99CFF" : code));
         plugin.store().save(d);
     }
 
@@ -554,7 +558,7 @@ public class CoreModule extends Module {
         }
 
         // 닉네임 색상 변경권
-        String[][] papers = {{"(Red)", "1", "red"}, {"(Gold)", "2", "gold"}, {"(Purple)", "3", "purple"}, {"(Magenta)", "4", "magenta"}, {"(Gradient Gold)", "5", "gradient"}, {"(Glacier)", "6", "glacier"}, {"(Rose Shadow)", "7", "roseshadow"}};
+        String[][] papers = {{"(Red)", "1", "red"}, {"(Gold)", "2", "gold"}, {"(Purple)", "3", "purple"}, {"(Magenta)", "4", "magenta"}, {"(Gradient Gold)", "5", "gradient"}, {"(Glacier)", "6", "glacier"}, {"(Rose Shadow)", "7", "roseshadow"}, {"(Solar Flare)", "8", "solarflare"}, {"(Electric Violet)", "9", "electricviolet"}};
         if (n.startsWith("닉네임 색상 변경권")) {
             for (String[] pp : papers) {
                 if (n.equals("닉네임 색상 변경권 " + pp[0])) {
@@ -569,6 +573,8 @@ public class CoreModule extends Module {
                         case "gradient" -> 0xFFB732;
                         case "glacier" -> 0x7FDDFB;
                         case "roseshadow" -> 0xD6335A;
+                        case "solarflare" -> 0xFFB86B;
+                        case "electricviolet" -> 0xA99CFF;
                         default -> 0xFF55FF;
                     };
                     Fx.helix(p, Fx.rgb(hex), Fx.rgb(0xFFFFFF), 0.7, 2.3, 25);

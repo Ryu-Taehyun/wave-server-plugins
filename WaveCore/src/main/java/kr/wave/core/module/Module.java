@@ -117,6 +117,8 @@ public abstract class Module implements Listener {
     public static final String GRADIENT_GOLD = "<gradient:#FFF176:#FFB732>";   // 크라운 표식과 같은 색
     public static final String GLACIER = "<gradient:#39C7FF:#C2FFF5>";
     public static final String ROSE_SHADOW = "<gradient:#FF4D6D:#A4133C:#74182E>";   // 로즈 섀도, 끝을 조금 밝게 (킬의 제왕 1~3위)
+    public static final String SOLAR_FLARE = "<gradient:#FFF06B:#FFB86B:#FF8A9B>";   // 부의 제왕 1~3위
+    public static final String ELECTRIC_VIOLET = "<gradient:#E0A8FF:#A99CFF:#7FD8FF>";   // 결투의 제왕 1~3위
 
     /** 닉네임 색상을 입힌 이름 (그라데이션 색상은 이름을 감싸야 해서 앞에 붙이는 코드만으로는 안 됨) */
     public static String nickName(int c, String name, String def) {
@@ -124,6 +126,8 @@ public abstract class Module implements Listener {
             case 5 -> "<reset>" + GRADIENT_GOLD + name + "</gradient>";   // reset: 앞의 &k 등이 이어지지 않도록
             case 6 -> "<reset>" + GLACIER + name + "</gradient>";
             case 7 -> "<reset>" + ROSE_SHADOW + name + "</gradient>";
+            case 8 -> "<reset>" + SOLAR_FLARE + name + "</gradient>";
+            case 9 -> "<reset>" + ELECTRIC_VIOLET + name + "</gradient>";
             default -> nickColor(c, def) + name;
         };
     }
@@ -137,6 +141,8 @@ public abstract class Module implements Listener {
             case 5 -> "<#FFD54F>";
             case 6 -> "<#7FDDFB>";
             case 7 -> "<#D6335A>";
+            case 8 -> "<#FFB86B>";
+            case 9 -> "<#A99CFF>";
             default -> def;
         };
     }
