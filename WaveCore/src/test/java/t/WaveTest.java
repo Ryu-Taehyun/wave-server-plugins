@@ -518,7 +518,7 @@ public class WaveTest {
         assertEquals(5, w.getEntitiesByClass(org.bukkit.entity.Item.class).size(), "아무도 안 고른 5개는 제단에");
     }
 
-    /** 집 상자: 주인만 열기 · 시즌 초기화 때 셜커 상자로 묶어 우편함 (WorldGuard 구역은 가짜로) */
+    /** 집 상자: 주인만 열기 · 시즌 초기화 때 셜커 상자로 묶어 우편함 + 집 비움 (WorldGuard 구역은 가짜로) */
     @Test
     void houseChestsOwnerOnlyAndSeasonMail() throws Exception {
         var hm = plugin.module(kr.wave.core.module.HouseModule.class);
@@ -557,7 +557,9 @@ public class WaveTest {
             for (int i = 0; i < 20; i++) inv1.setItem(i, new ItemStack(Material.DIAMOND, i + 1));
             for (int i = 0; i < 10; i++) inv2.setItem(i, new ItemStack(Material.IRON_INGOT, 5));
             ((org.bukkit.block.Chest) out.getState(false)).getBlockInventory().setItem(0, new ItemStack(Material.DIRT));
-            assertEquals(30, hm.emptyChests());
+            plugin.store().global().houses.put("B-2", thief.getUniqueId().toString());   // 상자 없는 집도 비움
+            assertArrayEquals(new int[]{30, 2}, hm.resetHouses());
+            assertTrue(plugin.store().global().houses.isEmpty(), "모든 집을 빈 집으로");
             assertTrue(inv1.isEmpty() && inv2.isEmpty(), "집 상자는 비움");
             assertFalse(((org.bukkit.block.Chest) out.getState(false)).getBlockInventory().isEmpty(), "집 밖 상자는 그대로");
             var mail = plugin.store().get(owner).mailbox;
@@ -573,7 +575,7 @@ public class WaveTest {
             }
             assertEquals(30, n);
             assertEquals(210, diamonds, "개수 그대로 (1+2+…+20)");
-            assertEquals(0, hm.emptyChests(), "두 번째는 빈 상자");
+            assertArrayEquals(new int[]{0, 0}, hm.resetHouses(), "두 번째는 빈 상자 · 빈 집");
         } finally {
             f.set(plugin, real);
         }

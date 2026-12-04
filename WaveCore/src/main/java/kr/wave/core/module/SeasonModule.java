@@ -63,7 +63,7 @@ public class SeasonModule extends Module {
         TEAM_STORAGE("team-storage", true, "팀 창고"),
         BET_LIMIT("bet-limit", true, "오늘 도박 베팅 누적"),
         KILLS("kills", true, "처치 수 (순위)"),
-        HOUSE_CHESTS("house-chests", true, "집 상자 (셜커 상자로 묶어 주인 우편함으로 보낸 뒤 비움)");
+        HOUSES("houses", true, "미지의 구역 집 (상자 아이템은 셜커 상자로 묶어 주인 우편함, 모든 집을 빈 집으로)");
 
         final String key, label;
         final boolean def;
@@ -196,7 +196,10 @@ public class SeasonModule extends Module {
             }
             done.add("팀 창고");
         }
-        if (on(Part.HOUSE_CHESTS)) done.add("집 상자 " + plugin.module(HouseModule.class).emptyChests() + "개 우편 발송");
+        if (on(Part.HOUSES)) {
+            int[] h = plugin.module(HouseModule.class).resetHouses();
+            done.add("집 " + h[1] + "채 비움 (상자 아이템 " + h[0] + "개 우편 발송)");
+        }
         plugin.store().saveGlobal();
         // 3. 플레이어 데이터
         String resetId = LocalDateTime.now().format(FILE_TIME);
@@ -248,7 +251,7 @@ public class SeasonModule extends Module {
             }
             if (on(Part.KILLS)) d.kills = 0;
         });
-        for (Part p : Part.values()) if (on(p) && p != Part.MARKET && p != Part.TEAM_STORAGE && p != Part.HOUSE_CHESTS) done.add(p.label);
+        for (Part p : Part.values()) if (on(p) && p != Part.MARKET && p != Part.TEAM_STORAGE && p != Part.HOUSES) done.add(p.label);
         for (Player p : Bukkit.getOnlinePlayers()) deliver(p, data(p), true);   // 접속 중인 사람은 바로 배낭으로
         for (Player p : Bukkit.getOnlinePlayers()) showReport(p, true);
         if (ranking != null) {

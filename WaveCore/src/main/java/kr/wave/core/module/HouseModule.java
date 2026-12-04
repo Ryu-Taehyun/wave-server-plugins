@@ -52,7 +52,7 @@ import java.util.regex.Pattern;
  *   팀집 40,000 유료 캐시 / 400,000 캐시 (팀 마스터, 팀원 5명 이상, 팀마다 한 채, 팀 소유)
  * - 철문(2칸, 같이 열림): 주인(개인집 최대 2명) · 팀원만 열고 닫음. 안쪽에서는 누구나 열 수 있음 (갇히지 않게)
  * - 집 안 상자 · 통: 주인(팀집은 팀원)만 열 수 있음 (WorldGuard 구역 house_a1 · team_1_house 로 판단)
- * - 시즌 초기화: 집 상자 아이템을 셜커 상자로 묶어 주인 우편함으로 보내고 비움
+ * - 시즌 초기화: 집 상자 아이템을 셜커 상자로 묶어 주인 우편함으로 보내고, 모든 집을 빈 집으로
  * - 미지의 구역(unknown 워프 월드): 들어오면 안에 있는 사람에게 입장 알림 · 처음이면 안내 창 한 번 · 겉날개 금지
  * - /집 · /집 안내 · /집 공동주인 <닉네임> · /집 공동주인해제 · 관리자 /집 회수 <A-1|T1>
  */
@@ -138,7 +138,7 @@ public class HouseModule extends Module {
                 "&7팀원 &f" + TEAM_MIN + "명 &7이상 · 팀마다 한 채", "&7팀원 모두 철문을 열 수 있습니다.").build());
         g.set(24, It.of(Material.IRON_DOOR).name("&f&l철문 · 상자").lore("&7바깥에서는 &f주인 · 팀원&7만 열고 닫습니다.",
                 "&7안쪽에서는 누구나 열 수 있어 갇히지 않습니다.", "&7문은 한 짝씩 열립니다.", "",
-                "&7집 안 상자도 &f주인 · 팀원&7만 열 수 있습니다.", "&7시즌이 끝나면 상자 아이템은 &e우편함&7으로 옵니다.").build());
+                "&7집 안 상자도 &f주인 · 팀원&7만 열 수 있습니다.", "&7시즌이 끝나면 상자 아이템은 &e우편함&7으로 오고,", "&7집은 다시 빈 집이 됩니다.").build());
         g.set(30, It.of(Material.ELYTRA).name("&c&l금지").lore("&7미지의 구역에서는 &c겉날개&7를 쓸 수 없습니다.").build());
         g.set(32, It.of(Material.BOOK).name("&a&l명령어").lore("&e/집 &7- 내 집 확인", "&e/집 공동주인 <닉네임> &7- 공동 주인 추가",
                 "&e/집 공동주인해제 &7- 공동 주인 빼기", "&e/집 안내 &7- 이 창 다시 보기").build());
@@ -178,8 +178,18 @@ public class HouseModule extends Module {
         Msg.sound(p, "block.chest.locked", 0.8f, 1f);
     }
 
-    /** 시즌 초기화: 집 안 보관함을 셜커 상자로 묶어 주인(팀집은 팀 마스터) 우편함으로 보내고 비움. 옮긴 아이템 수 */
-    public int emptyChests() {
+    /** 시즌 초기화: 상자 아이템을 주인 우편함으로 보낸 뒤 모든 집을 빈 집으로. {옮긴 아이템 수, 비운 집 수} */
+    public int[] resetHouses() {
+        int moved = emptyChests();   // 주인을 지우기 전에 (받을 사람이 필요)
+        List<String> ids = new ArrayList<>(global().houses.keySet());
+        global().houses.clear();
+        plugin.store().saveGlobal();
+        for (String id : ids) render(id);   // 불러오지 않은 표지판은 청크를 불러올 때 다시 씀
+        return new int[]{moved, ids.size()};
+    }
+
+    /** 집 안 보관함을 셜커 상자로 묶어 주인(팀집은 팀 마스터) 우편함으로 보내고 비움. 옮긴 아이템 수 */
+    int emptyChests() {
         int moved = 0;
         for (World w : Bukkit.getWorlds()) {
             for (var en : plugin.hooks().regionBounds(w, r -> houseOfRegion(r) != null).entrySet()) {
