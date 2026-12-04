@@ -306,7 +306,7 @@ public class RankingModule extends Module {
     /** 입장 태그 (예: [👑] S1 부의 제왕 1위) */
     public static String joinTag(Cat c, int r, String season) {
         String inner = "[" + medal(r) + "] " + season + " " + c.titleName + " " + r + "위";
-        if (r == 1) inner = "<obf>a</obf> " + inner + " <obf>a</obf>";   // 1위만 양옆에 난독화 글자
+        if (r == 1) inner = "<obf>a</obf> " + inner;   // 1위: 칭호 맨 앞 난독화 글자 (짝은 이름 뒤 nameTail)
         return "<b><gradient:" + titleColors(c, r) + ">" + inner + "</gradient></b>";
     }
 
@@ -314,7 +314,20 @@ public class RankingModule extends Module {
     public static String joinLine(Cat c, int r, String season) {
         // 칭호 | 이름님이 접속했습니다. (1 · 2 · 3위는 순위 색, 4~10위는 회색)
         String tail = r <= 3 ? c.grad("님이 접속했습니다.") : "<gray>님이 접속했습니다.</gray>";
-        return Module.joinLine(joinTag(c, r, season), "%name%", tail);
+        return Module.joinLine(joinTag(c, r, season), "%name%" + (r == 1 ? obfTail(c) : ""), tail);
+    }
+
+    /** 1위 칭호의 짝: 이름 맨 끝 난독화 글자 (칭호 끝 색) */
+    public static String obfTail(Cat c) {
+        String[] cols = titleColors(c, 1).split(":");
+        return " <b><color:" + cols[cols.length - 1] + "><obf>a</obf></color></b>";
+    }
+
+    /** 지금 시즌 순위 1위 칭호를 달고 있으면 이름 뒤에 붙일 난독화 글자, 아니면 "" */
+    public static String nameTail(PlayerData d) {
+        String k = d == null ? null : d.activeTitle;
+        if (k == null || !d.titles.contains(k) || isWeekly(k) || titleText(k) == null || !k.endsWith("|1")) return "";
+        return obfTail(Cat.of(k.split("\\|")[2]));
     }
 
     /**

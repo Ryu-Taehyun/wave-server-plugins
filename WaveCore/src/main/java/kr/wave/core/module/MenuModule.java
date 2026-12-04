@@ -501,7 +501,8 @@ public class MenuModule extends Module {
     private static final String JOIN_NOTE = "%nl%%nl%&6특수 기능 &7- 전용 입장 메시지%nl%&7이 칭호를 달고 접속하면 모두에게 특별한 입장 메시지가 보입니다.";
 
     private static String preview(String key, String text, Player p) {
-        return "&7미리보기 : " + text + " &7- &f" + p.getName() + (RankingModule.joinTitle(key) ? JOIN_NOTE : "");
+        String tail = key.startsWith("rank|") && key.endsWith("|1") && !RankingModule.isWeekly(key) ? RankingModule.obfTail(RankingModule.Cat.of(key.split("\\|")[2])) : "";
+        return "&7미리보기 : " + text + " &7- &f" + p.getName() + tail + (RankingModule.joinTitle(key) ? JOIN_NOTE : "");
     }
 
     private void titles(Player p) {

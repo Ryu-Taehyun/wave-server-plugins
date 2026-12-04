@@ -4254,7 +4254,11 @@ public class WaveTest {
         // 순위 칭호: 칭호에 새겨진 시즌 · 순위 그대로 (지금 순위와 상관없음)
         d.activeTitle = rk;
         String rl = joinLine(lord);
-        assertTrue(rl.contains("a [👑] S1 부의 제왕 1위 a | Lord2 님이 접속했습니다."), rl);
+        assertTrue(rl.contains("a [👑] S1 부의 제왕 1위 | Lord2 a 님이 접속했습니다."), rl);
+        drain(lord);
+        chatAndWait(lord, "안녕");
+        String said = drain(lord);
+        assertTrue(said.contains("Lord2 a : 안녕"), "채팅도 이름 맨 끝에 난독화 글자: " + said);
         // 4~10위 순위 칭호는 기본 줄
         d.activeTitle = rk5;
         String r5 = joinLine(lord);
@@ -4386,7 +4390,7 @@ public class WaveTest {
             dd.activeTitle = key;
         }
         String join = joinLine(ps.get(11));
-        assertTrue(join.contains("a [👑] S1 부의 제왕 1위 a | R12 님이 접속했습니다.") && !join.contains("서버에"), "기본 줄을 바꿔 씀: " + join);
+        assertTrue(join.contains("a [👑] S1 부의 제왕 1위 | R12 a 님이 접속했습니다.") && !join.contains("서버에"), "기본 줄을 바꿔 씀: " + join);
         assertTrue(!join.contains("!"), "느낌표 대신 마침표: " + join);
         // 4~10위는 Ranking #순위
         var jl = Msg.c(kr.wave.core.module.RankingModule.joinLine(kr.wave.core.module.RankingModule.Cat.MONEY, 1, "S1").replace("%name%", "X"));
@@ -4435,7 +4439,7 @@ public class WaveTest {
         assertEquals("S1", season);
         String tkey = kr.wave.core.module.RankingModule.titleKey(season, kr.wave.core.module.RankingModule.Cat.MONEY, 1);
         assertTrue(top.titles.contains(tkey), top.titles.toString());
-        assertEquals("a [👑] S1 부의 제왕 1위 a", Msg.plainOf(kr.wave.core.module.RankingModule.titleText(tkey)));
+        assertEquals("a [👑] S1 부의 제왕 1위", Msg.plainOf(kr.wave.core.module.RankingModule.titleText(tkey)));
         assertEquals("[★] S1 킬의 제왕 4위", Msg.plainOf(kr.wave.core.module.RankingModule.titleText(kr.wave.core.module.RankingModule.titleKey("S1", kr.wave.core.module.RankingModule.Cat.KILLS, 4))));
         assertTrue(plugin.store().get(ps.get(5)).titles.stream().anyMatch(tk -> Msg.plainOf(String.valueOf(kr.wave.core.module.RankingModule.titleText(tk))).contains("S1 부의 제왕 7위")));
         PlayerMock champ = ps.get(11);
