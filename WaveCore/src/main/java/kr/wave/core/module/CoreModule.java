@@ -207,7 +207,7 @@ public class CoreModule extends Module {
         boolean first = !p.hasPlayedBefore();
         long away = d.lastSeen > 0 ? System.currentTimeMillis() - d.lastSeen : 0;
 
-        e.joinMessage(Msg.c(joinLine(basicJoinTitle(p, d), nickName(d.nickColor, p.getName(), "&f"), TAIL_PLAIN)));
+        e.joinMessage(Msg.c(titledName(p, d) + " " + TAIL_PLAIN));
 
         if (first) firstJoin(p, d, e);
 
@@ -256,6 +256,13 @@ public class CoreModule extends Module {
             any = true;
         }
         if (any) Msg.sound(p, "block.note_block.chime", 0.6f, 1.6f);
+    }
+
+    /** 칭호 + 닉네임. 입장 메시지 특수 기능이 있는 칭호(순위 · OVER LORD · Ultimate)는 " | ", 나머지는 " - " */
+    public String titledName(Player p, PlayerData d) {
+        RankingModule rk = plugin.module(RankingModule.class);
+        boolean special = rk != null && !rk.resolveJoin(p).equals("basic");
+        return basicJoinTitle(p, d) + (special ? " <dark_gray>|</dark_gray> " : " &7- ") + nickName(d.nickColor, p.getName(), "&f");
     }
 
     /** 기본 입장 메시지의 칭호: 지금 다는 칭호(채팅 접두사), 없으면 랭크 */

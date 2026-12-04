@@ -46,8 +46,8 @@ public class OverlordModule extends Module {
                     "&7네 전설 세트 중 마음에 드는 하나를 고르세요.", "&f무기 · 방어구 8종 중 &a1개 &f선택."),
             new Star(6, "&e750,000 캐시", Material.GOLD_BLOCK,
                     "&7여섯 번째 휘장, 금고가 한층 무거워집니다.", "&f받는 즉시 &e캐시 &f로 들어옵니다."),
-            new Star(7, "<gradient:#FFF176:#FFB732>OVER LORD - 전용 입장 메시지</gradient>", Material.OAK_SIGN,
-                    "&7접속하는 순간 서버 전체가 알게 됩니다.", "&6황금 파동 &f· &e빛기둥 &f· &6종소리&f와 함께 강림."),
+            new Star(7, "<gradient:#FFF176:#FFB732>OVER LORD - 칭호</gradient>", Material.OAK_SIGN,
+                    "&7칭호를 달고 접속하면 서버 전체가 알게 됩니다.", "&6황금 파동 &f· &e빛기둥 &f· &6종소리&f와 함께 강림."),
             new Star(8, "<gradient:#FFF176:#FFB732>OVER LORD - 크라운 킬 알림 표식</gradient>", Material.GOLDEN_HELMET,
                     "&7처치 알림 맨 앞에 &6👑 &7왕관이 새겨집니다.", "&f좌표까지 금빛으로 빛나는 &6왕관 연출&f."),
             new Star(9, "<gradient:#FFF176:#FFB732>OVER LORD 닉네임 색상 - Gradient Gold (영구)</gradient>", Material.NAME_TAG,
@@ -153,7 +153,11 @@ public class OverlordModule extends Module {
             case 4 -> d.backpackRows = Math.max(d.backpackRows, 3);
             case 5 -> It.give(p, Items.legendVoucher());
             case 6 -> d.money += 750_000;
-            case 7 -> d.joinStyle = "overlord";   // 받으면 바로 사용 (프로필 → 입장 메시지에서 바꿀 수 있음)
+            case 7 -> {   // OVER LORD 칭호 (특수 기능: 입장 메시지), 받으면 바로 달아 줌
+                d.titles.add("overlord");
+                d.activeTitle = "overlord";
+                plugin.module(CoreModule.class).applyTitle(p, MenuModule.titlePrefix("overlord"));
+            }
             case 8 -> {
                 d.crownOwned = true;
                 d.crownKill = true;
@@ -172,11 +176,6 @@ public class OverlordModule extends Module {
         Fx.burst(p.getLocation().add(0, 1.2, 0), Particle.TOTEM_OF_UNDYING, 50, 0.4);
         Fx.ring(p.getLocation().add(0, 2.2, 0), 0.6, 20, Fx.rgb(0xFFB732), 1.2f);
         later(1, () -> open(p));
-    }
-
-    /** ★7: 전용 입장 메시지 */
-    public boolean hasJoinMessage(PlayerData d) {
-        return d.overlordClaimed.contains(7);
     }
 
     /* ======================= 무기 교환권 ======================= */
@@ -259,9 +258,9 @@ public class OverlordModule extends Module {
     public void onJoin(PlayerJoinEvent e) {
         Player p = e.getPlayer();
         PlayerData d = data(p);
-        if (!hasJoinMessage(d) || e.joinMessage() == null) return;
+        if (e.joinMessage() == null) return;
         RankingModule rk = plugin.module(RankingModule.class);
-        if (rk != null && !rk.resolveJoin(p).equals("overlord")) return;   // 프로필 설정 → 입장 메시지 (하나만)
+        if (rk == null || !rk.resolveJoin(p).equals("overlord")) return;   // OVER LORD 칭호를 달았을 때만
         CoreModule core = plugin.module(CoreModule.class);
         net.kyori.adventure.text.Component name = core == null ? Msg.c(nickName(d.nickColor, p.getName(), "&f"))
                 : core.nameTag(p, nickName(d.nickColor, p.getName(), "&f"));

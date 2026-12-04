@@ -58,7 +58,6 @@ public class PlayerData {
     /** 다른 플레이어 처치 수 (순위용, 시즌 초기화 때 0) */
     public int kills;
     /** 입장 메시지 (하나만): basic(기본) · overlord · ranking */
-    public String joinStyle = "basic";
 
     /* 보관 */
     public final List<ItemStack> mailbox = new ArrayList<>();
@@ -159,8 +158,6 @@ public class PlayerData {
         hideFx.addAll(y.getStringList("hide-fx"));
         collectionPublic = y.getBoolean("collection-public", true);
         kills = y.getInt("kills", 0);
-        joinStyle = y.getString("join-style", "basic");
-        if (!joinStyle.equals("overlord") && !joinStyle.equals("ranking") && !joinStyle.equals("ultimate")) joinStyle = "basic";   // 예전 "auto" 등
         crownOwned = y.getBoolean("crown-owned", crownKill);
         readItems(y.getList("mailbox"), mailbox);
         readItems(y.getList("keep-items"), keepItems);
@@ -168,6 +165,8 @@ public class PlayerData {
         readItems(y.getList("season-return"), seasonReturn);
         backpackRows = Math.max(2, Math.min(3, y.getInt("backpack-rows", 2)));
         for (Object o : y.getList("overlord-claimed", new ArrayList<>())) if (o instanceof Number n) overlordClaimed.add(n.intValue());
+        if (overlordClaimed.contains(7)) titles.add("overlord");   // 예전 ★7 입장 메시지 → OVER LORD 칭호
+        if (ranks.contains("ultimate")) titles.add("ultimate");
         collected.addAll(y.getStringList("collected"));
         collectionClaimed.addAll(y.getStringList("collection-claimed"));
         tutorialStarted = y.getBoolean("tutorial.started");
@@ -249,7 +248,6 @@ public class PlayerData {
         y.set("hide-fx", new java.util.ArrayList<>(hideFx));
         y.set("collection-public", collectionPublic);
         y.set("kills", kills);
-        y.set("join-style", joinStyle);
         y.set("crown-owned", crownOwned);
         y.set("mailbox", new ArrayList<>(mailbox));
         y.set("keep-items", new ArrayList<>(keepItems));

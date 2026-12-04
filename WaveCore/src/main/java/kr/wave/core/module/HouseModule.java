@@ -109,7 +109,7 @@ public class HouseModule extends Module {
         if (p.isGliding() && !p.hasPermission(ADMIN)) p.setGliding(false);
         PlayerData d = data(p);
         if (!p.hasPermission(ADMIN)) {               // 관리자는 몰래 들어감
-            String who = joinLine(plugin.module(CoreModule.class).basicJoinTitle(p, d), nickName(d.nickColor, p.getName(), "&f"), "&7님이 입장했습니다.");
+            String who = plugin.module(CoreModule.class).titledName(p, d) + " &7님이 입장했습니다.";
             for (Player o : Bukkit.getOnlinePlayers()) {
                 if (o == p || !o.getWorld().equals(p.getWorld())) continue;
                 Msg.send(o, "&5[미지의 구역] " + who);

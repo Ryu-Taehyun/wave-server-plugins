@@ -155,7 +155,7 @@ public class RankModule extends Module {
         PlayerData d = data(p);
         if (!d.ranks.contains("ultimate") || e.joinMessage() == null) return;
         RankingModule rk = plugin.module(RankingModule.class);
-        if (rk != null && !rk.resolveJoin(p).equals("ultimate")) return;   // 프로필 설정 → 입장 메시지 (하나만)
+        if (rk != null && !rk.resolveJoin(p).equals("ultimate")) return;   // Ultimate 칭호를 달았을 때만
         CoreModule core = plugin.module(CoreModule.class);
         String nick = nickName(d.nickColor, p.getName(), "&f");
         net.kyori.adventure.text.Component name = core == null ? Msg.c(nick) : core.nameTag(p, nick);

@@ -67,6 +67,7 @@ public class ProfileModule extends Module {
         if (d.activeTitle == null) return "&8없음";
         String rank = RankingModule.titleText(d.activeTitle);
         if (rank == null) rank = AchievementModule.titleText(d.activeTitle);
+        if (rank == null && MenuModule.titlePrefix(d.activeTitle) != null) rank = MenuModule.titlePrefix(d.activeTitle).replace("\"", "");
         return rank != null ? rank : "&f" + d.activeTitle;
     }
 

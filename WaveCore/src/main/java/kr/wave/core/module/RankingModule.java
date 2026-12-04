@@ -39,7 +39,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * 순위 (돈 · 처치), 1~200위.
  * - /순위 [돈|처치] : 순위 창
- * - TOP 10 : 접속 때 순위 입장 메시지, 시즌이 끝나면 순위가 새겨진 트로피 + 보상(config ranking.rewards)
+ * - TOP 10 : 시즌이 끝나면 순위가 새겨진 트로피 + 순위 칭호(달면 입장 메시지) + 보상(config ranking.rewards)
  * - /순위 보상 [확인] : 지금 순위로 TOP 10 보상 지급 (관리자). 시즌 초기화 때는 자동 (ranking.reward-on-season-reset)
  * 계산은 ranking.yml 의 요약 값으로 하고, 접속 중인 사람은 ranking.update-seconds 마다 갱신합니다.
  */
@@ -259,7 +259,7 @@ public class RankingModule extends Module {
         AchievementModule.pvpKill(plugin, killer);
     }
 
-    /* ======================= TOP 10 입장 메시지 ======================= */
+    /* ======================= 순위 칭호 입장 메시지 ======================= */
 
     /** TOP 10 안에서 가장 높은 순위 (분야, 순위). 없으면 null */
     public Map.Entry<Cat, Integer> bestTop10(UUID id) {
@@ -301,20 +301,21 @@ public class RankingModule extends Module {
     }
 
     /**
-     * 실제로 쓸 입장 메시지 하나 (겹쳐 나오지 않음): overlord · ranking · basic.
-     * 고른 것을 더는 쓸 수 없으면 (TOP 10 밖 등) 기본
+     * 입장 메시지 = 지금 단 칭호의 특수 기능 (하나만): ultimate · overlord · ranking(순위 칭호) · basic
      */
     public String resolveJoin(Player p) {
         PlayerData d = data(p);
-        OverlordModule ol = plugin.module(OverlordModule.class);
-        boolean hasOl = ol != null && ol.hasJoinMessage(d);
-        boolean hasRank = plugin.getConfig().getBoolean("ranking.join-message", true) && bestTop10(p.getUniqueId()) != null;
-        return switch (d.joinStyle) {
-            case "overlord" -> hasOl ? "overlord" : "basic";
-            case "ranking" -> hasRank ? "ranking" : "basic";
-            case "ultimate" -> d.ranks.contains("ultimate") ? "ultimate" : "basic";
-            default -> "basic";
-        };
+        String a = d.activeTitle;
+        if (a == null || !d.titles.contains(a)) return "basic";
+        if (a.equals("ultimate") && d.ranks.contains("ultimate")) return "ultimate";
+        if (a.equals("overlord")) return "overlord";
+        if (titleText(a) != null && plugin.getConfig().getBoolean("ranking.join-message", true)) return "ranking";
+        return "basic";
+    }
+
+    /** 입장 메시지 특수 기능이 있는 칭호인지 (칭호 창 설명용) */
+    public static boolean joinTitle(String key) {
+        return key.equals("ultimate") || key.equals("overlord") || titleText(key) != null;
     }
 
     /** 순위 입장 메시지: 기본 입장 줄을 바꿔 씀 (한 줄만) */
@@ -325,14 +326,14 @@ public class RankingModule extends Module {
         put(data(p));
         resort();
         if (!resolveJoin(p).equals("ranking")) return;
-        Map.Entry<Cat, Integer> b = bestTop10(p.getUniqueId());
-        Cat c = b.getKey();
-        int r = b.getValue();
         PlayerData d = data(p);
+        String[] k = d.activeTitle.split("\\|");   // rank|시즌|분야|순위 (resolveJoin 에서 확인됨)
+        Cat c = Cat.of(k[2]);
+        int r = Integer.parseInt(k[3]);
         CoreModule core = plugin.module(CoreModule.class);
         var name = core == null ? Msg.c(nickName(d.nickColor, p.getName(), "&f")) : core.nameTag(p, nickName(d.nickColor, p.getName(), "&f"));
         // 짧게, 강조만: 순위가 높을수록 글자 · 효과가 강해짐
-        e.joinMessage(Msg.fill(joinLine(c, r, seasonName(defaultSeason())), "%name%", name));
+        e.joinMessage(Msg.fill(joinLine(c, r, k[1]), "%name%", name));
         later(5, () -> {
             if (!p.isOnline()) return;
             if (r == 1) {

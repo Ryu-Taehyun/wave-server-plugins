@@ -240,58 +240,9 @@ public class MenuModule extends Module {
         long hidden = WeaponModule.FX_WEAPONS.stream().filter(w -> d.hideFx.contains(w.key())).count();
         g.set(30, It.of(Material.BLAZE_POWDER).name("&6&l무기 타격 파티클").lore("&8개인 설정", "&7가지고 있는 무기의 타격 파티클을", "&7내 화면에서 켜거나 끕니다. (다른 사람에게는 그대로)", "",
                 "&7꺼 둔 무기 : &f" + hidden + "개", "", "&e클릭하여 설정").build(), e -> later(1, () -> hitFx(p, 1)));
-        g.set(32, It.of(Material.OAK_SIGN).name("&b&l입장 메시지").lore("&8개인 설정", "&7접속할 때 모두에게 보일 입장 메시지를 고릅니다.", "",
-                "&7현재 : &f" + joinStyleName(d.joinStyle), "", "&e클릭하여 설정").build(), e -> later(1, () -> joinMessages(p)));
-        g.set(34, It.of(Material.CLOCK).name("&6&l출석").lore("&8정보", "&7연속 출석 : &f" + d.attendStreak + "일", "", "&e클릭하여 출석 현황 보기").build(),
+        g.set(32, It.of(Material.CLOCK).name("&6&l출석").lore("&8정보", "&7연속 출석 : &f" + d.attendStreak + "일", "", "&e클릭하여 출석 현황 보기").build(),
                 e -> later(1, () -> plugin.module(AttendanceModule.class).open(p)));
         g.nav(p, () -> menu(p)).fill().open(p);
-    }
-
-    private static String joinStyleName(String style) {
-        return switch (style) {
-            case "overlord" -> "OVER LORD";
-            case "ranking" -> "순위";
-            case "ultimate" -> "Ultimate";
-            default -> "기본";
-        };
-    }
-
-    /** 입장 메시지 고르기: 기본 · OVER LORD · 순위 (없는 것은 잠김) */
-    private void joinMessages(Player p) {
-        PlayerData d = data(p);
-        OverlordModule ol = plugin.module(OverlordModule.class);
-        RankingModule rk = plugin.module(RankingModule.class);
-        boolean hasOl = ol != null && ol.hasJoinMessage(d);
-        if (rk != null) rk.refreshOnline();
-        var top = rk == null ? null : rk.bestTop10(p.getUniqueId());
-        String nick = nickName(d.nickColor, p.getName(), "&f");
-        String basic = joinLine(plugin.module(CoreModule.class).basicJoinTitle(p, d), nick, TAIL_PLAIN);
-        String olLine = joinLine(OverlordModule.OVERLORD_TITLE, nick, "<gradient:#FFE9A8:#FFB732>님이 접속했습니다.</gradient>");
-        String rkLine = top == null ? null : RankingModule.joinLine(top.getKey(), top.getValue(), rk.seasonName(rk.defaultSeason())).replace("%name%", nick);
-        Gui g = new Gui(5, "&8&l입장 메시지");
-        g.set(4, It.of(Material.OAK_SIGN).name("&b&l입장 메시지").lore("&7접속할 때 모두에게 보일 메시지를 하나 고릅니다.", "&8가지고 있는 입장 메시지만 보입니다.").build());
-        // 가진 것만, 10번 칸부터 차례대로
-        java.util.List<Object[]> opts = new java.util.ArrayList<>();
-        opts.add(new Object[]{"basic", Material.PAPER, "&f&l기본", basic});
-        if (hasOl) opts.add(new Object[]{"overlord", Material.GOLDEN_HELMET, "<b><gradient:#FFF176:#FFB732>OVER LORD</gradient></b>", olLine});
-        if (top != null) opts.add(new Object[]{"ranking", Material.GOLD_INGOT, "&6&l순위", rkLine});
-        if (d.ranks.contains("ultimate")) opts.add(new Object[]{"ultimate", Material.NETHERITE_INGOT, RankModule.ULTIMATE_LABEL, RankModule.joinLine(nick)});
-        int[] slots = g.inner();
-        for (int n = 0; n < opts.size() && n < slots.length; n++) {
-            Object[] o = opts.get(n);
-            String key = (String) o[0];
-            boolean on = d.joinStyle.equals(key);
-            It it = It.of((Material) o[1]).hide().name((String) o[2]).lore("", "&7미리보기 :", (String) o[3], "", on ? "&a사용 중" : "&e클릭하여 사용");
-            if (on) it.ench(Enchantment.UNBREAKING, 1);
-            g.set(slots[n], it.build(), e -> {
-                d.joinStyle = key;
-                plugin.store().save(d);
-                Msg.send(p, "&a[프로필] &7입장 메시지 : &f" + joinStyleName(key));
-                Msg.sound(p, "ui.button.click", 0.6f, 1.3f);
-                later(1, () -> joinMessages(p));
-            });
-        }
-        g.nav(p, () -> profile(p)).border().open(p);
     }
 
     /** 무기별 타격 파티클 숨기기 (보는 사람 기준) */
@@ -525,12 +476,20 @@ public class MenuModule extends Module {
             {23, "inscribed", "<b><italic:false><gradient:#1E2586:#FAD4D4><italic:false>[🌙] 초승달의 서약자</gradient></b>", "&7획득 방법 :%nl%&7Prologue of Inscribed 컬렉션의 모든 아이템을 수집하세요.", "\"<b><gradient:#1E2586:#FAD4D4>[🌙] 초승달의 서약자</gradient></b>\""},
             {24, "arbiter", "<b><italic:false><gradient:#FFF200:#FFFCD4><italic:false>[⚡] 천공의 심판자</gradient></b>", "&7획득 방법 :%nl%&7Arbiter of Heaven 컬렉션의 모든 아이템을 수집하세요.", "\"<b><gradient:#FFF200:#FFFCD4>[⚡] 천공의 심판자</gradient></b>\""},
             {25, "glacier", "<b><italic:false><gradient:#39C7FF:#C2FFF5><italic:false>[❆] 빙하의 군주</gradient></b>", "&7획득 방법 :%nl%&7Glacier Storm 컬렉션의 모든 아이템을 수집하세요.", "\"<b><gradient:#39C7FF:#C2FFF5>[❆] 빙하의 군주</gradient></b>\""},
+            {26, "overlord", OverlordModule.OVERLORD_TITLE, "&7획득 방법 : OVER LORD ★7 보상", "\"" + OverlordModule.OVERLORD_TITLE + "\""},
     };
 
     /** 칭호 키 → LuckPerms 접두사 인자 (따옴표 포함일 수 있음). 표에 없으면 null */
     public static String titlePrefix(String key) {
         for (Object[] r : TITLE_TABLE) if (r[1].equals(key)) return (String) r[4];
         return null;
+    }
+
+    /** 칭호 특수 기능 설명 (순위 · OVER LORD · Ultimate 칭호) */
+    private static final String JOIN_NOTE = "%nl%%nl%&6특수 기능 &7- 전용 입장 메시지%nl%&7이 칭호를 달고 접속하면 모두에게 특별한 입장 메시지가 보입니다.";
+
+    private static String preview(String key, String text, Player p) {
+        return "&7미리보기 : " + text + " &7- &f" + p.getName() + (RankingModule.joinTitle(key) ? JOIN_NOTE : "");
     }
 
     private void titles(Player p) {
@@ -547,7 +506,7 @@ public class MenuModule extends Module {
             if (!has || n >= slots.length) continue;   // 가진 것만, 10번 칸부터
             boolean active = key.equals(d.activeTitle);
             g.set(slots[n++], toggleIcon(Material.ENCHANTED_BOOK, Material.BOOK, (String) row[2], has, active,
-                    "&7미리보기 : " + row[2] + " &7- &f" + p.getName(), Msg.plainOf(((String) row[3]).replace("%nl%", " "))), e -> {
+                    preview(key, (String) row[2], p), Msg.plainOf(((String) row[3]).replace("%nl%", " "))), e -> {
                 if (!d.titles.contains(key)) {
                     Msg.send(p, "&c[!] 보유 중이 아닌 칭호입니다.");
                     Msg.sound(p, "entity.villager.no", 0.8f, 1f);
@@ -576,7 +535,7 @@ public class MenuModule extends Module {
             String text = RankingModule.titleText(key);
             boolean active = key.equals(d.activeTitle);
             g.set(slots[n++], toggleIcon(Material.GOLD_INGOT, Material.GOLD_INGOT, text, true, active,
-                    "&7미리보기 : " + text + " &7- &f" + p.getName(), "시즌 순위 TOP 10 보상"), e -> {
+                    preview(key, text, p), "시즌 순위 TOP 10 보상"), e -> {
                 boolean on = !key.equals(d.activeTitle);
                 if (on) {
                     plugin.module(CoreModule.class).applyTitle(p, "\"" + text + "\"");

@@ -1027,7 +1027,7 @@ public class WaveTest {
         assertEquals(10.5, p.getLocation().getX(), 0.01);
         assertEquals(-20.5, p.getLocation().getZ(), 0.01);
         String in = drain(inside);
-        assertTrue(in.contains("[미지의 구역] ") && in.contains(" | " + p.getName() + " 님이 입장했습니다."), "안에 있던 사람에게 입장 알림 (칭호 | 닉네임): " + in);
+        assertTrue(in.contains("[미지의 구역] ") && in.contains(" - " + p.getName() + " 님이 입장했습니다."), "안에 있던 사람에게 입장 알림 (칭호 - 닉네임): " + in);
         assertFalse(drain(p).contains(p.getName() + " 님이 입장"), "본인에게는 알림 없음");
         // 첫 입장 안내 창 (한 번만)
         assertTrue(guiOpen(p), "첫 입장 안내 창");
@@ -2047,7 +2047,8 @@ public class WaveTest {
         boolean pants = false;
         for (ItemStack it : p.getInventory().getContents()) if (Msg.nameIs(it, Items.N_RUINER_PANTS)) pants = true;
         assertTrue(pants, "세트 방어구로 교환");
-        // ★7 전용 입장 메시지 (재접속)
+        // ★7 OVER LORD 칭호 (받으면 바로 달림 → 특수 기능: 입장 메시지)
+        assertTrue(plugin.store().get(p).titles.contains("overlord") && "overlord".equals(plugin.store().get(p).activeTitle));
         // (테스트 서버는 모든 접속을 첫 접속으로 처리해 입장 메시지를 지우므로 오버 로드 처리만 직접 호출)
         var je = new org.bukkit.event.player.PlayerJoinEvent(p, net.kyori.adventure.text.Component.text("x"));
         ol.onJoin(je);
@@ -3983,61 +3984,57 @@ public class WaveTest {
     }
 
     @Test
-    void joinMessageSetting() {
-        PlayerMock admin = joinFrom("JoinOp", "10.2.0.1");
+    void joinMessageByTitle() {
         PlayerMock lord = joinFrom("Lord2", "10.2.0.2");
         server.getScheduler().performTicks(5);
         PlayerData d = plugin.store().get(lord);
-        d.overlordClaimed.add(7);   // OVER LORD 입장 메시지 보유
-        d.money = 5_000_000;        // 돈 1위
+        d.titles.add("overlord");
+        d.titles.add("supreme");
+        String rk = kr.wave.core.module.RankingModule.titleKey("S1", kr.wave.core.module.RankingModule.Cat.MONEY, 1);
+        d.titles.add(rk);
+        // 프로필에 입장 메시지 설정은 없음
         assertTrue(lord.performCommand("메뉴"));
         click(lord, 22, ClickType.LEFT);
         server.getScheduler().performTicks(2);
-        assertTrue(allText(lord.getOpenInventory().getTopInventory()).contains("입장 메시지"));
-        click(lord, 32, ClickType.LEFT);
+        assertFalse(allText(lord.getOpenInventory().getTopInventory()).contains("입장 메시지"), "입장 메시지 설정 없음");
+        assertEquals(Material.CLOCK, lord.getOpenInventory().getTopInventory().getItem(32).getType(), "출석이 32번 칸으로");
+        // 칭호 창: 특수 기능은 순위 · OVER LORD 칭호에만
+        click(lord, 10, ClickType.LEFT);
         server.getScheduler().performTicks(2);
-        assertEquals("입장 메시지", title(lord));
-        String all = allText(lord.getOpenInventory().getTopInventory());
-        assertTrue(all.contains("OVER LORD") && all.contains("님이 접속했습니다") && all.contains("부의 제왕 1위") && all.contains("사용 중"), all);
-        var linv = lord.getOpenInventory().getTopInventory();
-        assertEquals(Material.PAPER, linv.getItem(10).getType());
-        assertEquals(Material.GOLDEN_HELMET, linv.getItem(11).getType());
-        assertEquals(Material.GOLD_INGOT, linv.getItem(12).getType(), "가진 것은 10, 11, 12 차례대로");
-        GuiSnapshot.save(lord, "join_messages.json");
-        java.util.function.Function<String, String> join = style -> {
-            d.joinStyle = style;
-            return joinLine(lord);
-        };
-        assertEquals("basic", d.joinStyle, "처음은 기본");
-        assertFalse(all.contains("자동"), "자동 없음");
-        String basic = join.apply("basic");
-        assertTrue(!basic.contains("OVER LORD") && !basic.contains("제왕") && basic.contains("접속했습니다"), basic);
-        String rk = join.apply("ranking");
-        assertTrue(rk.contains("부의 제왕 1위") && !rk.contains("OVER LORD"), rk);
-        String lo = join.apply("overlord");
-        assertTrue(lo.contains("OVER LORD") && !lo.contains("제왕"), lo);
-        d.overlordClaimed.remove(7);
-        // 고른 것이 없어지면 기본
-        String gone = join.apply("overlord");
-        assertTrue(!gone.contains("OVER LORD") && !gone.contains("제왕") && gone.contains("Lord2"), gone);
-        // 없는 것은 못 고름
-        PlayerMock plain = joinFrom("Plain", "10.2.0.3");
-        server.getScheduler().performTicks(5);
-        assertTrue(plain.performCommand("메뉴"));
-        click(plain, 22, ClickType.LEFT);
-        server.getScheduler().performTicks(2);
-        click(plain, 32, ClickType.LEFT);
-        server.getScheduler().performTicks(2);
-        var pinv = plain.getOpenInventory().getTopInventory();
-        String pa = allText(pinv);
-        assertEquals(45, pinv.getSize(), "5줄");
-        assertTrue(pa.contains("기본") && !pa.contains("OVER LORD") && !pa.contains("순위"), "없는 것은 아예 안 보임: " + pa);
-        assertEquals(Material.PAPER, pinv.getItem(10).getType(), "10번 칸부터");
-        assertNull(pinv.getItem(11), "안쪽 빈칸은 비워 둠");
-        assertNull(pinv.getItem(22));
-        assertEquals(Gui.FILLER, pinv.getItem(9).getType(), "테두리만 판유리");
-        assertEquals(Gui.FILLER, pinv.getItem(17).getType());
-        assertEquals("basic", plugin.store().get(plain).joinStyle);
+        var inv = lord.getOpenInventory().getTopInventory();
+        int special = 0;
+        for (ItemStack it : inv.getContents()) {
+            if (it == null || it.getItemMeta() == null || it.getItemMeta().lore() == null) continue;
+            String lore = String.join("\n", it.getItemMeta().lore().stream().map(Msg::plain).toList());
+            boolean sp = lore.contains("전용 입장 메시지");
+            if (sp) special++;
+            if (Msg.name(it).contains("Supreme")) assertFalse(sp, "랭크 칭호는 특수 기능 없음");
+        }
+        assertEquals(2, special, "OVER LORD · 순위 칭호");
+        // 칭호 없음 / 일반 칭호: 기본 줄 ( - )
+        String none = joinLine(lord);
+        assertTrue(none.contains(" - Lord2 님이 접속했습니다.") && !none.contains(" | "), none);
+        d.activeTitle = "supreme";
+        String sup = joinLine(lord);
+        assertTrue(sup.contains(" - Lord2 님이 접속했습니다.") && !sup.contains("OVER LORD") && !sup.contains("제왕"), sup);
+        // OVER LORD 칭호
+        d.activeTitle = "overlord";
+        String lo = joinLine(lord);
+        assertTrue(lo.contains("OVER LORD | Lord2 님이 접속했습니다.") && !lo.contains("제왕"), lo);
+        // 순위 칭호: 칭호에 새겨진 시즌 · 순위 그대로 (지금 순위와 상관없음)
+        d.activeTitle = rk;
+        String rl = joinLine(lord);
+        assertTrue(rl.contains("[👑] S1 부의 제왕 1위 | Lord2 님이 접속했습니다."), rl);
+        // 가지지 않은 칭호 키면 기본
+        d.titles.remove(rk);
+        assertTrue(joinLine(lord).contains(" - Lord2 님이 접속했습니다."));
+        // 예전 ★7 (입장 메시지) 를 받은 사람은 불러올 때 OVER LORD 칭호가 생김
+        var y = new org.bukkit.configuration.file.YamlConfiguration();
+        y.set("overlord-claimed", java.util.List.of(7));
+        y.set("ranks", java.util.List.of("ultimate"));
+        var old = new PlayerData(java.util.UUID.randomUUID());
+        old.load(y);
+        assertTrue(old.titles.contains("overlord") && old.titles.contains("ultimate"));
     }
 
     /** 실제 입장 이벤트를 다시 보내 입장 메시지 한 줄을 얻음 (MockBukkit 은 입장 메시지를 채팅으로 보내지 않음) */
@@ -4143,8 +4140,13 @@ public class WaveTest {
         server.getPluginManager().callEvent(new org.bukkit.event.entity.PlayerDeathEvent(twin, org.bukkit.damage.DamageSource.builder(org.bukkit.damage.DamageType.PLAYER_ATTACK).withCausingEntity(k).withDirectEntity(k).build(), new java.util.ArrayList<>(), 0, null));
         assertEquals(1, plugin.store().get(k).kills, "같은 곳(부계정) 처치는 세지 않음");
         // TOP 10 입장 메시지
-        plugin.store().get(ps.get(11)).joinStyle = "ranking";
-        plugin.store().get(ps.get(5)).joinStyle = "ranking";
+        // 순위 칭호를 단 사람만 (칭호 특수 기능)
+        for (var e : java.util.Map.of(11, 1, 5, 7).entrySet()) {
+            var dd = plugin.store().get(ps.get(e.getKey()));
+            String key = kr.wave.core.module.RankingModule.titleKey("S1", kr.wave.core.module.RankingModule.Cat.MONEY, e.getValue());
+            dd.titles.add(key);
+            dd.activeTitle = key;
+        }
         String join = joinLine(ps.get(11));
         assertTrue(join.contains("[👑] S1 부의 제왕 1위 | R12 님이 접속했습니다.") && !join.contains("서버에"), "기본 줄을 바꿔 씀: " + join);
         assertTrue(!join.contains("!"), "느낌표 대신 마침표: " + join);
@@ -4166,6 +4168,8 @@ public class WaveTest {
         assertTrue(bt.contains("부의") && !bt.contains("NAMEX") && !bt.contains("접속"), "굵은 글자: " + bt);
         String join7 = joinLine(ps.get(5));
         assertTrue(join7.contains("[★] S1 부의 제왕 7위 | R6 님이 접속했습니다."), join7);
+        plugin.store().get(ps.get(11)).activeTitle = null;   // 아래에서 칭호 창으로 다시 달아 봄
+        plugin.store().get(ps.get(5)).activeTitle = null;
         // 보상: 미리보기 -> 확인
         drain(admin);
         assertTrue(admin.performCommand("순위 보상"));
@@ -4889,7 +4893,6 @@ public class WaveTest {
         assertTrue(d.ranks.contains("ultimate") && d.ranks.contains("peerless"), "Peerless 도 가지고 있어 오버 로드도 열림");
         assertTrue(d.titles.contains("ultimate"));
         assertTrue(plugin.module(kr.wave.core.module.OverlordModule.class).unlocked(d));
-        assertEquals("basic", d.joinStyle, "승급해도 입장 메시지는 자동으로 바꾸지 않음 (프로필에서 고름)");
         server.getScheduler().performTicks(25);
         long checks = d.mailbox.stream().filter(it -> Msg.name(it).contains("캐시 수표")).count();
         assertEquals(1, checks, "이번 주 우편 1통");
@@ -4950,7 +4953,7 @@ public class WaveTest {
         // 입장 메시지
         var join = new org.bukkit.event.player.PlayerJoinEvent(p, net.kyori.adventure.text.Component.text("x"));
         join.joinMessage(net.kyori.adventure.text.Component.text("x"));   // (진짜 첫 접속 처리는 따로 비움)
-        d.joinStyle = "ultimate";   // 프로필 → 입장 메시지에서 고른 상태
+        d.activeTitle = "ultimate";   // Ultimate 칭호를 단 상태
         assertEquals("ultimate", plugin.module(kr.wave.core.module.RankingModule.class).resolveJoin(p));
         plugin.module(kr.wave.core.module.RankModule.class).onJoin(join);
         assertTrue(Msg.plain(join.joinMessage()).contains("[👑] Ultimate | UltiPlayer 님이 접속했습니다."), Msg.plain(join.joinMessage()));
@@ -5110,8 +5113,8 @@ public class WaveTest {
         // 기본
         dumpComponent(Msg.c("&8[&a+&8] " + nick + "&f 님이 서버에 &a접속&f했습니다."), "join_basic.jsonl");
         // OVER LORD
-        d.overlordClaimed.add(7);
-        d.joinStyle = "overlord";
+        d.titles.add("overlord");
+        d.activeTitle = "overlord";
         var je = new org.bukkit.event.player.PlayerJoinEvent(p, net.kyori.adventure.text.Component.text("x"));
         plugin.module(kr.wave.core.module.OverlordModule.class).onJoin(je);
         assertTrue(Msg.plain(je.joinMessage()).contains("OVER LORD"));
@@ -5123,25 +5126,20 @@ public class WaveTest {
         }
         // Ultimate
         d.ranks.add("ultimate");
-        d.joinStyle = "ultimate";
+        d.titles.add("ultimate");
+        d.activeTitle = "ultimate";
         je = new org.bukkit.event.player.PlayerJoinEvent(p, net.kyori.adventure.text.Component.text("x"));
         plugin.module(kr.wave.core.module.RankModule.class).onJoin(je);
         assertTrue(Msg.plain(je.joinMessage()).contains("[👑] Ultimate | Rich_01 님이 접속했습니다."), Msg.plain(je.joinMessage()));
         dumpComponent(je.joinMessage(), "join_ultimate.jsonl");
-        // 입장 메시지 고르기 화면
+        // 칭호 창: 특수 기능 설명
         p.performCommand("메뉴");
         click(p, 22, ClickType.LEFT);
         server.getScheduler().performTicks(2);
-        click(p, 32, ClickType.LEFT);
+        click(p, 10, ClickType.LEFT);
         server.getScheduler().performTicks(2);
-        assertEquals("입장 메시지", title(p));
-        GuiSnapshot.save(p, "join_gui.json");
-        // Ultimate 입장 메시지를 프로필에서 고름
-        d.joinStyle = "basic";
-        click(p, 12, ClickType.LEFT);
-        server.getScheduler().performTicks(2);
-        assertEquals("ultimate", d.joinStyle, "프로필 → 입장 메시지에서 Ultimate 선택");
-        assertTrue(allText(p.getOpenInventory().getTopInventory()).contains("[👑] Ultimate | Rich_01 님이 접속했습니다."));
+        GuiSnapshot.save(p, "title_gui.json");
+        assertTrue(allText(p.getOpenInventory().getTopInventory()).contains("전용 입장 메시지"));
     }
 
     @Test
