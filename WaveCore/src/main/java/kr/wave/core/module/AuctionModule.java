@@ -130,6 +130,10 @@ public class AuctionModule extends Module {
             Msg.send(p, TAG + "&c경매에 올릴 아이템을 손에 들어 주세요.");
             return;
         }
+        if (kr.wave.core.Items.isTrophy(hand)) {
+            MailModule.blockTrophy(p, hand.clone(), "등록 불가", "경매에 올릴 수 없습니다.");
+            return;
+        }
         GlobalData g = global();
         long mine = g.auctions.stream().filter(x -> x.seller.equals(p.getUniqueId())).count();
         int max = maxPerPlayer(data(p));

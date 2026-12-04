@@ -81,7 +81,7 @@ public class MailModule extends Module {
      */
     public boolean sendHand(Player p, OfflinePlayer t, String name, Runnable send) {
         if (Items.isTrophy(p.getInventory().getItemInMainHand())) {
-            blockTrophy(p, p.getInventory().getItemInMainHand().clone());
+            blockTrophy(p, p.getInventory().getItemInMainHand().clone(), "전송 불가", "다른 플레이어에게 보낼 수 없습니다.");
             return true;
         }
         long left = SEND_COOLDOWN - (System.currentTimeMillis() - sendAt.getOrDefault(p.getUniqueId(), 0L));
@@ -127,11 +127,11 @@ public class MailModule extends Module {
         return false;
     }
 
-    /** 순위 트로피는 우편 · 선물로 보낼 수 없음 */
-    private void blockTrophy(Player p, ItemStack item) {
-        Gui g = new Gui(3, "&4&l✖ 전송 불가");
-        g.set(4, It.of(org.bukkit.Material.BARRIER).name("&c&l✖ 보낼 수 없는 아이템")
-                .lore("&f순위 트로피는 다른 플레이어에게 보낼 수 없습니다.", "", "&7트로피는 순위를 달성한 주인만의 증표입니다.", "&8우편 · 친구 선물 모두 막혀 있습니다.").build());
+    /** 순위 트로피는 우편 · 친구 선물 · 경매 · 장터 모두 막힘 (막힌 이유를 창으로) */
+    public static void blockTrophy(Player p, ItemStack item, String title, String why) {
+        Gui g = new Gui(3, "&4&l✖ " + title);
+        g.set(4, It.of(org.bukkit.Material.BARRIER).name("&c&l✖ " + title)
+                .lore("&f순위 트로피는 " + why, "", "&7트로피는 순위를 달성한 주인만의 증표입니다.", "&8우편 · 친구 선물 · 경매 · 장터 모두 막혀 있습니다.").build());
         g.set(13, item);
         g.set(22, It.of(org.bukkit.Material.RED_CONCRETE).name("&c&l닫기").build(), e -> p.closeInventory());
         g.fill().open(p);

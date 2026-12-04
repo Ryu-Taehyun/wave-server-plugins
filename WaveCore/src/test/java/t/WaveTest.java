@@ -4482,11 +4482,21 @@ public class WaveTest {
         assertTrue(Items.isTrophy(owner.getInventory().getItemInMainHand()), "손에 그대로");
         GuiSnapshot.save(owner, "trophy_block.json");
         owner.closeInventory();
+        int auctions = plugin.store().global().auctions.size(), market = plugin.store().global().market.size();
+        assertTrue(owner.performCommand("경매 등록 1000"));
+        assertTrue(title(owner).contains("등록 불가"), "경매: " + title(owner));
+        owner.closeInventory();
+        assertTrue(owner.performCommand("판매 1000"));
+        assertTrue(title(owner).contains("등록 불가"), "장터: " + title(owner));
+        assertEquals(auctions, plugin.store().global().auctions.size(), "경매에 안 올라감");
+        assertEquals(market, plugin.store().global().market.size(), "장터에 안 올라감");
+        assertTrue(Items.isTrophy(owner.getInventory().getItemInMainHand()), "손에 그대로");
+        owner.closeInventory();
         owner.getInventory().setItemInMainHand(null);
         // 순위판: 시즌 종료 보상 안내
         assertTrue(other.performCommand("순위 처치"));
         String rw = String.join("\n", other.getOpenInventory().getTopInventory().getItem(6).getItemMeta().lore().stream().map(Msg::plain).toList());
-        assertTrue(rw.contains("1위") && rw.contains("1,000원") && rw.contains("Rose Shadow") && rw.contains("킬의 제왕 트로피"), rw);
+        assertTrue(rw.contains("칭호 - [👑] S1 킬의 제왕 1위") && rw.contains("트로피 - [✦] 킬의 제왕 트로피 · 2~3위") && rw.contains("캐시 - 1,000원") && rw.contains("닉네임 색상 - Rose Shadow"), rw);
         GuiSnapshot.save(other, "ranking_rewards.json");
         assertTrue(other.performCommand("순위 돈"));
         assertFalse(String.join("\n", other.getOpenInventory().getTopInventory().getItem(6).getItemMeta().lore().stream().map(Msg::plain).toList()).contains("Rose Shadow"), "돈 순위에는 없음");

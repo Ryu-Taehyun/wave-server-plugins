@@ -69,6 +69,10 @@ public class MarketModule extends Module {
             Msg.send(p, "&6[Market] &c판매할 아이템을 손에 들어주세요.");
             return;
         }
+        if (Items.isTrophy(hand)) {
+            MailModule.blockTrophy(p, hand.clone(), "등록 불가", "장터에 올릴 수 없습니다.");
+            return;
+        }
         GlobalData g = global();
         GlobalData.Listing li = new GlobalData.Listing();
         li.id = g.nextListingId++;

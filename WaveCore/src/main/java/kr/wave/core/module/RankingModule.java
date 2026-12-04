@@ -612,16 +612,20 @@ public class RankingModule extends Module {
             } catch (NumberFormatException ex) {
                 continue;
             }
+            String range = k.trim().replace("-", "~").replace(" ", "");
+            String season = seasonName(defaultSeason());
+            String cols = titleColors(c, lo);
             out.add("");
-            out.add("&e&l" + k.trim().replace("-", "~") + "위");
-            out.add("&7- &f" + c.titleName + " 트로피 &8· &f순위 칭호");
-            if (r.getLong("money", 0) > 0) out.add("&7- &f" + Msg.num(r.getLong("money")) + "원");
+            out.add("&e&l" + range + "위");
+            out.add("&7칭호 &8- " + joinTag(c, lo, season).replace(" " + lo + "위</gradient>", " " + range + "위</gradient>"));
+            out.add("&7트로피 &8- <b><gradient:" + cols + ">[" + medal(lo) + "] " + c.titleName + " 트로피 · " + range + "위</gradient></b>");
+            if (r.getLong("money", 0) > 0) out.add("&7캐시 &8- &f" + Msg.num(r.getLong("money")) + "원");
             ConfigurationSection keys = r.getConfigurationSection("keys");
             if (keys != null) for (String key : keys.getKeys(false)) {
                 var crate = crates == null ? null : crates.crate(key);
-                out.add("&7- &f" + (crate == null ? key : crate.name()) + " &7x" + keys.getInt(key));
+                out.add("&7상자 키 &8- &f" + (crate == null ? key : crate.name()) + " &7x" + keys.getInt(key));
             }
-            if (c == Cat.KILLS && lo <= 3) out.add("&7- &f닉네임 색상 <b>" + ROSE_SHADOW + "Rose Shadow</gradient></b>" + (k.contains("-") && Integer.parseInt(k.split("-")[1].trim()) > 3 ? " &8(3위까지)" : ""));
+            if (c == Cat.KILLS && lo <= 3) out.add("&7닉네임 색상 &8- <b>" + ROSE_SHADOW + "Rose Shadow</gradient></b>" + (k.contains("-") && Integer.parseInt(k.split("-")[1].trim()) > 3 ? " &8(3위까지)" : ""));
         }
         out.add("");
         out.add("&8보상은 시즌이 끝나면 우편함으로 옵니다.");
