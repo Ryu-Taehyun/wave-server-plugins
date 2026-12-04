@@ -4013,12 +4013,12 @@ public class WaveTest {
             if (Msg.name(it).contains("Supreme")) assertFalse(sp, "랭크 칭호는 특수 기능 없음");
         }
         assertEquals(2, special, "OVER LORD · 순위 1위 칭호 (5위 칭호는 없음)");
-        // 칭호 없음 / 일반 칭호: 기본 줄 ( - )
+        // 칭호 없음 / 일반 칭호: 기본 줄 ([+] 닉네임, 퇴장 메시지와 같은 모양)
         String none = joinLine(lord);
-        assertTrue(none.contains(" - Lord2 님이 접속했습니다.") && !none.contains(" | "), none);
+        assertTrue(none.contains("[+] Lord2 님이 접속했습니다.") && !none.contains(" | "), none);
         d.activeTitle = "supreme";
         String sup = joinLine(lord);
-        assertTrue(sup.contains(" - Lord2 님이 접속했습니다.") && !sup.contains("OVER LORD") && !sup.contains("제왕"), sup);
+        assertTrue(sup.contains("[+] Lord2 님이 접속했습니다.") && !sup.contains("OVER LORD") && !sup.contains("제왕"), sup);
         // OVER LORD 칭호
         d.activeTitle = "overlord";
         String lo = joinLine(lord);
@@ -4030,11 +4030,11 @@ public class WaveTest {
         // 4~10위 순위 칭호는 기본 줄
         d.activeTitle = rk5;
         String r5 = joinLine(lord);
-        assertTrue(r5.contains(" - Lord2 님이 접속했습니다.") && !r5.contains(" | "), r5);
+        assertTrue(r5.contains("[+] Lord2 님이 접속했습니다.") && !r5.contains(" | "), r5);
         d.activeTitle = rk;
         // 가지지 않은 칭호 키면 기본
         d.titles.remove(rk);
-        assertTrue(joinLine(lord).contains(" - Lord2 님이 접속했습니다."));
+        assertTrue(joinLine(lord).contains("[+] Lord2 님이 접속했습니다."));
         // 예전 ★7 (입장 메시지) 를 받은 사람은 불러올 때 OVER LORD 칭호가 생김
         var y = new org.bukkit.configuration.file.YamlConfiguration();
         y.set("overlord-claimed", java.util.List.of(7));
@@ -4174,7 +4174,7 @@ public class WaveTest {
         String bt = String.join("", boldTexts);
         assertTrue(bt.contains("부의") && !bt.contains("NAMEX") && !bt.contains("접속"), "굵은 글자: " + bt);
         String join7 = joinLine(ps.get(5));
-        assertTrue(join7.contains(" - R6 님이 접속했습니다.") && !join7.contains("7위"), "4~10위 칭호는 특수 기능 없음 (기본 줄): " + join7);
+        assertTrue(join7.contains("[+] R6 님이 접속했습니다.") && !join7.contains("7위"), "4~10위 칭호는 특수 기능 없음 (기본 줄): " + join7);
         plugin.store().get(ps.get(11)).activeTitle = null;   // 아래에서 칭호 창으로 다시 달아 봄
         plugin.store().get(ps.get(5)).activeTitle = null;
         // 보상: 미리보기 -> 확인

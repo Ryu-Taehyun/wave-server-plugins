@@ -114,8 +114,6 @@ public abstract class Module implements Listener {
         return title + " <dark_gray>|</dark_gray> " + name + " " + tail;
     }
 
-    public static final String TAIL_PLAIN = "&f님이 접속했습니다.";
-
     public static final String GRADIENT_GOLD = "<gradient:#FFF176:#FFB732>";   // 크라운 표식과 같은 색
     public static final String GLACIER = "<gradient:#39C7FF:#C2FFF5>";
 

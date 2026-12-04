@@ -207,7 +207,7 @@ public class CoreModule extends Module {
         boolean first = !p.hasPlayedBefore();
         long away = d.lastSeen > 0 ? System.currentTimeMillis() - d.lastSeen : 0;
 
-        e.joinMessage(Msg.c(titledName(p, d) + " " + TAIL_PLAIN));
+        e.joinMessage(Msg.c("&8[&a+&8] " + teamPart + nickName(d.nickColor, p.getName(), "&f") + "&f 님이 접속했습니다."));   // 퇴장 메시지와 같은 모양 (특수 칭호는 각 모듈이 바꿔 씀)
 
         if (first) firstJoin(p, d, e);
 
