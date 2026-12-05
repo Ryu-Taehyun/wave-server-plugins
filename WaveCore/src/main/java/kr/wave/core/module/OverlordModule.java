@@ -109,7 +109,7 @@ public class OverlordModule extends Module {
             if (!gained) continue;
             kr.wave.core.util.Fanfare.tell(p, "#FFF176:#FFB732", "👑 OVER LORD", "&f휘장 &e" + have + "&f개 획득",
                     "&f오버 로드 휘장을 획득했습니다! &7(보유 <gradient:#FFF176:#FFB732>" + "★".repeat(have) + "</gradient>&8" + "★".repeat(10 - have) + "&7)",
-                    "&e★" + have + " 보상 &f" + STARS[have - 1].name() + " &f" + Msg.josa(STARS[have - 1].name(), "을/를") + " 받을 수 있습니다.",
+                    "&e★" + have + " 보상 &f" + STARS[have - 1].name() + Msg.josa(STARS[have - 1].name(), "을/를") + " 받을 수 있습니다.",
                     "&7/오버로드 에서 수령하세요.");
         }
     }
