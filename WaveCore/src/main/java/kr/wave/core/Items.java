@@ -215,7 +215,7 @@ public final class Items {
 
     public static ItemStack newbiePass() {
         return It.of(Material.PAPER).ench(Enchantment.FORTUNE, 10).name("&a&l[💡 NEWBIE] 뉴비 헬퍼 패스")
-                .lore("%nl%&7사용 시 &a뉴비 보호 월드&7에 입장할 수 있으며, 경험치 휙득량이 &a1.5배&7 상승합니다.").build();
+                .lore("%nl%&7사용 시 &a뉴비 보호 월드&7에 입장할 수 있으며, 경험치 획득량이 &a1.5배&7 상승합니다.").build();
     }
 
     public static ItemStack crownMark() {
@@ -598,7 +598,7 @@ public final class Items {
     public static ItemStack natureBoots() {
         return It.of(Material.DIAMOND_BOOTS).unbreakable().ench(Enchantment.PROTECTION, 5).ench(Enchantment.FEATHER_FALLING, 5).ench(Enchantment.DEPTH_STRIDER, 5)
                 .name("<gradient:#F5E400:#95FFBE><italic:false><b>[Natural]</b><b> [Lv.✦</b><b>] 대자연의 황혼</b></gradient>")
-                .lore("%nl%&7등급 : <gradient:#F5E400:#95FFBE><italic:false><b>The Echoe</b><b>s o</b><b>f Nature</b></gradient>%nl%&7스페셜 테마 뽑기에서만 휙득할 수 있는 아이템입니다.%nl%%nl%<gradient:#F5E400:#95FFBE><italic:false><b>[드루이드의 축복]</b></gradient>%nl%&e&l>> &7방어구가 &f부서지지 않습니다%nl%&e&l>> &7장착 시 <color:#95FFBE>신속 I</color>&7이 부여됩니다%nl%&e&l>> &7장착 시 &e배고픔이 감소하지 않습니다%nl%&e&l>> &7숲 바이옴에 있을 시 <color:#95FFBE>재생 II</color>&7를 부여받습니다" + SEASON_KEEP).build();
+                .lore("%nl%&7등급 : <gradient:#F5E400:#95FFBE><italic:false><b>The Echoe</b><b>s o</b><b>f Nature</b></gradient>%nl%&7스페셜 테마 뽑기에서만 획득할 수 있는 아이템입니다.%nl%%nl%<gradient:#F5E400:#95FFBE><italic:false><b>[드루이드의 축복]</b></gradient>%nl%&e&l>> &7방어구가 &f부서지지 않습니다%nl%&e&l>> &7장착 시 <color:#95FFBE>신속 I</color>&7이 부여됩니다%nl%&e&l>> &7장착 시 &e배고픔이 감소하지 않습니다%nl%&e&l>> &7숲 바이옴에 있을 시 <color:#95FFBE>재생 II</color>&7를 부여받습니다" + SEASON_KEEP).build();
     }
 
     public static ItemStack ruinerScythe() {
@@ -631,7 +631,7 @@ public final class Items {
                 .lore("%nl%&7등급 : &dEpic%nl%%nl%<gradient:#C2D93F:#AFEEF8><italic:false><b>[Lv.Light</b><b>nin</b><b>g 특성]</b></gradient>%nl%&8&l>> &7타격 시 일정 확률로 &e번개&7를 소환합니다 &c(고정 피해 2칸)").build();
     }
 
-    private static final String CHAOS_HEAD = "%nl%&7등급 : <gradient:#1F1F1F:#BCBCBC><italic:false><b>Catastrop</b><b>he</b></gradient><gradient:#BCBCBC:#727272><italic:false><b> </b><b>of Chaos</b></gradient>%nl%&7스페셜 테마 상자에서만 휙득할 수 있는 아이템입니다.%nl%%nl%<gradient:#1F1F1F:#BCBCBC><italic:false><b>[다크니스의 재앙</b><b>]</b></gradient>%nl%";
+    private static final String CHAOS_HEAD = "%nl%&7등급 : <gradient:#1F1F1F:#BCBCBC><italic:false><b>Catastrop</b><b>he</b></gradient><gradient:#BCBCBC:#727272><italic:false><b> </b><b>of Chaos</b></gradient>%nl%&7스페셜 테마 상자에서만 획득할 수 있는 아이템입니다.%nl%%nl%<gradient:#1F1F1F:#BCBCBC><italic:false><b>[다크니스의 재앙</b><b>]</b></gradient>%nl%";
 
     /** 다크니스 웨이브 (혼돈의 아포칼립스 세트 스킬 아이템, 초승달의 서약과 같은 형태) */
     public static ItemStack darknessWave() {
@@ -655,11 +655,11 @@ public final class Items {
     public static ItemStack chaosApocalypse() {
         return It.of(Material.NETHERITE_HOE).unbreakable().ench(Enchantment.INFINITY, 1)
                 .name("<gradient:#1F1F1F:#BCBCBC:#727272><italic:false><b>[Chaos] [</b><b>Lv.</b><b>✦] 혼돈의 아포칼립스</b></gradient>")
-                .lore("%nl%&7등급 : <gradient:#1F1F1F:#BCBCBC><italic:false><b>Catastrop</b><b>he</b></gradient><gradient:#BCBCBC:#727272><italic:false><b> </b><b>of Chaos</b></gradient>%nl%&7스페셜 테마 상자에서만 휙득할 수 있는 아이템입니다.%nl%%nl%<gradient:#1F1F1F:#BCBCBC><italic:false><b>[다크니스의 재앙</b><b>]</b></gradient>%nl%&8&l>> &7무기 기본 데미지가 &c6.5&7로 고정됩니다%nl%&8&l>> &7타격 시 <color:#D6D6D6>구속 II</color>&7를 부여합니다%nl%&8&l>> &7타격 시 일정 확률로 &c적의 체력을 절반&7으로 만듭니다%nl%&8&l>> &7우클릭 시 주변 &f5칸&7의 적에게 &c피해 2칸&7 + <color:#D6D6D6>위더 II</color>&7 3초, 밀쳐냅니다 &8(쿨타임 45초)" + SEASON_KEEP).build();
+                .lore("%nl%&7등급 : <gradient:#1F1F1F:#BCBCBC><italic:false><b>Catastrop</b><b>he</b></gradient><gradient:#BCBCBC:#727272><italic:false><b> </b><b>of Chaos</b></gradient>%nl%&7스페셜 테마 상자에서만 획득할 수 있는 아이템입니다.%nl%%nl%<gradient:#1F1F1F:#BCBCBC><italic:false><b>[다크니스의 재앙</b><b>]</b></gradient>%nl%&8&l>> &7무기 기본 데미지가 &c6.5&7로 고정됩니다%nl%&8&l>> &7타격 시 <color:#D6D6D6>구속 II</color>&7를 부여합니다%nl%&8&l>> &7타격 시 일정 확률로 &c적의 체력을 절반&7으로 만듭니다%nl%&8&l>> &7우클릭 시 주변 &f5칸&7의 적에게 &c피해 2칸&7 + <color:#D6D6D6>위더 II</color>&7 3초, 밀쳐냅니다 &8(쿨타임 45초)" + SEASON_KEEP).build();
     }
 
     public static final String CLAYMORE_SD_NAME = "&6&l[&a&l⚡&6&l] <gradient:#FFF200:#F6E47C:#FFFCD4><italic:false><b>[Lv.</b><obf><b>sd</b></obf><b>] 천</b><b>공의 </b><b>심판자 클레이모어</b></gradient>";
-    public static final String CLAYMORE_SD_LORE = "%nl%&7등급 : <gradient:#FFF200:#F6E47C:#FFFCD4><italic:false><b>Arbiter o</b><b>f H</b><b>eaven</b></gradient>%nl%&7S4 시즌에서만 휙득할수 있으며, 시즌이 지나도 아이템이 사라지지 않습니다.%nl%%nl%<gradient:#FFF200:#F6E47C:#FFFCD4><italic:false><b>[심판자의</b><obf><b> </b></obf><b>권한]</b></gradient>%nl%&e&l>> &7무기 소지 시 <color:#FFE94D>이동 속도</color> 증가%nl%&e&l>> &7무기 소지 시 &a최대 체력 3칸 증가%nl%&e&l>> &7플레이어 타격 시 &c강력한 방어구 무시 피해&7를 입힙니다%nl%%nl%&c&l드롭 방지가 적용되며, 사망해도 아이템이 드롭되지 않습니다.";
+    public static final String CLAYMORE_SD_LORE = "%nl%&7등급 : <gradient:#FFF200:#F6E47C:#FFFCD4><italic:false><b>Arbiter o</b><b>f H</b><b>eaven</b></gradient>%nl%&7S4 시즌에서만 획득할 수 있으며, 시즌이 지나도 아이템이 사라지지 않습니다.%nl%%nl%<gradient:#FFF200:#F6E47C:#FFFCD4><italic:false><b>[심판자의</b><obf><b> </b></obf><b>권한]</b></gradient>%nl%&e&l>> &7무기 소지 시 <color:#FFE94D>이동 속도</color> 증가%nl%&e&l>> &7무기 소지 시 &a최대 체력 3칸 증가%nl%&e&l>> &7플레이어 타격 시 &c강력한 방어구 무시 피해&7를 입힙니다%nl%%nl%&c&l드롭 방지가 적용되며, 사망해도 아이템이 드롭되지 않습니다.";
 
     /** 파동의 지팡이 (예전 이름 반발의 막대): 타격 시 크게 밀쳐냄. extraLore: 상점 가격 등 */
     public static ItemStack repelStick(String... extraLore) {
@@ -695,7 +695,7 @@ public final class Items {
     }
 
     public static final String FROST_NAME = "<gradient:#39C7FF:#D2FFF8:#00FFFF><italic:false><b>[❆] [Lv.</b><obf><b>D</b></obf><obf><b>D</b></obf><b>] </b><b>프로스트 그레이브</b></gradient>";
-    public static final String FROST_LORE = "%nl%&7등급 : <gradient:#39C7FF:#C2FFF5:#F5DAF8><italic:false><b>Glacier S</b><b>tor</b><b>m</b></gradient>%nl%&7S6 시즌에서만 휙득할수 있으며, 시즌이 지나도 아이템이 사라지지 않습니다.%nl%%nl%<gradient:#39C7FF:#C2FFF5><italic:false><b>[아이스 블래스트</b><b>]</b></gradient>%nl%<color:#39C7FF><b>>></b><gray> 무기 소지 시 <green>최대 체력 4칸 증가</green></gray></color>%nl%<color:#39C7FF><b>>></b><gray> 무기 소지 시 <yellow>받는 데미지 감소</yellow> <dark_gray>(0.8x)</dark_gray></gray>%nl%<color:#39C7FF><b>>></b><gray> 타격 시 <color:#6FD6FF>구속 II</color>, <color:#6FD6FF>나약함 I</color>를 부여합니다</gray></color>%nl%<color:#39C7FF><b>>></b><gray> 엔티티 타격 시 일정 확률로 <red>즉시 처치</red> 발동</gray></color>%nl%%nl%&c&l드롭 방지가 적용되며, 사망해도 아이템이 드롭되지 않습니다.";
+    public static final String FROST_LORE = "%nl%&7등급 : <gradient:#39C7FF:#C2FFF5:#F5DAF8><italic:false><b>Glacier S</b><b>tor</b><b>m</b></gradient>%nl%&7S6 시즌에서만 획득할 수 있으며, 시즌이 지나도 아이템이 사라지지 않습니다.%nl%%nl%<gradient:#39C7FF:#C2FFF5><italic:false><b>[아이스 블래스트</b><b>]</b></gradient>%nl%<color:#39C7FF><b>>></b><gray> 무기 소지 시 <green>최대 체력 4칸 증가</green></gray></color>%nl%<color:#39C7FF><b>>></b><gray> 무기 소지 시 <yellow>받는 데미지 감소</yellow> <dark_gray>(0.8x)</dark_gray></gray>%nl%<color:#39C7FF><b>>></b><gray> 타격 시 <color:#6FD6FF>구속 II</color>, <color:#6FD6FF>나약함 I</color>를 부여합니다</gray></color>%nl%<color:#39C7FF><b>>></b><gray> 엔티티 타격 시 일정 확률로 <red>즉시 처치</red> 발동</gray></color>%nl%%nl%&c&l드롭 방지가 적용되며, 사망해도 아이템이 드롭되지 않습니다.";
 
     public static ItemStack frostGrave() {
         return It.of(Material.DIAMOND_SWORD).unbreakable().ench(Enchantment.SHARPNESS, 7).name(FROST_NAME).lore(FROST_LORE).build();
@@ -703,7 +703,7 @@ public final class Items {
 
     /** 초승달의 서약 (예전 The New Characteristic 과 같은 색) */
     public static final String NEW_CHAR_NAME = "<gradient:#1E2586:#C8B0B0><italic:false><b>[🌙] [Lv.</b><obf><b></b></obf><obf><b>DD</b></obf><b>]</b><b> 초승달의</b></gradient><gradient:#FAD4D4:#C8B0B0><italic:false><b> 서약</b></gradient>";
-    public static final String NEW_CHAR_LORE = "%nl%&7등급 : <gradient:#1E2586:#FAD4D4><italic:false><b>INSCRIBE</b></gradient><gradient:#FAD4D4:#FAD4D4><italic:false><b>D</b></gradient>%nl%&7S4 시즌에서만 휙득할수 있으며, 시즌이 지나도 아이템이 사라지지 않습니다.%nl%%nl%<gradient:#1E2586:#00FBFF><italic:false><b>[초승달의 </b><b>각인</b></gradient><gradient:#00FBFF:#00FBFF><italic:false><b>]</b></gradient>%nl%<color:#313798><b>>></b></color> &7우클릭 시 <color:#F49AC1>힘 III</color>&7를 &f20초&7간 부여받습니다 &8(쿨타임 1분 30초)%nl%<color:#313798><b>>></b></color> &7웅크리기 + 우클릭 시 <color:#F49AC1>재생 V</color>&7를 &f6초&7간 부여받습니다 &8(쿨타임 1분 30초)%nl%%nl%&c&l드롭 방지가 적용되며, 사망해도 아이템이 드롭되지 않습니다.";
+    public static final String NEW_CHAR_LORE = "%nl%&7등급 : <gradient:#1E2586:#FAD4D4><italic:false><b>INSCRIBE</b></gradient><gradient:#FAD4D4:#FAD4D4><italic:false><b>D</b></gradient>%nl%&7S4 시즌에서만 획득할 수 있으며, 시즌이 지나도 아이템이 사라지지 않습니다.%nl%%nl%<gradient:#1E2586:#00FBFF><italic:false><b>[초승달의 </b><b>각인</b></gradient><gradient:#00FBFF:#00FBFF><italic:false><b>]</b></gradient>%nl%<color:#313798><b>>></b></color> &7우클릭 시 <color:#F49AC1>힘 III</color>&7를 &f20초&7간 부여받습니다 &8(쿨타임 1분 30초)%nl%<color:#313798><b>>></b></color> &7웅크리기 + 우클릭 시 <color:#F49AC1>재생 V</color>&7를 &f6초&7간 부여받습니다 &8(쿨타임 1분 30초)%nl%%nl%&c&l드롭 방지가 적용되며, 사망해도 아이템이 드롭되지 않습니다.";
 
     public static ItemStack newCharacteristic() {
         return It.of(Material.MUSIC_DISC_5).ench(Enchantment.UNBREAKING, 10).name(NEW_CHAR_NAME).lore(NEW_CHAR_LORE).build();
@@ -755,7 +755,7 @@ public final class Items {
     public static ItemStack claymoreJs() {
         return It.of(Material.GOLDEN_SWORD).unbreakable().ench(Enchantment.CHANNELING, 10)
                 .name("&6&l[&a&l⚡&6&l] &c&l[Lv.&kjs&c&l] &4&l천공의 심판자 클레이모어")
-                .lore("%nl%&c&l-심판의 빛이 머리 위를 스친다.%nl%%nl%&7&lS2 시즌에서만 휙득할수 있으며, 시즌이 지나도 아이템이 사라지지 않습니다.%nl%%nl%&a&l&6&l[심판자의 권한]%nl%&a&l- &7무기 장착 시 <color:#FFE94D>이동 속도</color> 증가%nl%&a&l- &7플레이어 타격 시 &c강력한 고정 피해&7를 입힙니다%nl%&a&l- &7최대 체력 &a3칸 증가%nl%%nl%&c&l드롭 방지가 적용되며, 사망해도 아이템이 드롭되지 않습니다.").build();
+                .lore("%nl%&c&l-심판의 빛이 머리 위를 스친다.%nl%%nl%&7&lS2 시즌에서만 획득할 수 있으며, 시즌이 지나도 아이템이 사라지지 않습니다.%nl%%nl%&a&l&6&l[심판자의 권한]%nl%&a&l- &7무기 장착 시 <color:#FFE94D>이동 속도</color> 증가%nl%&a&l- &7플레이어 타격 시 &c강력한 고정 피해&7를 입힙니다%nl%&a&l- &7최대 체력 &a3칸 증가%nl%%nl%&c&l드롭 방지가 적용되며, 사망해도 아이템이 드롭되지 않습니다.").build();
     }
 
     public static ItemStack preorderTicket() {
@@ -788,14 +788,14 @@ public final class Items {
 
     public static ItemStack[] titleBooks() {
         return new ItemStack[]{
-                It.of(Material.BOOK).name("&7[칭호] " + kr.wave.core.module.RankModule.title("ace")).lore("&7휙득 방법 : 랭크 " + kr.wave.core.module.RankModule.title("ace") + " &7를 달성하기%nl%%nl%&7우클릭 시 적용됩니다").build(),
-                It.of(Material.BOOK).name("&7[칭호] " + kr.wave.core.module.RankModule.title("supreme")).lore("&7휙득 방법 : 랭크 " + kr.wave.core.module.RankModule.title("supreme") + " &7을 달성하기%nl%%nl%&7우클릭 시 적용됩니다").build(),
-                It.of(Material.BOOK).name("&7[칭호] " + kr.wave.core.module.RankModule.title("exceed")).lore("&7휙득 방법 : 랭크 " + kr.wave.core.module.RankModule.title("exceed") + " &7를 달성하기%nl%%nl%&7우클릭 시 적용됩니다").build(),
-                It.of(Material.BOOK).name("&7[칭호] " + kr.wave.core.module.RankModule.title("peerless")).lore("&7휙득 방법 : 랭크 " + kr.wave.core.module.RankModule.title("peerless") + " &7를 달성하기%nl%%nl%&7우클릭 시 적용됩니다").build(),
-                It.of(Material.BOOK).name("&7[칭호] <b><italic:false><gradient:#00E7FF:#FFFFFF><italic:false>[✦] 얼어붙은 제왕</gradient></b>").lore("&7휙득 방법 :%nl%&7Sealed Master Power 컬렉션의 모든 아이템을 수집하세요.%nl%%nl%&7우클릭 시 적용됩니다").build(),
-                It.of(Material.BOOK).name("&7[칭호] <b><italic:false><gradient:#FF0000:#530427><italic:false>[✦] 파멸의 지배자</gradient></b>").lore("&7휙득 방법 :%nl%&7The Ruiner's Grudge 컬렉션의 모든 아이템을 수집하세요.%nl%%nl%&7우클릭 시 적용됩니다").build(),
-                It.of(Material.BOOK).name("&7[칭호] <b><italic:false><color:#C29D9D><b>[✧]</b></color> <gradient:#670B0B:#FD4141><italic:false><b>네더 로드</b></gradient></b>").lore("%nl%&e&lS1 시즌 한정 칭호입니다.%nl%%nl%&7휙득 방법 :%nl%&7스폰의 미스터리 상점에서 교환할 수 있습니다.%nl%%nl%&7우클릭 시 적용됩니다").build(),
-                It.of(Material.BOOK).name("&7[칭호] &e&l[💦] 파수꾼").lore("%nl%&7휙득 방법 :%nl%&77일 연속 출석하기%nl%%nl%&7우클릭 시 적용됩니다").build(),
+                It.of(Material.BOOK).name("&7[칭호] " + kr.wave.core.module.RankModule.title("ace")).lore("&7획득 방법 : 랭크 " + kr.wave.core.module.RankModule.title("ace") + " &7를 달성하기%nl%%nl%&7우클릭 시 적용됩니다").build(),
+                It.of(Material.BOOK).name("&7[칭호] " + kr.wave.core.module.RankModule.title("supreme")).lore("&7획득 방법 : 랭크 " + kr.wave.core.module.RankModule.title("supreme") + " &7을 달성하기%nl%%nl%&7우클릭 시 적용됩니다").build(),
+                It.of(Material.BOOK).name("&7[칭호] " + kr.wave.core.module.RankModule.title("exceed")).lore("&7획득 방법 : 랭크 " + kr.wave.core.module.RankModule.title("exceed") + " &7를 달성하기%nl%%nl%&7우클릭 시 적용됩니다").build(),
+                It.of(Material.BOOK).name("&7[칭호] " + kr.wave.core.module.RankModule.title("peerless")).lore("&7획득 방법 : 랭크 " + kr.wave.core.module.RankModule.title("peerless") + " &7를 달성하기%nl%%nl%&7우클릭 시 적용됩니다").build(),
+                It.of(Material.BOOK).name("&7[칭호] <b><italic:false><gradient:#00E7FF:#FFFFFF><italic:false>[✦] 얼어붙은 제왕</gradient></b>").lore("&7획득 방법 :%nl%&7Sealed Master Power 컬렉션의 모든 아이템을 수집하세요.%nl%%nl%&7우클릭 시 적용됩니다").build(),
+                It.of(Material.BOOK).name("&7[칭호] <b><italic:false><gradient:#FF0000:#530427><italic:false>[✦] 파멸의 지배자</gradient></b>").lore("&7획득 방법 :%nl%&7The Ruiner's Grudge 컬렉션의 모든 아이템을 수집하세요.%nl%%nl%&7우클릭 시 적용됩니다").build(),
+                It.of(Material.BOOK).name("&7[칭호] <b><italic:false><color:#C29D9D><b>[✧]</b></color> <gradient:#670B0B:#FD4141><italic:false><b>네더 로드</b></gradient></b>").lore("%nl%&e&lS1 시즌 한정 칭호입니다.%nl%%nl%&7획득 방법 :%nl%&7스폰의 미스터리 상점에서 교환할 수 있습니다.%nl%%nl%&7우클릭 시 적용됩니다").build(),
+                It.of(Material.BOOK).name("&7[칭호] &e&l[💦] 파수꾼").lore("%nl%&7획득 방법 :%nl%&77일 연속 출석하기%nl%%nl%&7우클릭 시 적용됩니다").build(),
         };
     }
 }

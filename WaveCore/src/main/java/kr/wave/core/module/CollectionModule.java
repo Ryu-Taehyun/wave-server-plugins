@@ -568,7 +568,7 @@ public class CollectionModule extends Module {
         // 서버 종료/리로드: 강화 창을 닫아 올린 칼날을 돌려줌
         for (Player p : Bukkit.getOnlinePlayers()) {
             var top = p.getOpenInventory().getTopInventory();
-            if (top.getHolder() instanceof Gui g && g.get("blade") != null) p.closeInventory();
+            if (top != null && top.getHolder() instanceof Gui g && g.get("blade") != null) p.closeInventory();
         }
     }
 

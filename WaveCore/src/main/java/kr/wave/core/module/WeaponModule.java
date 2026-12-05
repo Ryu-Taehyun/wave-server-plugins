@@ -1026,7 +1026,7 @@ public class WeaponModule extends Module {
         if (n.contains(Items.N_CHAOS)) {
             e.setCancelled(true);   // 괭이로 땅을 갈지 않음
             if (chaosCd.getOrDefault(id, 0L) > now) {
-                Msg.send(p, "&c아직 사용 할 수 없습니다.");
+                Msg.send(p, "&c아직 사용할 수 없습니다.");
                 return;
             }
             chaosCd.put(id, now + (long) (plugin.getConfig().getDouble("weapons.chaos.skill-cooldown-seconds", 45) * 1000));
@@ -1054,7 +1054,7 @@ public class WeaponModule extends Module {
             e.setCancelled(true);
             if (!p.isSneaking()) {
                 if (waveCd1.getOrDefault(id, 0L) > now) {
-                    Msg.send(p, "&c아직 사용 할 수 없습니다.");
+                    Msg.send(p, "&c아직 사용할 수 없습니다.");
                     return;
                 }
                 waveCd1.put(id, now + 60_000);
@@ -1075,7 +1075,7 @@ public class WeaponModule extends Module {
                 Msg.send(p, "&8&l[Chaos] &71번 스킬 &5어둠의 파동&7을 사용했습니다.");
             } else {
                 if (waveCd2.getOrDefault(id, 0L) > now) {
-                    Msg.send(p, "&c아직 사용 할 수 없습니다.");
+                    Msg.send(p, "&c아직 사용할 수 없습니다.");
                     return;
                 }
                 waveCd2.put(id, now + (long) (plugin.getConfig().getDouble("weapons.darkness-wave.veil-cooldown-seconds", 90) * 1000));
@@ -1114,7 +1114,7 @@ public class WeaponModule extends Module {
         } else if (n.contains(Items.N_SEALED_SWORD) && (hand.getType() == Material.DIAMOND_SWORD || hand.getType() == Material.NETHERITE_SWORD)) {
             e.setCancelled(true);
             if (sealedCd.getOrDefault(id, 0L) > now) {
-                Msg.send(p, "&c아직 사용 할 수 없습니다.");
+                Msg.send(p, "&c아직 사용할 수 없습니다.");
                 return;
             }
             sealedCd.put(id, now + (long) (plugin.getConfig().getDouble("weapons.sealed.boost-cooldown-seconds", 40) * 1000));
@@ -1128,7 +1128,7 @@ public class WeaponModule extends Module {
             Msg.send(p, "<gradient:#00DDFF:#FFFFFF><b>[❄ Sealed]</b></gradient> &7혹한의 연쇄를 사용했습니다.");
         } else if (n.contains(Items.N_ETERNAL_CHRONOS)) {
             if (chronosCd.getOrDefault(id, 0L) > now) {
-                Msg.send(p, "&c아직 사용 할 수 없습니다.");
+                Msg.send(p, "&c아직 사용할 수 없습니다.");
                 e.setCancelled(true);
                 return;
             }
@@ -1158,7 +1158,7 @@ public class WeaponModule extends Module {
             }
             if (!p.isSneaking()) {
                 if (newCharCd1.getOrDefault(id, 0L) > now) {
-                    Msg.send(p, "&c아직 사용 할 수 없습니다.");
+                    Msg.send(p, "&c아직 사용할 수 없습니다.");
                     return;
                 }
                 effect(p, PotionEffectType.STRENGTH, 20, 3);
@@ -1173,7 +1173,7 @@ public class WeaponModule extends Module {
                 newCharCd1.put(id, now + 90_000);
             } else {
                 if (newCharCd2.getOrDefault(id, 0L) > now) {
-                    Msg.send(p, "&c아직 사용 할 수 없습니다.");
+                    Msg.send(p, "&c아직 사용할 수 없습니다.");
                     return;
                 }
                 effect(p, PotionEffectType.REGENERATION, 6, 5);
