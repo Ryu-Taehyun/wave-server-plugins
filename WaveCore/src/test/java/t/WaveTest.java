@@ -5871,7 +5871,7 @@ public class WaveTest {
         server.getScheduler().performTicks(1);
         assertEquals(0, b.getVelocity().length(), 1e-9, "일반 막대기");
         a.getInventory().setItemInMainHand(st);
-        Gui g = new Gui(1, "&8반발의 막대");
+        Gui g = new Gui(1, "&8파동의 지팡이");
         g.set(4, st);
         g.open(a);
         GuiSnapshot.save(a, "repel_stick.json");
@@ -5881,5 +5881,29 @@ public class WaveTest {
         server.getPluginManager().callEvent(new org.bukkit.event.player.PlayerJoinEvent(a, net.kyori.adventure.text.Component.empty()));
         server.getScheduler().performTicks(25);
         assertEquals(Items.N_REPEL, Msg.name(a.getInventory().getItem(8)));
+        a.getInventory().setItem(7, It.of(Material.STICK).name("<b><gradient:#FFE5B4:#FFFFFF><italic:false>[Impact] [Lv.↩] 반발의 막대</gradient></b>").build());
+        server.getPluginManager().callEvent(new org.bukkit.event.player.PlayerJoinEvent(a, net.kyori.adventure.text.Component.empty()));
+        server.getScheduler().performTicks(25);
+        assertEquals("[Impact] [Lv.↩] 파동의 지팡이", Msg.name(a.getInventory().getItem(7)));
+        // 상점: 무기 상점(캐시) 45,000 · 유료 캐시 상점 8,000
+        PlayerMock a2 = server.addPlayer("Shopper");
+        server.getScheduler().performTicks(5);
+        PlayerData d = plugin.store().get(a2);
+        d.money = 50_000;
+        d.exMoney = 10_000;
+        assertTrue(a2.performCommand("combatshop"));
+        assertTrue(Msg.name(a2.getOpenInventory().getTopInventory().getItem(15)).contains("파동의 지팡이"));
+        GuiSnapshot.save(a2, "combatshop_staff.json");
+        click(a2, 15, ClickType.LEFT);
+        assertEquals(5_000, d.money);
+        assertTrue(a2.getInventory().containsAtLeast(Items.repelStick(), 1), "캐시로 구매");
+        server.getScheduler().performTicks(2);
+        a2.closeInventory();
+        assertTrue(a2.performCommand("yurocash"));
+        assertTrue(Msg.name(a2.getOpenInventory().getTopInventory().getItem(15)).contains("파동의 지팡이"));
+        GuiSnapshot.save(a2, "paidshop_staff.json");
+        click(a2, 15, ClickType.LEFT);
+        assertEquals(2_000, d.exMoney);
+        assertTrue(a2.getInventory().containsAtLeast(Items.repelStick(), 2), "유료 캐시로 구매");
     }
 }

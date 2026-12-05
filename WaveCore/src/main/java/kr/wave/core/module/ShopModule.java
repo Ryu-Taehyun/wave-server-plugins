@@ -286,6 +286,10 @@ public class ShopModule extends Module {
             if (left(e)) buy(p, 10000, true, () -> It.give(p, Items.timePiecerWind()),
                     "§a[💰] " + Items.TIME_WIND_NAME + "&7를 10,000 유료 캐시에 구매했습니다.");
         });
+        g.set(15, Items.repelStick("", price(8000, true)), e -> {
+            if (left(e)) buy(p, 8000, true, () -> It.give(p, Items.repelStick()),
+                    "§a[💰] " + Items.REPEL_NAME + "&7를 8,000 유료 캐시에 구매했습니다.");
+        });
         ItemStack box1 = global().saved.get("box1");
         if (box1 != null) g.set(14, box1.clone());
         keyOffer(g, p, 19, "combat", 1, 1750, true);
@@ -475,6 +479,10 @@ public class ShopModule extends Module {
         g.set(14, Items.echoBell("", price(50000, false)), e -> {
             if (left(e)) buy(p, 50000, false, () -> It.give(p, Items.echoBell()),
                     "§a[💰] " + Items.BELL_NAME + "&7을 50,000 캐시에 구매했습니다.");
+        });
+        g.set(15, Items.repelStick("", price(45000, false)), e -> {
+            if (left(e)) buy(p, 45000, false, () -> It.give(p, Items.repelStick()),
+                    "§a[💰] " + Items.REPEL_NAME + "&7를 45,000 캐시에 구매했습니다.");
         });
         // 전투 장비 (인챈트 없는 기본 장비)
         simple(g, p, 19, new ItemStack(Material.IRON_AXE), 2500, "§a[💰] &7철 도끼를 2,500 캐시에 구매했습니다.");

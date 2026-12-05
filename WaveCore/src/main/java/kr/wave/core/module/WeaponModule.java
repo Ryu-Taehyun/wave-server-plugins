@@ -100,7 +100,7 @@ public class WeaponModule extends Module {
     private final Map<UUID, Long> claymoreCd = new HashMap<>();
     private final Map<UUID, Long> flashCd = new HashMap<>(), flashFallSafe = new HashMap<>();
     private final Map<UUID, Integer> blockUseTick = new HashMap<>();
-    private final Map<UUID, Long> repelUntil = new HashMap<>();   // 반발의 막대: 대상별 다시 밀릴 수 있는 시각
+    private final Map<UUID, Long> repelUntil = new HashMap<>();   // 파동의 지팡이: 대상별 다시 밀릴 수 있는 시각
     private final Map<UUID, Long> sandStormUntil = new HashMap<>();
     private final Map<UUID, Boolean> lastClaymore = new HashMap<>();
 
@@ -460,7 +460,7 @@ public class WeaponModule extends Module {
         return null;
     }
 
-    /** 반발의 막대: 때리면 크게 밀쳐냄 (같은 대상은 1초에 한 번, 스킬 금지 구역 · 막힌 공격은 제외) */
+    /** 파동의 지팡이: 때리면 크게 밀쳐냄 (같은 대상은 1초에 한 번, 스킬 금지 구역 · 막힌 공격은 제외) */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onRepel(EntityDamageByEntityEvent e) {
         if (probing || !(e.getDamager() instanceof Player p) || !(e.getEntity() instanceof LivingEntity v)) return;
