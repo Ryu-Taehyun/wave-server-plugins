@@ -179,12 +179,8 @@ public class MenuModule extends Module {
         // 2줄: 집 / 콘텐츠
         g.set(19, It.of(Material.RED_BED).name("&e&l집으로 이동").lore("&8집", "&7설정한 집으로 이동합니다.", "&7집이 여러 개면 목록이 표시됩니다.").build(), e -> run(p, "home"));
         g.set(21, It.of(Material.WHITE_BED).name("&f&l현재 위치를 집으로 설정").lore("&8집", "&7지금 서 있는 곳을 집으로 저장합니다.", "&8랭크가 오르면 집 개수가 늘어납니다.", "", "&c이미 설정한 집은 덮어씁니다.").build(), e -> run(p, "sethome"));
-        boolean ace = d.ranks.contains("ace") || p.hasPermission(ADMIN);
-        g.set(23, It.of(ace ? Material.CRYING_OBSIDIAN : Material.OBSIDIAN).name((ace ? "&5&l" : "&7&l") + "미지의 구역으로 이동")
-                .lore("&8집전", "&7집을 사고 지키며 싸우는 PVP 구역입니다.", "", ace ? "&e클릭하여 이동" : "&c" + RankModule.title("ace") + " &c랭크가 필요합니다.").build(), e -> {
-            if (ace) run(p, "미지의구역");
-            else Msg.sound(p, "entity.villager.no", 0.8f, 1f);
-        });
+        g.set(23, It.of(Material.CRYING_OBSIDIAN).name("&5&l미지의 구역으로 이동")
+                .lore("&8집전", "&7집을 사고 지키며 싸우는 PVP 구역입니다.", "", "&e클릭하여 이동").build(), e -> run(p, "미지의구역"));
         boolean newbie = d.newbiePassActive();
         g.set(25, It.of(newbie ? Material.LIME_WOOL : Material.GRAY_WOOL).name((newbie ? "&a&l" : "&7&l") + "뉴비 보호구역")
                 .lore("&8뉴비", "&7뉴비 헬퍼 패스 사용자 전용 구역입니다.", "", newbie ? "&e클릭하여 이동" : "&c뉴비 헬퍼 패스가 필요합니다.").build(), e -> {
@@ -466,8 +462,7 @@ public class MenuModule extends Module {
             g.set(22, o.hide().build(), e -> later(1, () -> ol.open(p)));
         }
         var none = java.util.List.<String>of();
-        g.set(11, It.of(Material.COPPER_INGOT).name("&7[Rank] &aAce").lore(rankLore(d, "ace", RankModule.title("ace"), none,
-                java.util.List.of("&e&l미지의 구역 입장"))).build());
+        g.set(11, It.of(Material.COPPER_INGOT).name("&7[Rank] &aAce").lore(rankLore(d, "ace", RankModule.title("ace"), none, none)).build());
         g.set(12, It.of(Material.IRON_INGOT).name("&b[💎] &7[Rank] &bSupreme").lore(rankLore(d, "supreme", RankModule.title("supreme"),
                 java.util.List.of("&f킬 특수 효과 &7- &bLightning"), none)).build());
         g.set(13, It.of(Material.GOLD_INGOT).name("&6[💎] &7[Rank] &6Exceed").lore(rankLore(d, "exceed", RankModule.title("exceed"),

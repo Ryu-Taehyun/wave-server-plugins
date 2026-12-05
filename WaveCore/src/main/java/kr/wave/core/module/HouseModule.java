@@ -139,7 +139,7 @@ public class HouseModule extends Module {
         g.set(22, It.of(Material.WHITE_BANNER).name("&b&l팀집").lore("&7팀 마스터가 문 위 &f표지판&7을 우클릭해 삽니다.", "",
                 "&7가격 : &e" + Msg.num(TEAM_PAID) + " 유료 캐시 &7또는 &f" + Msg.num(TEAM_CASH) + " 캐시",
                 "&7팀원 &f" + TEAM_MIN + "명 &7이상 · 팀마다 한 채", "&7팀원 모두 철문을 열 수 있습니다.").build());
-        g.set(24, It.of(Material.IRON_DOOR).name("&f&l철문 · 상자").lore("&7안팎 모두 &f주인 · 팀원&7만 열고 닫습니다.", "&7문은 한 짝씩 열립니다.", "",
+        g.set(24, It.of(Material.IRON_DOOR).name("&f&l철문 · 상자").lore("&7안팎 모두 &f주인 · 팀원&7만 열고 닫습니다.", "&72칸 문은 두 짝이 같이 열립니다.", "",
                 "&7집 안 상자도 &f주인 · 팀원&7만 열 수 있습니다.", "&7시즌이 끝나면 상자 아이템은 &e우편함&7으로 오고,", "&7집은 다시 빈 집이 됩니다.",
                 plugin.getConfig().getInt("house.inactive-days", 15) > 0 ? "&c" + plugin.getConfig().getInt("house.inactive-days", 15) + "일&7 넘게 접속하지 않아도 같습니다." : "").build());
         g.set(30, It.of(Material.ELYTRA).name("&c&l금지").lore("&7미지의 구역에서는 &c겉날개&7를 쓸 수 없습니다.").build());
@@ -413,7 +413,7 @@ public class HouseModule extends Module {
         }
         if (b.getType() != Material.IRON_DOOR || !(b.getBlockData() instanceof Door d)) return;
         Block lower = d.getHalf() == Bisected.Half.TOP ? b.getRelative(BlockFace.DOWN) : b;
-        // 2칸 문: 표지판은 한쪽 위에만 있어서 옆의 같은 방향 철문 위까지 찾음 (열리는 건 누른 한 짝만)
+        // 2칸 문: 표지판은 한쪽 위에만 있어서 옆의 같은 방향 철문 위까지 찾음
         List<Block> leaves = new ArrayList<>(List.of(lower));
         for (BlockFace f : SIDES) {
             Block n = lower.getRelative(f);
@@ -433,7 +433,11 @@ public class HouseModule extends Module {
                     Gui.denySound(p);
                     return;
                 }
-                toggle(List.of(lower), !((Door) lower.getBlockData()).isOpen());
+                // 2칸 문: 경첩이 반대인 옆 짝까지 같이 (옆집 문이 붙어 있어도 경첩이 같으면 안 열림)
+                Door ld = (Door) lower.getBlockData();
+                List<Block> pair = new ArrayList<>(List.of(lower));
+                for (Block o : leaves) if (o != lower && ((Door) o.getBlockData()).getHinge() != ld.getHinge()) pair.add(o);
+                toggle(pair, !ld.isOpen());
                 return;
             }
         }

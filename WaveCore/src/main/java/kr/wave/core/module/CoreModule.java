@@ -118,13 +118,7 @@ public class CoreModule extends Module {
         });
         cmd("미지의구역", null, (s, l, a) -> {
             if (!Cmd.isPlayer(s)) return;
-            Player p = (Player) s;
-            if (!data(p).ranks.contains("ace") && !p.hasPermission(ADMIN)) {
-                Msg.send(p, "&c[🌍] 미지의 구역은 " + RankModule.title("ace") + " &c랭크부터 입장할 수 있습니다.");
-                Msg.sound(p, "block.note_block.bass", 1, 1);
-                return;
-            }
-            startTeleport(p, "미지의 구역", "unknown");
+            startTeleport((Player) s, "미지의 구역", "unknown");   // 랭크 제한 없음
         }, "unknownzone");
         cmd("title", ADMIN, this::titleCmd);
         cmd("serverban", ADMIN, this::banCmd);

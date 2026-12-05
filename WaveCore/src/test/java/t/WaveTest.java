@@ -1234,14 +1234,14 @@ public class WaveTest {
         assertEquals(Material.RECOVERY_COMPASS, inv.getItem(16).getType());
         assertEquals(Material.RED_BED, inv.getItem(19).getType());
         assertEquals(Material.WHITE_BED, inv.getItem(21).getType());
-        assertEquals(Material.OBSIDIAN, inv.getItem(23).getType(), "Ace 전: 미지의 구역 잠김");
+        assertEquals(Material.CRYING_OBSIDIAN, inv.getItem(23).getType(), "랭크 없이도 미지의 구역 열림");
         assertTrue(Msg.name(inv.getItem(23)).contains("미지의 구역"));
         assertEquals(Material.GRAY_WOOL, inv.getItem(25).getType(), "뉴비 패스 없음");
         assertEquals(Material.OAK_DOOR, inv.getItem(30).getType());
         assertEquals(Material.BARRIER, inv.getItem(31).getType());
-        // 미지의 구역: Ace 부터, 위치는 /wave setwarp unknown
+        // 미지의 구역: 랭크 제한 없음, 위치는 /wave setwarp unknown
         assertTrue(p.performCommand("미지의구역"));
-        assertTrue(drain(p).contains("랭크부터"));
+        assertFalse(drain(p).contains("랭크부터"));
         plugin.store().get(p).ranks.add("ace");
         org.bukkit.World home = p.getWorld(), zone = server.addSimpleWorld("war");
         plugin.store().global().setWarp("unknown", new org.bukkit.Location(zone, 10.5, 70, -20.5));
