@@ -52,7 +52,7 @@ import java.util.regex.Pattern;
  * 문 위 표지판 첫 줄("개인집 A-1" / "T1 팀집")로 집을 알아봄 (좌표 설정 없음, 스케매틱 그대로)
  * - 빈 집 표지판 우클릭 → 구매: 개인집 30,000 유료 캐시 / 300,000 캐시 (한 사람 한 채),
  *   팀집 40,000 유료 캐시 / 400,000 캐시 (팀 마스터, 팀원 5명 이상, 팀마다 한 채, 팀 소유)
- * - 철문(2칸, 같이 열림): 주인(개인집 최대 2명) · 팀원만 열고 닫음. 안쪽에서는 누구나 열 수 있음 (갇히지 않게)
+ * - 철문(2칸, 같이 열림): 주인(개인집 최대 2명) · 팀원만 열고 닫음 (안팎 모두)
  * - 집 안 상자 · 통: 주인(팀집은 팀원)만 열 수 있음 (WorldGuard 구역 house_a1 · team_1_house 로 판단)
  * - 시즌 초기화: 집 상자 아이템을 셜커 상자로 묶어 주인 우편함으로 보내고, 모든 집을 빈 집으로
  * - 미지의 구역(unknown 워프 월드): 들어오면 안에 있는 사람에게 입장 알림 · 처음이면 안내 창 한 번 · 겉날개 금지
@@ -139,8 +139,7 @@ public class HouseModule extends Module {
         g.set(22, It.of(Material.WHITE_BANNER).name("&b&l팀집").lore("&7팀 마스터가 문 위 &f표지판&7을 우클릭해 삽니다.", "",
                 "&7가격 : &e" + Msg.num(TEAM_PAID) + " 유료 캐시 &7또는 &f" + Msg.num(TEAM_CASH) + " 캐시",
                 "&7팀원 &f" + TEAM_MIN + "명 &7이상 · 팀마다 한 채", "&7팀원 모두 철문을 열 수 있습니다.").build());
-        g.set(24, It.of(Material.IRON_DOOR).name("&f&l철문 · 상자").lore("&7바깥에서는 &f주인 · 팀원&7만 열고 닫습니다.",
-                "&7안쪽에서는 누구나 열 수 있어 갇히지 않습니다.", "&7문은 한 짝씩 열립니다.", "",
+        g.set(24, It.of(Material.IRON_DOOR).name("&f&l철문 · 상자").lore("&7안팎 모두 &f주인 · 팀원&7만 열고 닫습니다.", "&7문은 한 짝씩 열립니다.", "",
                 "&7집 안 상자도 &f주인 · 팀원&7만 열 수 있습니다.", "&7시즌이 끝나면 상자 아이템은 &e우편함&7으로 오고,", "&7집은 다시 빈 집이 됩니다.",
                 plugin.getConfig().getInt("house.inactive-days", 15) > 0 ? "&c" + plugin.getConfig().getInt("house.inactive-days", 15) + "일&7 넘게 접속하지 않아도 같습니다." : "").build());
         g.set(30, It.of(Material.ELYTRA).name("&c&l금지").lore("&7미지의 구역에서는 &c겉날개&7를 쓸 수 없습니다.").build());
@@ -429,9 +428,7 @@ public class HouseModule extends Module {
                 String id = idOf(s);
                 if (id == null) continue;
                 e.setCancelled(true);
-                // 표지판(바깥) 반대편에 서 있으면 안쪽: 누구나 열 수 있음
-                double out = (p.getX() - leaf.getX() - 0.5) * f.getModX() + (p.getZ() - leaf.getZ() - 0.5) * f.getModZ();
-                if (out >= 0 && !isOwner(p, id) && !p.hasPermission(ADMIN)) {
+                if (!isOwner(p, id) && !p.hasPermission(ADMIN)) {   // 안쪽에서도 주인 · 팀원만
                     Msg.actionBar(p, "&c" + label(id) + " &7문은 " + (isTeam(id) ? "팀원" : "주인") + "만 열 수 있습니다.");
                     Gui.denySound(p);
                     return;

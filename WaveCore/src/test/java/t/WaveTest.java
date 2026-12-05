@@ -5705,6 +5705,25 @@ public class WaveTest {
         server.getPluginManager().callEvent(drag);
         assertTrue(drag.isCancelled(), "끌어 넣기");
         a.closeInventory();
+        // 번들: 트로피 → 번들, 번들 → 트로피 모두 막힘, 흙은 됨
+        a.openInventory(server.createInventory(null, 27));
+        v = a.getOpenInventory();
+        v.getTopInventory().setItem(3, new ItemStack(Material.BUNDLE));
+        v.getTopInventory().setItem(4, trophy.clone());
+        a.setItemOnCursor(trophy.clone());
+        var b1 = new InventoryClickEvent(v, InventoryType.SlotType.CONTAINER, 3, ClickType.RIGHT, InventoryAction.PICKUP_ALL);
+        server.getPluginManager().callEvent(b1);
+        assertTrue(b1.isCancelled(), "트로피를 번들에");
+        a.setItemOnCursor(new ItemStack(Material.BUNDLE));
+        var b2 = new InventoryClickEvent(v, InventoryType.SlotType.CONTAINER, 4, ClickType.RIGHT, InventoryAction.PICKUP_ALL);
+        server.getPluginManager().callEvent(b2);
+        assertTrue(b2.isCancelled(), "번들로 트로피를");
+        a.setItemOnCursor(new ItemStack(Material.DIRT));
+        var b3 = new InventoryClickEvent(v, InventoryType.SlotType.CONTAINER, 3, ClickType.RIGHT, InventoryAction.PICKUP_ALL);
+        server.getPluginManager().callEvent(b3);
+        assertFalse(b3.isCancelled(), "흙은 번들에 넣을 수 있음");
+        a.setItemOnCursor(null);
+        a.closeInventory();
         // 트로피가 든 셜커 상자는 우편으로도 못 보냄
         ItemStack box = new ItemStack(Material.SHULKER_BOX);
         var bm = (org.bukkit.inventory.meta.BlockStateMeta) box.getItemMeta();

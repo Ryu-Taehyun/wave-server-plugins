@@ -680,6 +680,23 @@ public class RankingModule extends Module {
         Msg.sound(p, "entity.villager.no", 0.8f, 1f);
     }
 
+    /** 번들: 트로피를 든 채 번들을 클릭하거나, 번들을 든 채 트로피를 클릭하면 들어가므로 둘 다 막음 */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onTrophyIntoBundle(org.bukkit.event.inventory.InventoryClickEvent e) {
+        var cur = e.getCurrentItem();
+        var cursor = e.getCursor();
+        if (!(isBundle(cur) && Items.isTrophy(cursor) || isBundle(cursor) && Items.isTrophy(cur))) return;
+        e.setCancelled(true);
+        if (e.getWhoClicked() instanceof Player p) {
+            Msg.actionBar(p, "&c트로피는 번들에 넣을 수 없습니다.");
+            Msg.sound(p, "entity.villager.no", 0.8f, 1f);
+        }
+    }
+
+    private static boolean isBundle(org.bukkit.inventory.ItemStack it) {
+        return it != null && it.getItemMeta() instanceof org.bukkit.inventory.meta.BundleMeta;
+    }
+
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onTrophyDragIntoBox(org.bukkit.event.inventory.InventoryDragEvent e) {
         var top = e.getView().getTopInventory();
