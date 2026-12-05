@@ -1334,7 +1334,7 @@ public class WeaponModule extends Module {
         return (long) (plugin.getConfig().getDouble("weapons.flash-step.cooldown-seconds", 8) * 1000);
     }
 
-    /** 질풍의 깃: 질주 직후 낙하 피해 없음 */
+    /** 질풍의 깃털: 질주 직후 낙하 피해 없음 */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onFlashFall(org.bukkit.event.entity.EntityDamageEvent e) {
         if (e.getCause() == org.bukkit.event.entity.EntityDamageEvent.DamageCause.FALL && e.getEntity() instanceof Player p
