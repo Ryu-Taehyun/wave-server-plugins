@@ -140,7 +140,7 @@ public class WeaponModule extends Module {
         }, "모두지급", "giveall");
         cmd("랜덤박스지급", ADMIN, (s, l, a) -> give(s, Items.ruinerScythe(), Items.sealedWings(), Items.ruinerPants(), Items.sealedSword(), Items.thunderAxe(), Items.chaosApocalypse(), Items.darknessWave(), Items.chaosHelmet()));
         cmd("epicitems", ADMIN, (s, l, a) -> give(s, Items.vibranium(), Items.quantumMatter(), Items.quantumSword(), Items.auroraBoots(), Items.voidChest(), Items.voidBow(),
-                Items.russellHelmet(), Items.aristotlePickaxe(), Items.chronos(0), Items.natureBoots()));
+                Items.russellHelmet(), Items.aristotlePickaxe(), Items.chronos(0), Items.natureBoots(), Items.flashStep()));
         cmd("chronoss", ADMIN, (s, l, a) -> give(s, Items.chronos(0), Items.chronos(1), Items.chronos(2), Items.chronos(3), Items.chronos(4), Items.chronos(5), Items.chronos(6),
                 Items.timeShard(), Items.ruinerEssence(), Items.frostGrave()));
         String[][] boxes = {{"저장상자1", "box"}, {"저장상자2", "box1"}, {"저장상자3", "final"}, {"저장상자4", "final1"}};
@@ -1078,7 +1078,7 @@ public class WeaponModule extends Module {
             flashCd.put(id, now + flashCooldown());
             flashFallSafe.put(id, now + 1000);
             // 순간이동이 아니라 속도: 벽 · 철문을 뚫지 못하고 앞에서 멈춤
-            org.bukkit.util.Vector dir = p.getLocation().getDirection().normalize().multiply(plugin.getConfig().getDouble("weapons.flash-step.power", 1.6));
+            org.bukkit.util.Vector dir = p.getLocation().getDirection().normalize().multiply(plugin.getConfig().getDouble("weapons.flash-step.power", 1.35));
             dir.setY(Math.min(Math.max(dir.getY(), 0.25), 0.6));   // 살짝 띄워 바닥 마찰을 피하고, 위로 날아오르지는 않게
             p.setVelocity(dir);
             Fx.p(p.getLocation().add(0, 0.5, 0), Particle.CLOUD, 15, 0.3, 0.05);

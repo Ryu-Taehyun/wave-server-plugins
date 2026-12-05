@@ -5804,7 +5804,7 @@ public class WaveTest {
         assertFalse(plugin.module(kr.wave.core.module.WeaponModule.class).skillBlocked(p));
         var use = new org.bukkit.event.player.PlayerInteractEvent(p, org.bukkit.event.block.Action.RIGHT_CLICK_AIR, f, null, org.bukkit.block.BlockFace.UP, org.bukkit.inventory.EquipmentSlot.HAND);
         server.getPluginManager().callEvent(use);
-        assertTrue(p.getVelocity().getZ() > 1 && p.getVelocity().getY() >= 0.25 && p.getVelocity().getY() <= 0.6, "앞으로 대시: " + p.getVelocity());
+        assertTrue(p.getVelocity().getZ() > 1.1 && p.getVelocity().getZ() < 1.4 && p.getVelocity().getY() >= 0.25 && p.getVelocity().getY() <= 0.6, "앞으로 대시: " + p.getVelocity());
         var fall = new org.bukkit.event.entity.EntityDamageEvent(p, org.bukkit.event.entity.EntityDamageEvent.DamageCause.FALL,
                 org.bukkit.damage.DamageSource.builder(org.bukkit.damage.DamageType.FALL).build(), 5);
         server.getPluginManager().callEvent(fall);
@@ -5816,5 +5816,7 @@ public class WaveTest {
         g.set(4, f);
         g.open(p);
         GuiSnapshot.save(p, "flash_step.json");
+        assertTrue(String.join("\n", f.getItemMeta().lore().stream().map(Msg::plain).toList()).contains("등급 : Epic"));
+        assertTrue(Items.seasonKeepIn(new ItemStack[]{f}).isEmpty(), "에픽: 시즌 유지 아님");
     }
 }

@@ -655,7 +655,7 @@ public final class Items {
     public static ItemStack flashStep() {
         return It.of(Material.FEATHER).ench(Enchantment.INFINITY, 1)
                 .name("<gradient:#FFF06B:#FFFFFF><italic:false><b>[⚡] [Lv.✦] 섬광의 발걸음</b></gradient>")
-                .lore("%nl%&7등급 : <gradient:#FFF06B:#FFFFFF><italic:false><b>Flash Step</b></gradient>%nl%%nl%<gradient:#FFF06B:#FFFFFF><italic:false><b>[섬광 대시]</b></gradient>%nl%&e&l>> &7우클릭 시 바라보는 방향으로 &f약 6칸 &7대시합니다%nl%&e&l>> &7대시 후 &f1초 &7동안 낙하 피해를 받지 않습니다%nl%&e&l>> &7쿨타임 &f8초" + SEASON_KEEP).build();
+                .lore("%nl%&7등급 : &dEpic%nl%%nl%<gradient:#FFF06B:#FFFFFF><italic:false><b>[섬광 대시]</b></gradient>%nl%&8&l>> &7우클릭 시 바라보는 방향으로 &f약 5칸 &7대시합니다%nl%&8&l>> &7대시 후 &f1초 &7동안 낙하 피해를 받지 않습니다%nl%&8&l>> &7쿨타임 &f8초").build();
     }
 
     public static ItemStack claymoreSd() {
