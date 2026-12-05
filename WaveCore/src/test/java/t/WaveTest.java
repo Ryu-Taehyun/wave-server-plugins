@@ -5828,5 +5828,6 @@ public class WaveTest {
         server.getPluginManager().callEvent(new org.bukkit.event.player.PlayerJoinEvent(p, net.kyori.adventure.text.Component.empty()));
         server.getScheduler().performTicks(25);
         assertEquals(Items.N_GALE, Msg.name(p.getInventory().getItem(7)), "질풍의 깃 -> 질풍의 깃털");
+        assertTrue(Items.N_GALE.startsWith("[Swift]"));
     }
 }
