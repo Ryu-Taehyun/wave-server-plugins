@@ -98,6 +98,7 @@ public class WeaponModule extends Module {
     private final Map<UUID, Long> newCharCd1 = new HashMap<>();
     private final Map<UUID, Long> newCharCd2 = new HashMap<>();
     private final Map<UUID, Long> claymoreCd = new HashMap<>();
+    private final Map<UUID, Long> flashCd = new HashMap<>(), flashFallSafe = new HashMap<>();
     private final Map<UUID, Long> sandStormUntil = new HashMap<>();
     private final Map<UUID, Boolean> lastClaymore = new HashMap<>();
 
@@ -983,7 +984,7 @@ public class WeaponModule extends Module {
         UUID id = p.getUniqueId();
 
         boolean skillItem = n.contains(Items.N_CHAOS) || n.contains(Items.N_DARK_WAVE) || n.contains(Items.N_SEALED_SWORD)
-                || n.contains(Items.N_ETERNAL_CHRONOS) || Items.isNewChar(n);
+                || n.contains(Items.N_ETERNAL_CHRONOS) || Items.isNewChar(n) || n.contains(Items.N_FLASH_STEP);
         if (skillItem && skillBlocked(p)) {
             e.setCancelled(true);
             // 채팅이 아니라 액션바로 (연타해도 채팅이 밀리지 않게), 소리는 3초에 한 번
@@ -1068,6 +1069,21 @@ public class WeaponModule extends Module {
                 }
                 Msg.send(p, "&8&l[Chaos] &72번 스킬 &5어둠의 장막&7을 사용했습니다.");
             }
+        } else if (n.contains(Items.N_FLASH_STEP)) {
+            e.setCancelled(true);
+            if (flashCd.getOrDefault(id, 0L) > now) {
+                Msg.sound(p, "block.note_block.bass", 0.5f, 0.8f);
+                return;
+            }
+            flashCd.put(id, now + flashCooldown());
+            flashFallSafe.put(id, now + 1000);
+            // 순간이동이 아니라 속도: 벽 · 철문을 뚫지 못하고 앞에서 멈춤
+            org.bukkit.util.Vector dir = p.getLocation().getDirection().normalize().multiply(plugin.getConfig().getDouble("weapons.flash-step.power", 1.6));
+            dir.setY(Math.min(Math.max(dir.getY(), 0.25), 0.6));   // 살짝 띄워 바닥 마찰을 피하고, 위로 날아오르지는 않게
+            p.setVelocity(dir);
+            Fx.p(p.getLocation().add(0, 0.5, 0), Particle.CLOUD, 15, 0.3, 0.05);
+            Fx.p(p.getLocation().add(0, 1, 0), Particle.END_ROD, 10, 0.3, 0.05);
+            Msg.soundAt(p.getLocation(), "item.trident.riptide_1", 0.7f, 1.4f);
         } else if (n.contains(Items.N_SEALED_SWORD) && (hand.getType() == Material.DIAMOND_SWORD || hand.getType() == Material.NETHERITE_SWORD)) {
             e.setCancelled(true);
             if (sealedCd.getOrDefault(id, 0L) > now) {
@@ -1314,6 +1330,17 @@ public class WeaponModule extends Module {
         Msg.soundAt(src.getLocation(), "entity.wither.shoot", 0.4f, 1.6f);
     }
 
+    private long flashCooldown() {
+        return (long) (plugin.getConfig().getDouble("weapons.flash-step.cooldown-seconds", 8) * 1000);
+    }
+
+    /** 섬광의 발걸음: 대시 직후 낙하 피해 없음 */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onFlashFall(org.bukkit.event.entity.EntityDamageEvent e) {
+        if (e.getCause() == org.bukkit.event.entity.EntityDamageEvent.DamageCause.FALL && e.getEntity() instanceof Player p
+                && flashFallSafe.getOrDefault(p.getUniqueId(), 0L) > System.currentTimeMillis()) e.setCancelled(true);
+    }
+
     /* ======================= 재앙의 서막 바지: 죽음 거부 ======================= */
 
     /** 낙하 / 화염 피해 감소 (용암, 불, 불붙음, 마그마 블록, 모닥불 포함) */
@@ -1505,6 +1532,8 @@ public class WeaponModule extends Module {
             } else if (Items.isNewChar(tool)) {
                 bar = skill(p, "<gradient:#1E2586:#C8B0B0><b>🌙 월광의 힘</b></gradient>", newCharCd1, now, 90_000, "&9", "우클릭", 6)
                         + "  &8│  " + skill(p, "<gradient:#FAD4D4:#C8B0B0><b>달빛 치유</b></gradient>", newCharCd2, now, 90_000, "&d", "웅크리기+우클릭", 6);
+            } else if (tool.contains(Items.N_FLASH_STEP)) {
+                bar = skill(p, "<gradient:#FFF06B:#FFFFFF><b>⚡ 섬광 대시</b></gradient>", flashCd, now, flashCooldown(), "&e", "우클릭", 12);
             } else if (tool.contains(Items.N_CLAYMORE_SD)) {
                 bar = skill(p, "<gradient:#FFF200:#FFFCD4><b>⚡ 심판의 빛</b></gradient>", claymoreCd, now,
                         (long) (plugin.getConfig().getDouble("weapons.claymore.judgment-cooldown-seconds", 30) * 1000), "&e", "타격 시 발동", 12);

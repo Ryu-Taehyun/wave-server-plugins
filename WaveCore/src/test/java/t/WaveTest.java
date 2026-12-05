@@ -5787,4 +5787,34 @@ public class WaveTest {
         assertEquals(0, kr.wave.core.module.MenuModule.titleWeight(null));
         assertTrue(kr.wave.core.module.MenuModule.titleWeight("7days") > 0);
     }
+
+    @Test
+    void flashStepDash() {
+        PlayerMock p = server.addPlayer("Dash");
+        server.getScheduler().performTicks(5);
+        p.teleport(new org.bukkit.Location(p.getWorld(), 0, 70, 0, 0, 0));   // 남쪽(+Z) 바라봄
+        ItemStack f = Items.flashStep();
+        assertEquals("섬광의발걸음", Msg.plain(Msg.c(Msg.name(f))).replaceAll("^(\\s*\\[[^\\]]*\\])+\\s*", "").replace(" ", ""));
+        p.getInventory().setItemInMainHand(f);
+        if (plugin.module(kr.wave.core.module.WeaponModule.class).skillBlocked(p)) {   // 스폰 등 스킬 금지 구역에서는 대시 안 됨
+            server.getPluginManager().callEvent(new org.bukkit.event.player.PlayerInteractEvent(p, org.bukkit.event.block.Action.RIGHT_CLICK_AIR, f, null, org.bukkit.block.BlockFace.UP, org.bukkit.inventory.EquipmentSlot.HAND));
+            assertEquals(0, p.getVelocity().length(), 1e-9, "금지 구역");
+            plugin.getConfig().set("skills.block-in-spawn", false);
+        }
+        assertFalse(plugin.module(kr.wave.core.module.WeaponModule.class).skillBlocked(p));
+        var use = new org.bukkit.event.player.PlayerInteractEvent(p, org.bukkit.event.block.Action.RIGHT_CLICK_AIR, f, null, org.bukkit.block.BlockFace.UP, org.bukkit.inventory.EquipmentSlot.HAND);
+        server.getPluginManager().callEvent(use);
+        assertTrue(p.getVelocity().getZ() > 1 && p.getVelocity().getY() >= 0.25 && p.getVelocity().getY() <= 0.6, "앞으로 대시: " + p.getVelocity());
+        var fall = new org.bukkit.event.entity.EntityDamageEvent(p, org.bukkit.event.entity.EntityDamageEvent.DamageCause.FALL,
+                org.bukkit.damage.DamageSource.builder(org.bukkit.damage.DamageType.FALL).build(), 5);
+        server.getPluginManager().callEvent(fall);
+        assertTrue(fall.isCancelled(), "대시 직후 낙하 피해 없음");
+        p.setVelocity(new org.bukkit.util.Vector());
+        server.getPluginManager().callEvent(new org.bukkit.event.player.PlayerInteractEvent(p, org.bukkit.event.block.Action.RIGHT_CLICK_AIR, f, null, org.bukkit.block.BlockFace.UP, org.bukkit.inventory.EquipmentSlot.HAND));
+        assertEquals(0, p.getVelocity().length(), 1e-9, "쿨타임 중");
+        Gui g = new Gui(1, "&8섬광의 발걸음");
+        g.set(4, f);
+        g.open(p);
+        GuiSnapshot.save(p, "flash_step.json");
+    }
 }
