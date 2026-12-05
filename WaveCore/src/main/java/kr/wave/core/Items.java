@@ -120,6 +120,7 @@ public final class Items {
             m.put(N_LEGEND_VOUCHER_OLD, Items::legendVoucher);
             m.put(N_MYTHIC_VOUCHER_OLD, Items::mythicVoucher);
             m.put(N_FLASH_STEP_OLD, Items::galePlume);
+            m.put(N_REPEL_OLD, Items::repelStick);
             for (String old : N_GALE_OLD) m.put(old, Items::galePlume);
             templates = m;
         }
@@ -149,7 +150,8 @@ public final class Items {
     }
     public static final String N_CLAYMORE_SD = "[⚡] [Lv.sd] 천공의 심판자 클레이모어";
     public static final String N_GALE = "[Swift] [Lv.≫] 질풍의 깃털";
-    public static final String N_REPEL = "[Repel] [Lv.↩] 반발의 막대";
+    public static final String N_REPEL = "[Impact] [Lv.↩] 반발의 막대";
+    private static final String N_REPEL_OLD = "[Repel] [Lv.↩] 반발의 막대";
     private static final String[] N_GALE_OLD = {"[Zephyr] [Lv.≫] 질풍의 깃", "[Zephyr] [Lv.≫] 질풍의 깃털"};
     private static final String N_FLASH_STEP_OLD = "[⚡] [Lv.✦] 섬광의 발걸음";
     public static final String N_FROST = "[❆] [Lv.DD] 프로스트 그레이브";
@@ -660,9 +662,9 @@ public final class Items {
     /** 반발의 막대: 타격 시 크게 밀쳐냄 */
     public static ItemStack repelStick() {
         ItemStack it = It.of(Material.STICK)
-                .name("<b><gradient:#FFE5B4:#FFFFFF><italic:false>[Repel] [Lv.↩] 반발의 막대</gradient></b>")
+                .name("<b><gradient:#FFE5B4:#FFFFFF><italic:false>[Impact] [Lv.↩] 반발의 막대</gradient></b>")
                 .lore("%nl%&7등급 : &dEpic%nl%%nl%"
-                        + "<b><gradient:#FFE5B4:#FFFFFF><italic:false>[Lv.Repel 특성]</gradient></b>%nl%"
+                        + "<b><gradient:#FFE5B4:#FFFFFF><italic:false>[Lv.Impact 특성]</gradient></b>%nl%"
                         + "&8&l>> &7타격 시 상대를 &f약 4칸 &7밀쳐냅니다%nl%"
                         + "&8&l>> &7같은 상대는 &f1초&7에 한 번만 밀려납니다").build();
         var m = it.getItemMeta();

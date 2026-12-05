@@ -5875,5 +5875,11 @@ public class WaveTest {
         g.set(4, st);
         g.open(a);
         GuiSnapshot.save(a, "repel_stick.json");
+        assertTrue(Items.N_REPEL.startsWith("[Impact]"));
+        // 예전 이름([Repel]) 아이템도 접속 시 새 이름으로
+        a.getInventory().setItem(8, It.of(Material.STICK).name("<b><gradient:#FFE5B4:#FFFFFF><italic:false>[Repel] [Lv.↩] 반발의 막대</gradient></b>").build());
+        server.getPluginManager().callEvent(new org.bukkit.event.player.PlayerJoinEvent(a, net.kyori.adventure.text.Component.empty()));
+        server.getScheduler().performTicks(25);
+        assertEquals(Items.N_REPEL, Msg.name(a.getInventory().getItem(8)));
     }
 }
