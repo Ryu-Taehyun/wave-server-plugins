@@ -660,11 +660,11 @@ public final class Items {
     public static ItemStack galePlume() {
         ItemStack it = It.of(Material.FEATHER)
                 .name("<b><gradient:#7FF7D2:#B8F2FF:#FFFFFF><italic:false>[Swift] [Lv.≫] 질풍의 깃털</gradient></b>")
-                .lore("%nl%&7등급 : &dEpic%nl%&8&o바람을 밟고 달리던 자가 남긴 깃털%nl%%nl%"
+                .lore("%nl%&7등급 : &dEpic%nl%%nl%"
                         + "<b><gradient:#7FF7D2:#FFFFFF><italic:false>[Lv.Swift 특성]</gradient></b>%nl%"
                         + "&8&l>> &7우클릭 시 바라보는 방향으로 &b약 5칸 &7질주합니다%nl%"
                         + "&8&l>> &7질주 후 &f1초&7 동안 &b낙하 피해&7를 받지 않습니다%nl%"
-                        + "&8&l>> &7벽에 부딪히면 그 자리에서 멈춥니다 &8(쿨타임 8초)").build();
+                        + "&8&l>> &7벽에 부딪히면 그 자리에서 멈춥니다 &8(쿨타임 5초)").build();
         var m = it.getItemMeta();
         m.setEnchantmentGlintOverride(true);
         it.setItemMeta(m);

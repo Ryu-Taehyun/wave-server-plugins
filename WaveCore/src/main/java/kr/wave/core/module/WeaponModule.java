@@ -1331,7 +1331,7 @@ public class WeaponModule extends Module {
     }
 
     private long flashCooldown() {
-        return (long) (plugin.getConfig().getDouble("weapons.flash-step.cooldown-seconds", 8) * 1000);
+        return (long) (plugin.getConfig().getDouble("weapons.flash-step.cooldown-seconds", 5) * 1000);
     }
 
     /** 질풍의 깃털: 질주 직후 낙하 피해 없음 */
