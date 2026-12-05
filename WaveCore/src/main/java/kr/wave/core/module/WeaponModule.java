@@ -140,7 +140,7 @@ public class WeaponModule extends Module {
         }, "모두지급", "giveall");
         cmd("랜덤박스지급", ADMIN, (s, l, a) -> give(s, Items.ruinerScythe(), Items.sealedWings(), Items.ruinerPants(), Items.sealedSword(), Items.thunderAxe(), Items.chaosApocalypse(), Items.darknessWave(), Items.chaosHelmet()));
         cmd("epicitems", ADMIN, (s, l, a) -> give(s, Items.vibranium(), Items.quantumMatter(), Items.quantumSword(), Items.auroraBoots(), Items.voidChest(), Items.voidBow(),
-                Items.russellHelmet(), Items.aristotlePickaxe(), Items.chronos(0), Items.natureBoots(), Items.flashStep()));
+                Items.russellHelmet(), Items.aristotlePickaxe(), Items.chronos(0), Items.natureBoots(), Items.galePlume()));
         cmd("chronoss", ADMIN, (s, l, a) -> give(s, Items.chronos(0), Items.chronos(1), Items.chronos(2), Items.chronos(3), Items.chronos(4), Items.chronos(5), Items.chronos(6),
                 Items.timeShard(), Items.ruinerEssence(), Items.frostGrave()));
         String[][] boxes = {{"저장상자1", "box"}, {"저장상자2", "box1"}, {"저장상자3", "final"}, {"저장상자4", "final1"}};
@@ -984,7 +984,7 @@ public class WeaponModule extends Module {
         UUID id = p.getUniqueId();
 
         boolean skillItem = n.contains(Items.N_CHAOS) || n.contains(Items.N_DARK_WAVE) || n.contains(Items.N_SEALED_SWORD)
-                || n.contains(Items.N_ETERNAL_CHRONOS) || Items.isNewChar(n) || n.contains(Items.N_FLASH_STEP);
+                || n.contains(Items.N_ETERNAL_CHRONOS) || Items.isNewChar(n) || n.contains(Items.N_GALE);
         if (skillItem && skillBlocked(p)) {
             e.setCancelled(true);
             // 채팅이 아니라 액션바로 (연타해도 채팅이 밀리지 않게), 소리는 3초에 한 번
@@ -1069,7 +1069,7 @@ public class WeaponModule extends Module {
                 }
                 Msg.send(p, "&8&l[Chaos] &72번 스킬 &5어둠의 장막&7을 사용했습니다.");
             }
-        } else if (n.contains(Items.N_FLASH_STEP)) {
+        } else if (n.contains(Items.N_GALE)) {
             e.setCancelled(true);
             if (flashCd.getOrDefault(id, 0L) > now) {
                 Msg.sound(p, "block.note_block.bass", 0.5f, 0.8f);
@@ -1334,7 +1334,7 @@ public class WeaponModule extends Module {
         return (long) (plugin.getConfig().getDouble("weapons.flash-step.cooldown-seconds", 8) * 1000);
     }
 
-    /** 섬광의 발걸음: 대시 직후 낙하 피해 없음 */
+    /** 질풍의 깃: 질주 직후 낙하 피해 없음 */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onFlashFall(org.bukkit.event.entity.EntityDamageEvent e) {
         if (e.getCause() == org.bukkit.event.entity.EntityDamageEvent.DamageCause.FALL && e.getEntity() instanceof Player p
@@ -1532,8 +1532,8 @@ public class WeaponModule extends Module {
             } else if (Items.isNewChar(tool)) {
                 bar = skill(p, "<gradient:#1E2586:#C8B0B0><b>🌙 월광의 힘</b></gradient>", newCharCd1, now, 90_000, "&9", "우클릭", 6)
                         + "  &8│  " + skill(p, "<gradient:#FAD4D4:#C8B0B0><b>달빛 치유</b></gradient>", newCharCd2, now, 90_000, "&d", "웅크리기+우클릭", 6);
-            } else if (tool.contains(Items.N_FLASH_STEP)) {
-                bar = skill(p, "<gradient:#FFF06B:#FFFFFF><b>⚡ 섬광 대시</b></gradient>", flashCd, now, flashCooldown(), "&e", "우클릭", 12);
+            } else if (tool.contains(Items.N_GALE)) {
+                bar = skill(p, "<gradient:#7FF7D2:#FFFFFF><b>≫ 질풍 질주</b></gradient>", flashCd, now, flashCooldown(), "&b", "우클릭", 12);
             } else if (tool.contains(Items.N_CLAYMORE_SD)) {
                 bar = skill(p, "<gradient:#FFF200:#FFFCD4><b>⚡ 심판의 빛</b></gradient>", claymoreCd, now,
                         (long) (plugin.getConfig().getDouble("weapons.claymore.judgment-cooldown-seconds", 30) * 1000), "&e", "타격 시 발동", 12);

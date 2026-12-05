@@ -119,6 +119,7 @@ public final class Items {
             m.put(N_NEW_CHAR_OLD3, Items::newCharacteristic);
             m.put(N_LEGEND_VOUCHER_OLD, Items::legendVoucher);
             m.put(N_MYTHIC_VOUCHER_OLD, Items::mythicVoucher);
+            m.put(N_FLASH_STEP_OLD, Items::galePlume);
             templates = m;
         }
         return templates.get(plain);
@@ -130,7 +131,7 @@ public final class Items {
                 Items::claymoreSd, Items::frostGrave, Items::newCharacteristic, Items::sealedSword, Items::sealedWings,
                 Items::ruinerScythe, Items::ruinerPants, Items::chaosApocalypse, Items::darknessWave, Items::chaosHelmet,
                 Items::voidBow, Items::voidChest, Items::russellHelmet, Items::aristotlePickaxe, Items::quantumSword,
-                Items::auroraBoots, Items::natureBoots, Items::thunderAxe, Items::flashStep,
+                Items::auroraBoots, Items::natureBoots, Items::thunderAxe, Items::galePlume,
                 Items::claymoreJs, Items::emberBrand, Items::umbralChain, Items::echoBell, Items::timePiecerWind,
                 () -> melon(1), Items::newbiePass, Items::legendVoucher, Items::mythicVoucher, Items::altarTicket,
                 Items::timeShard, Items::quantumMatter, Items::vibranium, Items::ruinerEssence));
@@ -146,7 +147,8 @@ public final class Items {
         return plainName.contains(N_NEW_CHAR) || plainName.contains(N_NEW_CHAR_OLD) || plainName.contains(N_NEW_CHAR_OLD2) || plainName.contains(N_NEW_CHAR_OLD3);
     }
     public static final String N_CLAYMORE_SD = "[⚡] [Lv.sd] 천공의 심판자 클레이모어";
-    public static final String N_FLASH_STEP = "[⚡] [Lv.✦] 섬광의 발걸음";
+    public static final String N_GALE = "[Zephyr] [Lv.≫] 질풍의 깃";
+    private static final String N_FLASH_STEP_OLD = "[⚡] [Lv.✦] 섬광의 발걸음";
     public static final String N_FROST = "[❆] [Lv.DD] 프로스트 그레이브";
     /** 보조 무기 3종 (한국어 이름). 예전 영어 이름의 아이템도 같은 무기로 인식하고, 쓰는 순간 새 이름으로 바뀜 */
     public static final String N_TIME_WIND = "[✦] 시간을 가르는 바람";
@@ -652,10 +654,19 @@ public final class Items {
     public static final String CLAYMORE_SD_NAME = "&6&l[&a&l⚡&6&l] <gradient:#FFF200:#F6E47C:#FFFCD4><italic:false><b>[Lv.</b><obf><b>sd</b></obf><b>] 천</b><b>공의 </b><b>심판자 클레이모어</b></gradient>";
     public static final String CLAYMORE_SD_LORE = "%nl%&7등급 : <gradient:#FFF200:#F6E47C:#FFFCD4><italic:false><b>Arbiter o</b><b>f H</b><b>eaven</b></gradient>%nl%&7S4 시즌에서만 휙득할수 있으며, 시즌이 지나도 아이템이 사라지지 않습니다.%nl%%nl%<gradient:#FFF200:#F6E47C:#FFFCD4><italic:false><b>[심판자의</b><obf><b> </b></obf><b>권한]</b></gradient>%nl%&e&l>> &7무기 소지 시 <color:#FFE94D>이동 속도</color> 증가%nl%&e&l>> &7무기 소지 시 &a최대 체력 3칸 증가%nl%&e&l>> &7플레이어 타격 시 &c강력한 방어구 무시 피해&7를 입힙니다%nl%%nl%&c&l드롭 방지가 적용되며, 사망해도 아이템이 드롭되지 않습니다.";
 
-    public static ItemStack flashStep() {
-        return It.of(Material.FEATHER).ench(Enchantment.INFINITY, 1)
-                .name("<gradient:#FFF06B:#FFFFFF><italic:false><b>[⚡] [Lv.✦] 섬광의 발걸음</b></gradient>")
-                .lore("%nl%&7등급 : &dEpic%nl%%nl%<gradient:#FFF06B:#FFFFFF><italic:false><b>[섬광 대시]</b></gradient>%nl%&8&l>> &7우클릭 시 바라보는 방향으로 &f약 5칸 &7대시합니다%nl%&8&l>> &7대시 후 &f1초 &7동안 낙하 피해를 받지 않습니다%nl%&8&l>> &7쿨타임 &f8초").build();
+    /** 질풍의 깃: 우클릭 질주 (예전 이름 섬광의 발걸음) */
+    public static ItemStack galePlume() {
+        ItemStack it = It.of(Material.FEATHER)
+                .name("<b><gradient:#7FF7D2:#B8F2FF:#FFFFFF><italic:false>[Zephyr] [Lv.≫] 질풍의 깃</gradient></b>")
+                .lore("%nl%&7등급 : &dEpic%nl%&8&o바람을 밟고 달리던 자가 남긴 깃털%nl%%nl%"
+                        + "<b><gradient:#7FF7D2:#FFFFFF><italic:false>[Lv.Zephyr 특성]</gradient></b>%nl%"
+                        + "&8&l>> &7우클릭 시 바라보는 방향으로 &b약 5칸 &7질주합니다%nl%"
+                        + "&8&l>> &7질주 후 &f1초&7 동안 &b낙하 피해&7를 받지 않습니다%nl%"
+                        + "&8&l>> &7벽에 부딪히면 그 자리에서 멈춥니다 &8(쿨타임 8초)").build();
+        var m = it.getItemMeta();
+        m.setEnchantmentGlintOverride(true);
+        it.setItemMeta(m);
+        return it;
     }
 
     public static ItemStack claymoreSd() {

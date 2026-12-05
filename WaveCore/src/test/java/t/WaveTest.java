@@ -5789,12 +5789,12 @@ public class WaveTest {
     }
 
     @Test
-    void flashStepDash() {
+    void galePlumeDash() {
         PlayerMock p = server.addPlayer("Dash");
         server.getScheduler().performTicks(5);
         p.teleport(new org.bukkit.Location(p.getWorld(), 0, 70, 0, 0, 0));   // 남쪽(+Z) 바라봄
-        ItemStack f = Items.flashStep();
-        assertEquals("섬광의발걸음", Msg.plain(Msg.c(Msg.name(f))).replaceAll("^(\\s*\\[[^\\]]*\\])+\\s*", "").replace(" ", ""));
+        ItemStack f = Items.galePlume();
+        assertEquals("질풍의깃", Msg.plain(Msg.c(Msg.name(f))).replaceAll("^(\\s*\\[[^\\]]*\\])+\\s*", "").replace(" ", ""));
         p.getInventory().setItemInMainHand(f);
         if (plugin.module(kr.wave.core.module.WeaponModule.class).skillBlocked(p)) {   // 스폰 등 스킬 금지 구역에서는 대시 안 됨
             server.getPluginManager().callEvent(new org.bukkit.event.player.PlayerInteractEvent(p, org.bukkit.event.block.Action.RIGHT_CLICK_AIR, f, null, org.bukkit.block.BlockFace.UP, org.bukkit.inventory.EquipmentSlot.HAND));
@@ -5812,11 +5812,17 @@ public class WaveTest {
         p.setVelocity(new org.bukkit.util.Vector());
         server.getPluginManager().callEvent(new org.bukkit.event.player.PlayerInteractEvent(p, org.bukkit.event.block.Action.RIGHT_CLICK_AIR, f, null, org.bukkit.block.BlockFace.UP, org.bukkit.inventory.EquipmentSlot.HAND));
         assertEquals(0, p.getVelocity().length(), 1e-9, "쿨타임 중");
-        Gui g = new Gui(1, "&8섬광의 발걸음");
+        Gui g = new Gui(1, "&8질풍의 깃");
         g.set(4, f);
         g.open(p);
         GuiSnapshot.save(p, "flash_step.json");
         assertTrue(String.join("\n", f.getItemMeta().lore().stream().map(Msg::plain).toList()).contains("등급 : Epic"));
         assertTrue(Items.seasonKeepIn(new ItemStack[]{f}).isEmpty(), "에픽: 시즌 유지 아님");
+        // 예전 이름(섬광의 발걸음) 아이템도 접속 시 새 모습으로 바뀜
+        ItemStack old = It.of(Material.FEATHER).name("<gradient:#FFF06B:#FFFFFF><italic:false><b>[⚡] [Lv.✦] 섬광의 발걸음</b></gradient>").lore("옛 설명").build();
+        p.getInventory().setItem(8, old);
+        server.getPluginManager().callEvent(new org.bukkit.event.player.PlayerJoinEvent(p, net.kyori.adventure.text.Component.empty()));
+        server.getScheduler().performTicks(25);
+        assertTrue(Msg.name(p.getInventory().getItem(8)).contains(Items.N_GALE), Msg.name(p.getInventory().getItem(8)));
     }
 }
