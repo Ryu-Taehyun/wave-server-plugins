@@ -369,8 +369,19 @@ public class WaveTest {
             var ie = new org.bukkit.event.player.PlayerInteractEvent(p, org.bukkit.event.block.Action.RIGHT_CLICK_BLOCK, p.getInventory().getItemInMainHand(), bl, org.bukkit.block.BlockFace.UP, org.bukkit.inventory.EquipmentSlot.HAND);
             server.getPluginManager().callEvent(ie);
             assertEquals(m == Material.STONE, ie.isCancelled(), m + " 스킬 발동 여부");
+            if (m != Material.STONE) {   // 블록을 쓴 직후 따라오는 허공 우클릭도 스킬 아님
+                var air = new org.bukkit.event.player.PlayerInteractEvent(p, org.bukkit.event.block.Action.RIGHT_CLICK_AIR, p.getInventory().getItemInMainHand(), null, org.bukkit.block.BlockFace.UP, org.bukkit.inventory.EquipmentSlot.HAND);
+                server.getPluginManager().callEvent(air);
+                assertNotEquals(org.bukkit.event.Event.Result.DENY, air.useItemInHand(), m + " 뒤 허공 우클릭");   // 허공 클릭은 isCancelled 가 원래 true
+            }
         }
         bl.setType(Material.AIR);
+        server.getScheduler().performTicks(3);
+        if (p.isDead()) p.respawn();   // 앞의 효과로 죽었을 수 있음
+        p.getInventory().setItemInMainHand(Items.chaosApocalypse());
+        var later = new org.bukkit.event.player.PlayerInteractEvent(p, org.bukkit.event.block.Action.RIGHT_CLICK_AIR, p.getInventory().getItemInMainHand(), null, org.bukkit.block.BlockFace.UP, org.bukkit.inventory.EquipmentSlot.HAND);
+        server.getPluginManager().callEvent(later);
+        assertEquals(org.bukkit.event.Event.Result.DENY, later.useItemInHand(), "조금 뒤 허공 우클릭은 스킬 (쿨타임 안내)");
         p.setSneaking(true);
         server.getPluginManager().callEvent(new org.bukkit.event.player.PlayerInteractEvent(p, org.bukkit.event.block.Action.RIGHT_CLICK_AIR, Items.newCharacteristic(), null, org.bukkit.block.BlockFace.UP, org.bukkit.inventory.EquipmentSlot.HAND));
         // 애니메이션(회오리 15초 등)과 1초 오라가 끝까지 돌아가도 오류 없음

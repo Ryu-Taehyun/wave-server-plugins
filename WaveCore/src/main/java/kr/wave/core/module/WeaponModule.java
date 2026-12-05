@@ -99,6 +99,7 @@ public class WeaponModule extends Module {
     private final Map<UUID, Long> newCharCd2 = new HashMap<>();
     private final Map<UUID, Long> claymoreCd = new HashMap<>();
     private final Map<UUID, Long> flashCd = new HashMap<>(), flashFallSafe = new HashMap<>();
+    private final Map<UUID, Integer> blockUseTick = new HashMap<>();
     private final Map<UUID, Long> sandStormUntil = new HashMap<>();
     private final Map<UUID, Boolean> lastClaymore = new HashMap<>();
 
@@ -977,7 +978,13 @@ public class WeaponModule extends Module {
         if (e.getHand() != EquipmentSlot.HAND) return;
         if (e.getAction() != Action.RIGHT_CLICK_AIR && e.getAction() != Action.RIGHT_CLICK_BLOCK) return;
         Player p = e.getPlayer();
-        if (usesBlock(e)) return;   // 문 · 상자 · 레버 등을 누른 것: 스킬 대신 블록 사용 (웅크리면 바닐라처럼 아이템 우선)
+        // 문 · 상자 · 레버 등을 누른 것: 스킬 대신 블록 사용 (웅크리면 바닐라처럼 아이템 우선)
+        if (usesBlock(e)) {
+            blockUseTick.put(p.getUniqueId(), Bukkit.getCurrentTick());
+            return;
+        }
+        // 철문처럼 손으로 안 열리는 블록은 클라이언트가 곧바로 '허공 우클릭'을 한 번 더 보냄: 같은 · 다음 틱이면 무시
+        if (e.getAction() == Action.RIGHT_CLICK_AIR && Bukkit.getCurrentTick() - blockUseTick.getOrDefault(p.getUniqueId(), -100) <= 1) return;
         ItemStack hand = p.getInventory().getItemInMainHand();
         String n = Msg.name(hand);
         long now = System.currentTimeMillis();
