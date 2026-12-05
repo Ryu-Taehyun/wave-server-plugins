@@ -413,11 +413,13 @@ public class HouseModule extends Module {
         }
         if (b.getType() != Material.IRON_DOOR || !(b.getBlockData() instanceof Door d)) return;
         Block lower = d.getHalf() == Bisected.Half.TOP ? b.getRelative(BlockFace.DOWN) : b;
-        // 2칸 문: 표지판은 한쪽 위에만 있어서 옆의 같은 방향 철문 위까지 찾음
+        // 2칸 문: 표지판은 한쪽 위에만 있어서 짝(경첩이 반대인 옆 철문) 위까지 찾음. 경첩이 같은 옆 문은 옆집 문이라 제외
+        if (!(lower.getBlockData() instanceof Door ld)) return;
         List<Block> leaves = new ArrayList<>(List.of(lower));
         for (BlockFace f : SIDES) {
             Block n = lower.getRelative(f);
-            if (n.getBlockData() instanceof Door nd && n.getType() == Material.IRON_DOOR && nd.getHalf() == Bisected.Half.BOTTOM && nd.getFacing() == d.getFacing()) leaves.add(n);
+            if (n.getBlockData() instanceof Door nd && n.getType() == Material.IRON_DOOR && nd.getHalf() == Bisected.Half.BOTTOM
+                    && nd.getFacing() == ld.getFacing() && nd.getHinge() != ld.getHinge()) leaves.add(n);
         }
         for (Block leaf : leaves) {
             Block above = leaf.getRelative(BlockFace.UP, 2);
@@ -433,11 +435,7 @@ public class HouseModule extends Module {
                     Gui.denySound(p);
                     return;
                 }
-                // 2칸 문: 경첩이 반대인 옆 짝까지 같이 (옆집 문이 붙어 있어도 경첩이 같으면 안 열림)
-                Door ld = (Door) lower.getBlockData();
-                List<Block> pair = new ArrayList<>(List.of(lower));
-                for (Block o : leaves) if (o != lower && ((Door) o.getBlockData()).getHinge() != ld.getHinge()) pair.add(o);
-                toggle(pair, !ld.isOpen());
+                toggle(leaves, !ld.isOpen());
                 return;
             }
         }
