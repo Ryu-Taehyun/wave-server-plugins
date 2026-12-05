@@ -96,6 +96,24 @@ public class OverlordModule extends Module {
         return per() - over % per();
     }
 
+    /** 휘장이 늘면 본인에게 알림 (유료 캐시는 여러 곳에서 늘어서 매초 확인). 처음 · 줄었을 때는 알림 없이 맞춤 */
+    @Override
+    public void secondTick() {
+        for (Player p : org.bukkit.Bukkit.getOnlinePlayers()) {
+            PlayerData d = data(p);
+            int have = insignias(d);
+            if (have == d.insigniaSeen) continue;
+            boolean gained = d.insigniaSeen >= 0 && have > d.insigniaSeen;
+            d.insigniaSeen = have;
+            plugin.store().saveAuto(d);
+            if (!gained) continue;
+            kr.wave.core.util.Fanfare.tell(p, "#FFF176:#FFB732", "👑 OVER LORD", "&f휘장 &e" + have + "&f개 획득",
+                    "&f오버 로드 휘장을 획득했습니다! &7(보유 <gradient:#FFF176:#FFB732>" + "★".repeat(have) + "</gradient>&8" + "★".repeat(10 - have) + "&7)",
+                    "&e★" + have + " 보상 &f" + STARS[have - 1].name() + " &f" + Msg.josa(STARS[have - 1].name(), "을/를") + " 받을 수 있습니다.",
+                    "&7/오버로드 에서 수령하세요.");
+        }
+    }
+
     /* ======================= GUI ======================= */
 
     public void open(Player p) {
@@ -156,7 +174,7 @@ public class OverlordModule extends Module {
             case 7 -> {   // OVER LORD 칭호 (특수 기능: 입장 메시지), 받으면 바로 달아 줌
                 d.titles.add("overlord");
                 d.activeTitle = "overlord";
-                plugin.module(CoreModule.class).applyTitle(p, MenuModule.titlePrefix("overlord"));
+                plugin.module(CoreModule.class).applyTitle(p, "overlord", MenuModule.titlePrefix("overlord"));
             }
             case 8 -> {
                 d.crownOwned = true;

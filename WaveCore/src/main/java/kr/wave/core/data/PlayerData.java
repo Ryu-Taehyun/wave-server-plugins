@@ -100,6 +100,8 @@ public class PlayerData {
     public String attendDay = "";
     /** 랭크 주간 우편을 받은 주 (그 주 월요일 날짜) */
     public String rankMailWeek = "";
+    /** 오버 로드 휘장 획득 알림을 보낸 개수 (-1 = 아직 셈 안 함: 처음엔 알림 없이 지금 개수로) */
+    public int insigniaSeen = -1;
     public int attendStreak, attendTotal;
     /** 친구 (서로 수락한 사람) */
     public final Set<UUID> friends = new HashSet<>();
@@ -201,6 +203,7 @@ public class PlayerData {
         muteReason = y.getString("mute-reason", "");
         attendDay = y.getString("attend-day", "");
         rankMailWeek = y.getString("rank-mail-week", y.getString("ultimate-week", ""));
+        insigniaSeen = y.getInt("insignia-seen", -1);
         attendStreak = y.getInt("attend-streak");
         for (String f : y.getStringList("friends")) {
             try {
@@ -282,6 +285,7 @@ public class PlayerData {
         y.set("mute-reason", muteReason);
         y.set("attend-day", attendDay);
         y.set("rank-mail-week", rankMailWeek);
+        y.set("insignia-seen", insigniaSeen);
         y.set("attend-streak", attendStreak);
         y.set("friends", friends.stream().map(UUID::toString).toList());
         y.set("season-report", seasonReport);

@@ -658,6 +658,44 @@ public class RankingModule extends Module {
 
     private final Map<UUID, Long> actionCd = new HashMap<>();
 
+    /** 트로피를 넣을 수 없는 창: 셜커 상자 · 팀 창고 */
+    private boolean noTrophy(org.bukkit.inventory.Inventory top) {
+        if (top.getType() == org.bukkit.event.inventory.InventoryType.SHULKER_BOX) return true;
+        TeamModule tm = plugin.module(TeamModule.class);
+        return tm != null && tm.isStorage(top);
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onTrophyIntoBox(org.bukkit.event.inventory.InventoryClickEvent e) {
+        var top = e.getView().getTopInventory();
+        if (!(e.getWhoClicked() instanceof Player p) || !noTrophy(top) || e.getClickedInventory() == null) return;
+        boolean inTop = e.getClickedInventory().equals(top);
+        boolean moving = inTop && (Items.isTrophy(e.getCursor())
+                || e.getClick() == org.bukkit.event.inventory.ClickType.NUMBER_KEY && Items.isTrophy(p.getInventory().getItem(e.getHotbarButton()))
+                || e.getClick() == org.bukkit.event.inventory.ClickType.SWAP_OFFHAND && Items.isTrophy(p.getInventory().getItemInOffHand()))
+                || !inTop && e.isShiftClick() && Items.isTrophy(e.getCurrentItem());
+        if (!moving) return;
+        e.setCancelled(true);
+        Msg.actionBar(p, "&c트로피는 셜커 상자 · 팀 창고에 넣을 수 없습니다.");
+        Msg.sound(p, "entity.villager.no", 0.8f, 1f);
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onTrophyDragIntoBox(org.bukkit.event.inventory.InventoryDragEvent e) {
+        var top = e.getView().getTopInventory();
+        if (!Items.isTrophy(e.getOldCursor()) || !noTrophy(top)) return;
+        for (int raw : e.getRawSlots()) if (raw < top.getSize()) {
+            e.setCancelled(true);
+            if (e.getWhoClicked() instanceof Player p) Msg.actionBar(p, "&c트로피는 셜커 상자 · 팀 창고에 넣을 수 없습니다.");
+            return;
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onTrophyMove(org.bukkit.event.inventory.InventoryMoveItemEvent e) {
+        if (Items.isTrophy(e.getItem()) && e.getDestination().getType() == org.bukkit.event.inventory.InventoryType.SHULKER_BOX) e.setCancelled(true);   // 호퍼로 셜커 상자에
+    }
+
     @EventHandler(ignoreCancelled = true)
     public void onTrophyHopper(org.bukkit.event.inventory.InventoryPickupItemEvent e) {
         if (Items.isTrophy(e.getItem().getItemStack())) e.setCancelled(true);
@@ -710,7 +748,8 @@ public class RankingModule extends Module {
         if (!d.titles.removeIf(RankingModule::isWeekly) && !wasActive) return;
         if (wasActive) {
             d.activeTitle = null;
-            console("lp user " + p.getName() + " meta clear");
+            CoreModule core = plugin.module(CoreModule.class);
+            if (core != null) core.clearTitle(p);
         }
         plugin.store().save(d);
     }

@@ -1398,13 +1398,16 @@ public class WeaponModule extends Module {
             if (t > 0) plugin.store().saveGlobal();
             // 랭크 · 컬렉션 · 출석 칭호: 이름이나 색이 바뀌었으면 새 접두사로 다시 적용
             String arg = MenuModule.titlePrefix(d.activeTitle);
+            CoreModule core = plugin.module(CoreModule.class);
             if (arg != null && !arg.replaceAll("^\"|\"$", "").equals(String.valueOf(plugin.hooks().prefix(p))))
-                plugin.module(CoreModule.class).applyTitle(p, arg);
+                core.applyTitle(p, d.activeTitle, arg);
             // 순위 · 업적 칭호: 표시 형식이 바뀌었으면 새 형식으로 다시 적용 (예: [👑 S1 ...] -> [👑] S1 ...)
             String text = RankingModule.titleText(d.activeTitle);
             if (text == null) text = AchievementModule.titleText(d.activeTitle);
             if (text != null && !text.equals(String.valueOf(plugin.hooks().prefix(p))))   // 색만 바뀌어도 다시 적용
-                plugin.module(CoreModule.class).applyTitle(p, "\"" + text + "\"");
+                core.applyTitle(p, d.activeTitle, "\"" + text + "\"");
+            // 탭 목록 정렬값: 예전부터 단 칭호에도 넣음 (같은 값이면 LuckPerms 가 덮어씀)
+            console("lp user " + p.getName() + " meta set title-rank " + MenuModule.titleWeight(d.titles.contains(String.valueOf(d.activeTitle)) ? d.activeTitle : null));
             int n = a + b + c + t;
             if (n > 0) Msg.actionBar(p, "&7보유 중인 특수 아이템 &f" + n + "개&7의 이름과 설명이 최신으로 바뀌었습니다.");
         });

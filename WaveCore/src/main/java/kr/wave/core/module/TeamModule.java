@@ -786,6 +786,11 @@ public class TeamModule extends Module {
 
     /* ======================= 팀 창고 (팀원이 같은 창을 공유) ======================= */
 
+    /** 팀 창고 창인지 (트로피를 넣지 못하게) */
+    public boolean isStorage(org.bukkit.inventory.Inventory inv) {
+        return inv.getHolder() instanceof Gui g && openStorage.containsValue(g);
+    }
+
     private void storage(Player p) {
         GlobalData.Team t = global().teamOf(p.getUniqueId());
         if (t == null) {
@@ -799,7 +804,14 @@ public class TeamModule extends Module {
             final Gui gui = g;
             g.onClose(e -> {
                 ItemStack[] c = gui.getInventory().getContents();
-                for (int i = 0; i < 54; i++) t.storage[i] = c[i] == null ? null : c[i].clone();
+                for (int i = 0; i < 54; i++) {
+                    if (Items.containsTrophy(c[i]) && e.getPlayer() instanceof Player cp) {   // 넣기는 클릭에서 막음, 혹시 들어갔으면 닫은 사람에게 돌려줌
+                        It.give(cp, c[i]);
+                        gui.getInventory().setItem(i, null);
+                        c[i] = null;
+                    }
+                    t.storage[i] = c[i] == null ? null : c[i].clone();
+                }
                 plugin.store().saveGlobal();
                 Msg.send(e.getPlayer(), "&a창고에 아이템이 저장되었습니다.");
                 if (gui.getInventory().getViewers().size() <= 1) openStorage.remove(t.id);

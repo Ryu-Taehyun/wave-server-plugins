@@ -505,6 +505,29 @@ public class MenuModule extends Module {
         return null;
     }
 
+    /** 칭호 희귀도: 탭 목록에서 높을수록 위 (LuckPerms meta title-rank, 칭호 없음 = 0) */
+    public static int titleWeight(String key) {
+        if (key == null) return 0;
+        String rank = RankingModule.titleText(key);
+        if (rank != null) {
+            int r = Integer.parseInt(key.substring(key.lastIndexOf('|') + 1));
+            return r <= 3 ? 86 - r : 55;   // 시즌 1위 85 · 2위 84 · 3위 83 · 4~10위 55
+        }
+        if (AchievementModule.titleText(key) != null) return 25;
+        return switch (key) {
+            case "overlord" -> 100;
+            case "ultimate" -> 90;
+            case "nether" -> 65;
+            case "sealed", "destroy", "void", "philosopher", "inscribed", "arbiter", "glacier" -> 60;
+            case "peerless" -> 50;
+            case "exceed" -> 45;
+            case "supreme" -> 40;
+            case "ace" -> 35;
+            case "7days" -> 20;
+            default -> 10;
+        };
+    }
+
     /** 칭호 특수 기능 설명 (순위 1~3위 · OVER LORD · Ultimate 칭호) */
     private static final String JOIN_NOTE = "%nl%%nl%&6특수 기능 &7- 전용 입장 메시지%nl%&7이 칭호를 달고 접속하면 모두에게 특별한 입장 메시지가 보입니다.";
 
@@ -534,10 +557,10 @@ public class MenuModule extends Module {
                 }
                 boolean on = !key.equals(d.activeTitle);
                 if (on) {
-                    plugin.module(CoreModule.class).applyTitle(p, (String) row[4]);
+                    plugin.module(CoreModule.class).applyTitle(p, key, (String) row[4]);
                     d.activeTitle = key;
                 } else {
-                    console("lp user " + p.getName() + " meta clear");
+                    plugin.module(CoreModule.class).clearTitle(p);
                     d.activeTitle = null;
                 }
                 plugin.store().save(d);
@@ -558,10 +581,10 @@ public class MenuModule extends Module {
                     preview(key, text, p), "시즌 순위 TOP 10 보상"), e -> {
                 boolean on = !key.equals(d.activeTitle);
                 if (on) {
-                    plugin.module(CoreModule.class).applyTitle(p, "\"" + text + "\"");
+                    plugin.module(CoreModule.class).applyTitle(p, key, "\"" + text + "\"");
                     d.activeTitle = key;
                 } else {
-                    console("lp user " + p.getName() + " meta clear");
+                    plugin.module(CoreModule.class).clearTitle(p);
                     d.activeTitle = null;
                 }
                 plugin.store().save(d);
@@ -580,10 +603,10 @@ public class MenuModule extends Module {
                     "&7미리보기 : " + text + " &7- &f" + p.getName(), "업적 " + a.name() + " 완성 보상"), e -> {
                 boolean on = !key.equals(d.activeTitle);
                 if (on) {
-                    plugin.module(CoreModule.class).applyTitle(p, "\"" + text + "\"");
+                    plugin.module(CoreModule.class).applyTitle(p, key, "\"" + text + "\"");
                     d.activeTitle = key;
                 } else {
-                    console("lp user " + p.getName() + " meta clear");
+                    plugin.module(CoreModule.class).clearTitle(p);
                     d.activeTitle = null;
                 }
                 plugin.store().save(d);

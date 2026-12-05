@@ -80,7 +80,7 @@ public class MailModule extends Module {
      * 경고 창을 띄웠으면 true (부른 쪽은 다른 창을 열지 말 것)
      */
     public boolean sendHand(Player p, OfflinePlayer t, String name, Runnable send) {
-        if (Items.isTrophy(p.getInventory().getItemInMainHand())) {
+        if (Items.containsTrophy(p.getInventory().getItemInMainHand())) {
             blockTrophy(p, p.getInventory().getItemInMainHand().clone(), "전송 불가", "다른 플레이어에게 보낼 수 없습니다.");
             return true;
         }

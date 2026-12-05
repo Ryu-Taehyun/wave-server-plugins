@@ -500,10 +500,17 @@ public class CoreModule extends Module {
         plugin.store().save(d);
     }
 
-    /** 칭호 적용 (LuckPerms 접두사) */
-    public void applyTitle(Player p, String prefixArg) {
+    /** 칭호 적용 (LuckPerms 접두사 + 탭 목록 정렬용 희귀도 title-rank) */
+    public void applyTitle(Player p, String key, String prefixArg) {
         console("lp user " + p.getName() + " meta clear");
         console("lp user " + p.getName() + " meta setprefix " + prefixArg);
+        console("lp user " + p.getName() + " meta set title-rank " + MenuModule.titleWeight(key));
+    }
+
+    /** 칭호 해제 */
+    public void clearTitle(Player p) {
+        console("lp user " + p.getName() + " meta clear");
+        console("lp user " + p.getName() + " meta set title-rank 0");
     }
 
     @EventHandler(priority = EventPriority.HIGH)
@@ -527,7 +534,7 @@ public class CoreModule extends Module {
             if (n.equals(t[0])) {
                 e.setCancelled(true);
                 It.takeOneFromHand(p);
-                applyTitle(p, t[1]);
+                applyTitle(p, t[2], t[1]);
                 d.titles.add(t[2]);
                 d.activeTitle = t[2];
                 Msg.send(p, "&e[!] &7칭호 " + t[1].replace("\"", "") + " &a적용&7되었습니다.");
@@ -547,7 +554,7 @@ public class CoreModule extends Module {
             if (n.contains(t[0]) && n.startsWith("[칭호]")) {
                 e.setCancelled(true);
                 It.takeOneFromHand(p);
-                applyTitle(p, t[1]);
+                applyTitle(p, t[2], t[1]);
                 d.titles.add(t[2]);
                 d.activeTitle = t[2];
                 Msg.send(p, "&e[!] &7칭호 " + t[1].replace("\"", "") + " &a적용&7되었습니다.");

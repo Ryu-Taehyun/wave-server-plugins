@@ -130,7 +130,7 @@ public class AuctionModule extends Module {
             Msg.send(p, TAG + "&c경매에 올릴 아이템을 손에 들어 주세요.");
             return;
         }
-        if (kr.wave.core.Items.isTrophy(hand)) {
+        if (kr.wave.core.Items.containsTrophy(hand)) {
             MailModule.blockTrophy(p, hand.clone(), "등록 불가", "경매에 올릴 수 없습니다.");
             return;
         }

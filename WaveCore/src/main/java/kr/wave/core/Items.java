@@ -341,6 +341,17 @@ public final class Items {
         return !It.isAir(it) && Msg.name(it).contains(N_RANK_TROPHY) && trophyOwner(it) != null;
     }
 
+    /** 트로피이거나, 트로피가 든 셜커 상자 · 꾸러미 (우편 · 경매 · 장터에서 막음) */
+    public static boolean containsTrophy(ItemStack it) {
+        if (It.isAir(it)) return false;
+        if (isTrophy(it)) return true;
+        var meta = it.getItemMeta();
+        if (meta instanceof org.bukkit.inventory.meta.BlockStateMeta bsm && bsm.hasBlockState() && bsm.getBlockState() instanceof org.bukkit.block.ShulkerBox box)
+            for (ItemStack in : box.getInventory().getContents()) if (containsTrophy(in)) return true;
+        if (meta instanceof org.bukkit.inventory.meta.BundleMeta bm) for (ItemStack in : bm.getItems()) if (containsTrophy(in)) return true;
+        return false;
+    }
+
     /** 트로피 설명의 "주인 : 이름". 없으면 null */
     public static String trophyOwner(ItemStack it) {
         var lore = it.getItemMeta() == null ? null : it.getItemMeta().lore();

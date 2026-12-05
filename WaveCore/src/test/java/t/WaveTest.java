@@ -5672,4 +5672,90 @@ public class WaveTest {
         assertTrue(Msg.plain(Msg.c(((String[]) lines.invoke(hm, "T1"))[1])).contains("구매 가능"));
         assertFalse(g.houses.containsKey("T1"));
     }
+
+    @Test
+    void trophyBoxesInsigniaNoticeAndTabRank() {
+        PlayerMock a = server.addPlayer("Box");
+        PlayerMock b = server.addPlayer("Mate");
+        server.getScheduler().performTicks(25);
+        ItemStack trophy = Items.rankTrophy("킬의 제왕", kr.wave.core.module.RankingModule.titleColors(kr.wave.core.module.RankingModule.Cat.KILLS, 1), 1, "Box", "9킬", "S1");
+        assertTrue(Items.isTrophy(trophy));
+        // 셜커 상자: 커서 · 숫자키 · Shift 클릭 모두 막힘, 일반 아이템은 됨
+        a.getInventory().clear();
+        a.openInventory(server.createInventory(null, InventoryType.SHULKER_BOX));
+        InventoryView v = a.getOpenInventory();
+        a.setItemOnCursor(trophy.clone());
+        var e1 = new InventoryClickEvent(v, InventoryType.SlotType.CONTAINER, 0, ClickType.LEFT, InventoryAction.PLACE_ALL);
+        server.getPluginManager().callEvent(e1);
+        assertTrue(e1.isCancelled(), "커서로 넣기");
+        a.setItemOnCursor(new ItemStack(Material.DIRT));
+        var ok = new InventoryClickEvent(v, InventoryType.SlotType.CONTAINER, 0, ClickType.LEFT, InventoryAction.PLACE_ALL);
+        server.getPluginManager().callEvent(ok);
+        assertFalse(ok.isCancelled(), "흙은 넣을 수 있음");
+        a.setItemOnCursor(null);
+        a.getInventory().setItem(0, trophy.clone());
+        var e2 = new InventoryClickEvent(v, InventoryType.SlotType.CONTAINER, 1, ClickType.NUMBER_KEY, InventoryAction.HOTBAR_SWAP, 0);
+        server.getPluginManager().callEvent(e2);
+        assertTrue(e2.isCancelled(), "숫자키");
+        a.getInventory().setItem(9, trophy.clone());
+        var e3 = new InventoryClickEvent(v, InventoryType.SlotType.CONTAINER, v.getTopInventory().getSize() + 9, ClickType.SHIFT_LEFT, InventoryAction.MOVE_TO_OTHER_INVENTORY);
+        server.getPluginManager().callEvent(e3);
+        assertTrue(e3.isCancelled(), "Shift 클릭");
+        var drag = new org.bukkit.event.inventory.InventoryDragEvent(v, null, trophy.clone(), false, java.util.Map.of(2, trophy.clone()));
+        server.getPluginManager().callEvent(drag);
+        assertTrue(drag.isCancelled(), "끌어 넣기");
+        a.closeInventory();
+        // 트로피가 든 셜커 상자는 우편으로도 못 보냄
+        ItemStack box = new ItemStack(Material.SHULKER_BOX);
+        var bm = (org.bukkit.inventory.meta.BlockStateMeta) box.getItemMeta();
+        var sb = (org.bukkit.block.ShulkerBox) bm.getBlockState();
+        sb.getInventory().setItem(0, trophy.clone());
+        bm.setBlockState(sb);
+        box.setItemMeta(bm);
+        assertTrue(Items.containsTrophy(box));
+        assertFalse(Items.containsTrophy(new ItemStack(Material.SHULKER_BOX)));
+        // 팀 창고: 클릭 막힘 + 닫을 때 들어 있으면 돌려줌
+        plugin.store().get(a).money = 50000;
+        assertTrue(a.performCommand("팀 생성 상자팀"));
+        assertTrue(a.performCommand("팀 창고"));
+        v = a.getOpenInventory();
+        assertTrue(title(a).contains("팀 창고"), title(a));
+        a.setItemOnCursor(trophy.clone());
+        var e4 = new InventoryClickEvent(v, InventoryType.SlotType.CONTAINER, 0, ClickType.LEFT, InventoryAction.PLACE_ALL);
+        server.getPluginManager().callEvent(e4);
+        assertTrue(e4.isCancelled(), "팀 창고 커서");
+        a.setItemOnCursor(null);
+        a.getInventory().clear();
+        v.getTopInventory().setItem(5, trophy.clone());
+        a.closeInventory();
+        assertNull(plugin.store().global().teamOf(a.getUniqueId()).storage[5], "창고에 안 남음");
+        assertTrue(java.util.Arrays.stream(a.getInventory().getContents()).anyMatch(Items::isTrophy), "닫은 사람에게 돌려줌");
+
+        // OVER LORD 휘장: 처음 확인은 조용히, 늘면 알림
+        PlayerData d = plugin.store().get(b);
+        var ol = plugin.module(kr.wave.core.module.OverlordModule.class);
+        d.ranks.add("ultimate");
+        d.exMoneyTotal = 500_000 + 75_000 + 10;
+        ol.secondTick();
+        assertEquals(1, d.insigniaSeen);
+        drain(b);
+        ol.secondTick();
+        assertFalse(drain(b).contains("휘장"), "그대로면 알림 없음");
+        d.exMoneyTotal = 500_000 + 75_000 * 3 + 10;
+        ol.secondTick();
+        String m = drain(b);
+        assertTrue(m.contains("휘장") && m.contains("3"), m);
+        assertEquals(3, d.insigniaSeen);
+        d.exMoneyTotal = 0;   // 시즌 초기화로 줄면 조용히 맞춤
+        ol.secondTick();
+        assertEquals(0, d.insigniaSeen);
+        assertFalse(drain(b).contains("휘장"));
+
+        // 탭 목록 정렬: 희귀도 순
+        String[] order = {"overlord", "ultimate", "rank|S1|kills|1", "rank|S1|kills|3", "nether", "glacier", "rank|S1|money|7", "peerless", "ace", "7days"};
+        for (int i = 1; i < order.length; i++)
+            assertTrue(kr.wave.core.module.MenuModule.titleWeight(order[i - 1]) > kr.wave.core.module.MenuModule.titleWeight(order[i]), order[i - 1] + " > " + order[i]);
+        assertEquals(0, kr.wave.core.module.MenuModule.titleWeight(null));
+        assertTrue(kr.wave.core.module.MenuModule.titleWeight("7days") > 0);
+    }
 }
