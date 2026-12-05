@@ -5900,10 +5900,29 @@ public class WaveTest {
         server.getScheduler().performTicks(2);
         a2.closeInventory();
         assertTrue(a2.performCommand("yurocash"));
-        assertTrue(Msg.name(a2.getOpenInventory().getTopInventory().getItem(15)).contains("파동의 지팡이"));
+        var paid = a2.getOpenInventory().getTopInventory();
+        assertTrue(Msg.name(paid.getItem(37)).contains("파동의 지팡이"));
+        assertTrue(Msg.name(paid.getItem(38)).contains("질풍의 깃털"));
+        assertTrue(Msg.plain(Msg.c(Items.SHADE_NAME)).equals(Msg.name(paid.getItem(39))), Msg.name(paid.getItem(39)));
+        assertTrue(Msg.plain(Msg.c(Items.BELL_NAME)).equals(Msg.name(paid.getItem(40))), Msg.name(paid.getItem(40)));
         GuiSnapshot.save(a2, "paidshop_staff.json");
-        click(a2, 15, ClickType.LEFT);
+        click(a2, 37, ClickType.LEFT);
         assertEquals(2_000, d.exMoney);
         assertTrue(a2.getInventory().containsAtLeast(Items.repelStick(), 2), "유료 캐시로 구매");
+        d.exMoney = 30_000;
+        for (int sl : new int[]{38, 39, 40}) {
+            server.getScheduler().performTicks(2);
+            click(a2, sl, ClickType.LEFT);
+        }
+        assertEquals(30_000 - 9_000 - 9_000 - 8_000, d.exMoney);
+        assertTrue(a2.getInventory().containsAtLeast(Items.galePlume(), 1) && a2.getInventory().containsAtLeast(Items.umbralChain(), 1) && a2.getInventory().containsAtLeast(Items.echoBell(), 1));
+        // 무기 상점에 질풍의 깃털 (50,000 캐시)
+        a2.closeInventory();
+        d.money = 50_000;
+        assertTrue(a2.performCommand("combatshop"));
+        assertTrue(Msg.name(a2.getOpenInventory().getTopInventory().getItem(16)).contains("질풍의 깃털"));
+        click(a2, 16, ClickType.LEFT);
+        assertEquals(0, d.money);
+        assertTrue(a2.getInventory().containsAtLeast(Items.galePlume(), 2));
     }
 }

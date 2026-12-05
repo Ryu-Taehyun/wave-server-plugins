@@ -267,7 +267,7 @@ public class ShopModule extends Module {
     /* ======================= 유료 캐시 상점 ======================= */
 
     private void paidShop(Player p) {
-        Gui g = new Gui(5, "&8&l유료 캐시 상점");
+        Gui g = new Gui(6, "&8&l유료 캐시 상점");
         g.set(10, Items.packHigh(price(45000, true) + "%nl%&e» 우클릭 &f구성품 보기"), e -> {
             if (left(e)) buy(p, 45000, true, () -> It.give(p, Items.packHigh("&7우클릭 시 아이템 구성품을 확인할 수 있습니다.")),
                     "§a[💰] &c&l[PVP] &e&l고급 전투 패키지&7를 45,000 유료 캐시에 구매했습니다.");
@@ -286,9 +286,22 @@ public class ShopModule extends Module {
             if (left(e)) buy(p, 10000, true, () -> It.give(p, Items.timePiecerWind()),
                     "§a[💰] " + Items.TIME_WIND_NAME + "&7를 10,000 유료 캐시에 구매했습니다.");
         });
-        g.set(15, Items.repelStick("", price(8000, true)), e -> {
+        // 에픽 무기
+        g.set(37, Items.repelStick("", price(8000, true)), e -> {
             if (left(e)) buy(p, 8000, true, () -> It.give(p, Items.repelStick()),
                     "§a[💰] " + Items.REPEL_NAME + "&7를 8,000 유료 캐시에 구매했습니다.");
+        });
+        g.set(38, Items.galePlume("", price(9000, true)), e -> {
+            if (left(e)) buy(p, 9000, true, () -> It.give(p, Items.galePlume()),
+                    "§a[💰] " + Items.GALE_NAME + "&7을 9,000 유료 캐시에 구매했습니다.");
+        });
+        g.set(39, Items.umbralChain("", price(9000, true)), e -> {
+            if (left(e)) buy(p, 9000, true, () -> It.give(p, Items.umbralChain()),
+                    "§a[💰] " + Items.SHADE_NAME + "&7을 9,000 유료 캐시에 구매했습니다.");
+        });
+        g.set(40, Items.echoBell("", price(8000, true)), e -> {
+            if (left(e)) buy(p, 8000, true, () -> It.give(p, Items.echoBell()),
+                    "§a[💰] " + Items.BELL_NAME + "&7을 8,000 유료 캐시에 구매했습니다.");
         });
         ItemStack box1 = global().saved.get("box1");
         if (box1 != null) g.set(14, box1.clone());
@@ -335,6 +348,7 @@ public class ShopModule extends Module {
         g.set(9, label(Material.CHEST, "&6&l패키지 · 무기", "전투 패키지와 특수 무기"));
         g.set(18, label(Material.TRIPWIRE_HOOK, "&6&l상자 키", "구매한 키는 계정에 쌓입니다."));
         g.set(27, label(Material.NAME_TAG, "&6&l패스", "뉴비 헬퍼 패스 · 프리미엄 패스권"));
+        g.set(36, label(Material.NETHER_STAR, "&6&l에픽 무기", "서버 전용 능력이 있는 에픽 아이템"));
         g.nav(p, () -> plugin.module(MenuModule.class).menu(p)).fill().open(p);
     }
 
@@ -483,6 +497,10 @@ public class ShopModule extends Module {
         g.set(15, Items.repelStick("", price(45000, false)), e -> {
             if (left(e)) buy(p, 45000, false, () -> It.give(p, Items.repelStick()),
                     "§a[💰] " + Items.REPEL_NAME + "&7를 45,000 캐시에 구매했습니다.");
+        });
+        g.set(16, Items.galePlume("", price(50000, false)), e -> {
+            if (left(e)) buy(p, 50000, false, () -> It.give(p, Items.galePlume()),
+                    "§a[💰] " + Items.GALE_NAME + "&7을 50,000 캐시에 구매했습니다.");
         });
         // 전투 장비 (인챈트 없는 기본 장비)
         simple(g, p, 19, new ItemStack(Material.IRON_AXE), 2500, "§a[💰] &7철 도끼를 2,500 캐시에 구매했습니다.");

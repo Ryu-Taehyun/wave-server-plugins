@@ -150,6 +150,7 @@ public final class Items {
     }
     public static final String N_CLAYMORE_SD = "[⚡] [Lv.sd] 천공의 심판자 클레이모어";
     public static final String N_GALE = "[Swift] [Lv.≫] 질풍의 깃털";
+    public static final String GALE_NAME = "<b><gradient:#7FF7D2:#B8F2FF:#FFFFFF><italic:false>[Swift] [Lv.≫] 질풍의 깃털</gradient></b>";
     public static final String N_REPEL = "[Impact] [Lv.↩] 파동의 지팡이";
     private static final String[] N_REPEL_OLD = {"[Repel] [Lv.↩] 반발의 막대", "[Impact] [Lv.↩] 반발의 막대"};
     public static final String REPEL_NAME = "<b><gradient:#FFE5B4:#FFFFFF><italic:false>[Impact] [Lv.↩] 파동의 지팡이</gradient></b>";
@@ -675,14 +676,14 @@ public final class Items {
     }
 
     /** 질풍의 깃털: 우클릭 질주 (예전 이름 섬광의 발걸음 · 질풍의 깃) */
-    public static ItemStack galePlume() {
+    public static ItemStack galePlume(String... extraLore) {
         ItemStack it = It.of(Material.FEATHER)
-                .name("<b><gradient:#7FF7D2:#B8F2FF:#FFFFFF><italic:false>[Swift] [Lv.≫] 질풍의 깃털</gradient></b>")
+                .name(GALE_NAME)
                 .lore("%nl%&7등급 : &dEpic%nl%%nl%"
                         + "<b><gradient:#7FF7D2:#FFFFFF><italic:false>[Lv.Swift 특성]</gradient></b>%nl%"
                         + "&8&l>> &7우클릭 시 바라보는 방향으로 &b약 5칸 &7질주합니다%nl%"
                         + "&8&l>> &7질주 후 &f1초&7 동안 &b낙하 피해&7를 받지 않습니다%nl%"
-                        + "&8&l>> &7벽에 부딪히면 그 자리에서 멈춥니다 &8(쿨타임 5초)").build();
+                        + "&8&l>> &7벽에 부딪히면 그 자리에서 멈춥니다 &8(쿨타임 5초)").lore(extraLore).build();
         var m = it.getItemMeta();
         m.setEnchantmentGlintOverride(true);
         it.setItemMeta(m);
