@@ -100,6 +100,7 @@ public class WeaponModule extends Module {
     private final Map<UUID, Long> claymoreCd = new HashMap<>();
     private final Map<UUID, Long> flashCd = new HashMap<>(), flashFallSafe = new HashMap<>();
     private final Map<UUID, Integer> blockUseTick = new HashMap<>();
+    private final Map<UUID, Long> repelUntil = new HashMap<>();   // 반발의 막대: 대상별 다시 밀릴 수 있는 시각
     private final Map<UUID, Long> sandStormUntil = new HashMap<>();
     private final Map<UUID, Boolean> lastClaymore = new HashMap<>();
 
@@ -141,7 +142,7 @@ public class WeaponModule extends Module {
         }, "모두지급", "giveall");
         cmd("랜덤박스지급", ADMIN, (s, l, a) -> give(s, Items.ruinerScythe(), Items.sealedWings(), Items.ruinerPants(), Items.sealedSword(), Items.thunderAxe(), Items.chaosApocalypse(), Items.darknessWave(), Items.chaosHelmet()));
         cmd("epicitems", ADMIN, (s, l, a) -> give(s, Items.vibranium(), Items.quantumMatter(), Items.quantumSword(), Items.auroraBoots(), Items.voidChest(), Items.voidBow(),
-                Items.russellHelmet(), Items.aristotlePickaxe(), Items.chronos(0), Items.natureBoots(), Items.galePlume()));
+                Items.russellHelmet(), Items.aristotlePickaxe(), Items.chronos(0), Items.natureBoots(), Items.galePlume(), Items.repelStick()));
         cmd("chronoss", ADMIN, (s, l, a) -> give(s, Items.chronos(0), Items.chronos(1), Items.chronos(2), Items.chronos(3), Items.chronos(4), Items.chronos(5), Items.chronos(6),
                 Items.timeShard(), Items.ruinerEssence(), Items.frostGrave()));
         String[][] boxes = {{"저장상자1", "box"}, {"저장상자2", "box1"}, {"저장상자3", "final"}, {"저장상자4", "final1"}};
@@ -457,6 +458,25 @@ public class WeaponModule extends Module {
         if (toolName == null || toolName.isEmpty()) return null;
         for (FxWeapon w : FX_WEAPONS) if (toolName.contains(w.name())) return w.key();
         return null;
+    }
+
+    /** 반발의 막대: 때리면 크게 밀쳐냄 (같은 대상은 1초에 한 번, 스킬 금지 구역 · 막힌 공격은 제외) */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onRepel(EntityDamageByEntityEvent e) {
+        if (probing || !(e.getDamager() instanceof Player p) || !(e.getEntity() instanceof LivingEntity v)) return;
+        if (!Msg.nameHas(p.getInventory().getItemInMainHand(), Items.N_REPEL) || skillBlocked(p)) return;
+        long now = System.currentTimeMillis();
+        if (repelUntil.getOrDefault(v.getUniqueId(), 0L) > now) return;
+        if (repelUntil.size() > 256) repelUntil.values().removeIf(t -> t <= now);   // 몹까지 쌓이지 않게
+        repelUntil.put(v.getUniqueId(), now + 1000);
+        org.bukkit.util.Vector dir = v.getLocation().toVector().subtract(p.getLocation().toVector()).setY(0);
+        if (dir.lengthSquared() < 1e-4) dir = p.getLocation().getDirection().setY(0);
+        org.bukkit.util.Vector push = dir.normalize().multiply(plugin.getConfig().getDouble("weapons.repel.power", 1.2)).setY(0.45);
+        later(1, () -> {   // 바닐라 넉백이 덮어쓰지 않게 다음 틱에
+            if (v.isValid() && !v.isDead()) v.setVelocity(push);
+        });
+        Fx.p(v.getLocation().add(0, 1, 0), Particle.CLOUD, 12, 0.3, 0.08);
+        Msg.soundAt(v.getLocation(), "entity.breeze.wind_burst", 0.7f, 1.2f);
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)

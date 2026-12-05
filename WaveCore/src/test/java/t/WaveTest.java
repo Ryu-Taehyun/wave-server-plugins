@@ -5841,4 +5841,39 @@ public class WaveTest {
         assertEquals(Items.N_GALE, Msg.name(p.getInventory().getItem(7)), "질풍의 깃 -> 질풍의 깃털");
         assertTrue(Items.N_GALE.startsWith("[Swift]"));
     }
+
+    @Test
+    void repelStickKnockback() {
+        PlayerMock a = server.addPlayer("Pusher");
+        PlayerMock b = server.addPlayer("Target");
+        server.getScheduler().performTicks(25);
+        plugin.getConfig().set("skills.block-in-spawn", false);
+        a.teleport(new org.bukkit.Location(a.getWorld(), 0, 70, 0));
+        b.teleport(new org.bukkit.Location(a.getWorld(), 0, 70, 2));   // 남쪽(+Z)에 있음
+        ItemStack st = Items.repelStick();
+        assertTrue(String.join("\n", st.getItemMeta().lore().stream().map(Msg::plain).toList()).contains("등급 : Epic"));
+        a.getInventory().setItemInMainHand(st);
+        java.util.function.Supplier<org.bukkit.event.entity.EntityDamageByEntityEvent> hit = () -> new org.bukkit.event.entity.EntityDamageByEntityEvent(a, b,
+                org.bukkit.event.entity.EntityDamageEvent.DamageCause.ENTITY_ATTACK,
+                org.bukkit.damage.DamageSource.builder(org.bukkit.damage.DamageType.PLAYER_ATTACK).withCausingEntity(a).withDirectEntity(a).build(), 1.0);
+        server.getPluginManager().callEvent(hit.get());
+        server.getScheduler().performTicks(1);
+        assertTrue(b.getVelocity().getZ() > 1 && b.getVelocity().getY() > 0.3, "밀려남: " + b.getVelocity());
+        b.setVelocity(new org.bukkit.util.Vector());
+        server.getPluginManager().callEvent(hit.get());   // 1초 안에 다시 때림
+        server.getScheduler().performTicks(1);
+        assertEquals(0, b.getVelocity().length(), 1e-9, "같은 대상 1초에 한 번");
+        // 일반 막대기는 효과 없음
+        a.getInventory().setItemInMainHand(new ItemStack(Material.STICK));
+        b.setVelocity(new org.bukkit.util.Vector());
+        server.getScheduler().performTicks(25);
+        server.getPluginManager().callEvent(hit.get());
+        server.getScheduler().performTicks(1);
+        assertEquals(0, b.getVelocity().length(), 1e-9, "일반 막대기");
+        a.getInventory().setItemInMainHand(st);
+        Gui g = new Gui(1, "&8반발의 막대");
+        g.set(4, st);
+        g.open(a);
+        GuiSnapshot.save(a, "repel_stick.json");
+    }
 }
