@@ -964,11 +964,19 @@ public class WeaponModule extends Module {
         return cfg.getBoolean("skills.block-where-pvp-denied", true) && plugin.hooks().pvpDenied(loc);
     }
 
+    static boolean usesBlock(PlayerInteractEvent e) {
+        var b = e.getClickedBlock();
+        if (e.getAction() != Action.RIGHT_CLICK_BLOCK || b == null || e.getPlayer().isSneaking()) return false;
+        Material t = b.getType();
+        return t.isInteractable() || org.bukkit.Tag.DOORS.isTagged(t) || org.bukkit.Tag.TRAPDOORS.isTagged(t);   // 철문 · 철 다락문은 손으로 안 열려 isInteractable 에서 빠짐
+    }
+
     @EventHandler(priority = EventPriority.HIGH)
     public void onSkill(PlayerInteractEvent e) {
         if (e.getHand() != EquipmentSlot.HAND) return;
         if (e.getAction() != Action.RIGHT_CLICK_AIR && e.getAction() != Action.RIGHT_CLICK_BLOCK) return;
         Player p = e.getPlayer();
+        if (usesBlock(e)) return;   // 문 · 상자 · 레버 등을 누른 것: 스킬 대신 블록 사용 (웅크리면 바닐라처럼 아이템 우선)
         ItemStack hand = p.getInventory().getItemInMainHand();
         String n = Msg.name(hand);
         long now = System.currentTimeMillis();

@@ -361,6 +361,16 @@ public class WaveTest {
             p.getInventory().setItemInMainHand(skill);
             server.getPluginManager().callEvent(new org.bukkit.event.player.PlayerInteractEvent(p, org.bukkit.event.block.Action.RIGHT_CLICK_AIR, skill, null, org.bukkit.block.BlockFace.UP, org.bukkit.inventory.EquipmentSlot.HAND));
         }
+        // 문 · 상자 · 레버 · 철문을 누르면 스킬 대신 블록 사용, 돌은 스킬
+        p.getInventory().setItemInMainHand(Items.chaosApocalypse());
+        org.bukkit.block.Block bl = p.getWorld().getBlockAt(p.getLocation().add(2, 0, 0));
+        for (Material m : new Material[]{Material.CHEST, Material.OAK_DOOR, Material.LEVER, Material.IRON_DOOR, Material.STONE}) {
+            bl.setType(m);
+            var ie = new org.bukkit.event.player.PlayerInteractEvent(p, org.bukkit.event.block.Action.RIGHT_CLICK_BLOCK, p.getInventory().getItemInMainHand(), bl, org.bukkit.block.BlockFace.UP, org.bukkit.inventory.EquipmentSlot.HAND);
+            server.getPluginManager().callEvent(ie);
+            assertEquals(m == Material.STONE, ie.isCancelled(), m + " 스킬 발동 여부");
+        }
+        bl.setType(Material.AIR);
         p.setSneaking(true);
         server.getPluginManager().callEvent(new org.bukkit.event.player.PlayerInteractEvent(p, org.bukkit.event.block.Action.RIGHT_CLICK_AIR, Items.newCharacteristic(), null, org.bukkit.block.BlockFace.UP, org.bukkit.inventory.EquipmentSlot.HAND));
         // 애니메이션(회오리 15초 등)과 1초 오라가 끝까지 돌아가도 오류 없음
