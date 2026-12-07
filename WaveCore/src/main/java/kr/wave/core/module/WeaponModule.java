@@ -520,7 +520,7 @@ public class WeaponModule extends Module {
                 Fx.p(mid, Particle.END_ROD, 25, 0.8, 0.05);
                 Fx.p(mid, Particle.SQUID_INK, 14, 0.4, 0.05);
                 Fx.fade(mid, CHAOS_D, CHAOS_L, 1.4f, 24, 0.6);
-                if (chance(0.10) && !isBoss(victim)) {
+                if (chance(0.075) && !isBoss(victim)) {
                     victim.setHealth(victim.getHealth() / 2);
                     // 혼돈의 재앙: 어둠이 빨려 들어간 뒤 터짐
                     Fx.implode(mid, CHAOS_D, 2.4, 10);
