@@ -1415,7 +1415,7 @@ public class WeaponModule extends Module {
         if (e.getFinalDamage() < p.getHealth()) return;
         if (!Msg.nameHas(p.getInventory().getLeggings(), Items.N_RUINER_PANTS)) return;
         if (e.getCause() == org.bukkit.event.entity.EntityDamageEvent.DamageCause.VOID || e.getCause() == org.bukkit.event.entity.EntityDamageEvent.DamageCause.KILL) return;
-        if (!chance(plugin.getConfig().getDouble("weapons.ruiner-pants.deny-death-chance", 0.2))) return;
+        if (!chance(plugin.getConfig().getDouble("weapons.ruiner-pants.deny-death-chance", 0.1))) return;
         e.setCancelled(true);
         p.setHealth(Math.max(1, maxHealth(p) * 0.5));
         p.setFireTicks(0);
