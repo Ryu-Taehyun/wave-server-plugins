@@ -1527,7 +1527,7 @@ public class WaveTest {
         PlayerMock p = server.addPlayer("Vine");
         server.getScheduler().performTicks(5);
         String lore = String.join("\n", Items.natureBoots().getItemMeta().lore().stream().map(Msg::plain).toList());
-        assertTrue(lore.contains("덩굴로 묶어 구속 III") && lore.contains("쿨타임 15초") && !lore.contains("배고픔"), lore);
+        assertTrue(lore.contains("공격자에게 구속 III를 부여합니다") && lore.contains("쿨타임 15초") && !lore.contains("배고픔"), lore);
         p.setFoodLevel(20);
         p.getInventory().setBoots(Items.natureBoots());
         var drop = new org.bukkit.event.entity.FoodLevelChangeEvent(p, 19);

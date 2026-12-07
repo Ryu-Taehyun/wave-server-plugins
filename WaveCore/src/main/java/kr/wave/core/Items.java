@@ -598,7 +598,7 @@ public final class Items {
     public static ItemStack natureBoots() {
         return It.of(Material.DIAMOND_BOOTS).unbreakable().ench(Enchantment.PROTECTION, 5).ench(Enchantment.FEATHER_FALLING, 5).ench(Enchantment.DEPTH_STRIDER, 5)
                 .name("<gradient:#F5E400:#95FFBE><italic:false><b>[Natural]</b><b> [Lv.✦</b><b>] 대자연의 황혼</b></gradient>")
-                .lore("%nl%&7등급 : <gradient:#F5E400:#95FFBE><italic:false><b>The Echoe</b><b>s o</b><b>f Nature</b></gradient>%nl%&7스페셜 테마 뽑기에서만 획득할 수 있는 아이템입니다.%nl%%nl%<gradient:#F5E400:#95FFBE><italic:false><b>[드루이드의 축복]</b></gradient>%nl%&e&l>> &7방어구가 &f부서지지 않습니다%nl%&e&l>> &7장착 시 <color:#95FFBE>신속 I</color>&7이 부여됩니다%nl%&e&l>> &7숲 바이옴에 있을 시 <color:#95FFBE>재생 II</color>&7를 부여받습니다%nl%&e&l>> &7공격받을 시 일정 확률로 공격자를 &e덩굴로 묶어 <color:#95FFBE>구속 III</color>&7를 &f2초&7간 부여합니다 &8(쿨타임 15초)" + SEASON_KEEP).build();
+                .lore("%nl%&7등급 : <gradient:#F5E400:#95FFBE><italic:false><b>The Echoe</b><b>s o</b><b>f Nature</b></gradient>%nl%&7스페셜 테마 뽑기에서만 획득할 수 있는 아이템입니다.%nl%%nl%<gradient:#F5E400:#95FFBE><italic:false><b>[드루이드의 축복]</b></gradient>%nl%&e&l>> &7방어구가 &f부서지지 않습니다%nl%&e&l>> &7장착 시 <color:#95FFBE>신속 I</color>&7이 부여됩니다%nl%&e&l>> &7숲 바이옴에 있을 시 <color:#95FFBE>재생 II</color>&7를 부여받습니다%nl%&e&l>> &7공격받을 시 일정 확률로 공격자에게 <color:#95FFBE>구속 III</color>&7를 부여합니다 &8(쿨타임 15초)" + SEASON_KEEP).build();
     }
 
     public static ItemStack ruinerScythe() {
