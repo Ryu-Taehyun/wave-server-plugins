@@ -1402,7 +1402,7 @@ public class WeaponModule extends Module {
         if (!Msg.nameHas(p.getInventory().getLeggings(), Items.N_RUINER_PANTS)) return;
         switch (e.getCause()) {
             case FALL, FIRE, FIRE_TICK, LAVA, HOT_FLOOR, CAMPFIRE ->
-                    e.setDamage(e.getDamage() * plugin.getConfig().getDouble("weapons.ruiner-pants.fall-fire-multiplier", 0.5));
+                    e.setDamage(e.getDamage() * plugin.getConfig().getDouble("weapons.ruiner-pants.fall-fire-multiplier", 0.8));
             default -> {
             }
         }
@@ -1450,6 +1450,14 @@ public class WeaponModule extends Module {
             ItemMeta f = sup.get().getItemMeta();
             name = f.displayName();
             lore = f.lore();
+            // 하향된 마법부여는 새 수치로 (예: 재앙의 서막 바지 보호 VI → V). 올리지는 않고, 모루로 올릴 수 있는 바닐라 최대치 이하는 건드리지 않음
+            for (var en : f.getEnchants().entrySet()) {
+                int lv = m.getEnchantLevel(en.getKey());
+                if (lv > en.getValue() && lv > en.getKey().getMaxLevel()) {
+                    m.addEnchant(en.getKey(), en.getValue(), true);
+                    force = true;
+                }
+            }
         }
         if (!force && java.util.Objects.equals(m.displayName(), name) && java.util.Objects.equals(m.lore(), lore)) return false;
         m.displayName(name);
@@ -1546,7 +1554,7 @@ public class WeaponModule extends Module {
             }
             if (tool.contains(Items.N_NATURE_BOOTS) && Items.ensureSeasonKeep(hand)) p.getInventory().setItemInMainHand(hand);
             boolean ruinerLegs = legs.contains(Items.N_RUINER_PANTS);
-            if (ruinerLegs && p.getHealth() <= maxHealth(p) * plugin.getConfig().getDouble("weapons.ruiner-pants.low-health", 0.3)) {
+            if (ruinerLegs && p.getHealth() <= maxHealth(p) * plugin.getConfig().getDouble("weapons.ruiner-pants.low-health", 0.25)) {
                 effect(p, PotionEffectType.STRENGTH, 1.5, 2);
                 Fx.p(p.getLocation().add(0, 1, 0), Particle.DAMAGE_INDICATOR, 2, 0.3, 0.02);
             }

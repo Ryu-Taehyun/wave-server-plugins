@@ -3998,20 +3998,37 @@ public class WaveTest {
     }
 
     @Test
+    void ruinerPantsProtectionLoweredOnJoin() {
+        PlayerMock p = server.addPlayer("OldPants");
+        ItemStack old = Items.ruinerPants();
+        old.addUnsafeEnchantment(org.bukkit.enchantments.Enchantment.PROTECTION, 6);
+        p.getInventory().setItem(0, old);
+        ItemStack sharp = Items.frostGrave();
+        p.getInventory().setItem(1, sharp);
+        ItemStack anvil = Items.quantumSword();   // 날카로움 IV → 모루로 V
+        anvil.addUnsafeEnchantment(org.bukkit.enchantments.Enchantment.SHARPNESS, 5);
+        p.getInventory().setItem(2, anvil);
+        server.getScheduler().performTicks(25);
+        assertEquals(5, p.getInventory().getItem(0).getEnchantmentLevel(org.bukkit.enchantments.Enchantment.PROTECTION), "예전 바지 보호 VI → V");
+        assertEquals(7, p.getInventory().getItem(1).getEnchantmentLevel(org.bukkit.enchantments.Enchantment.SHARPNESS), "같은 수치는 그대로");
+        assertEquals(5, p.getInventory().getItem(2).getEnchantmentLevel(org.bukkit.enchantments.Enchantment.SHARPNESS), "모루로 올린 바닐라 최대치는 그대로");
+    }
+
+    @Test
     void ruinerPantsRework() {
         plugin.getConfig().set("weapons.ruiner-pants.deny-death-chance", 1.0);
         PlayerMock p = server.addPlayer("Ruined");
         server.getScheduler().performTicks(5);
         p.getInventory().setLeggings(Items.ruinerPants());
         String lore = String.join("\n", Items.ruinerPants().getItemMeta().lore().stream().map(Msg::plain).toList());
-        assertTrue(lore.contains("낙하 피해와 화염 피해가 50% 감소") && !lore.contains("넉백") && lore.contains("힘 II") && lore.contains("죽음을 거부") && !lore.contains("저항 I이") && !lore.contains("드롭되지 않습니다"), lore);
+        assertTrue(lore.contains("낙하 피해와 화염 피해가 20% 감소") && lore.contains("25% 이하") && !lore.contains("넉백") && lore.contains("힘 II") && lore.contains("죽음을 거부") && !lore.contains("저항 I이") && !lore.contains("드롭되지 않습니다"), lore);
         var wm = plugin.module(kr.wave.core.module.WeaponModule.class);
         wm.secondTick();
         var kb = org.bukkit.Registry.ATTRIBUTE.get(org.bukkit.NamespacedKey.minecraft("knockback_resistance"));
         for (var cause : new org.bukkit.event.entity.EntityDamageEvent.DamageCause[]{org.bukkit.event.entity.EntityDamageEvent.DamageCause.FALL, org.bukkit.event.entity.EntityDamageEvent.DamageCause.LAVA, org.bukkit.event.entity.EntityDamageEvent.DamageCause.FIRE_TICK}) {
             var ev = new org.bukkit.event.entity.EntityDamageEvent(p, cause, org.bukkit.damage.DamageSource.builder(org.bukkit.damage.DamageType.GENERIC).build(), 4);
             server.getPluginManager().callEvent(ev);
-            assertEquals(2.0, ev.getDamage(), 1e-9, cause + " 50% 감소");
+            assertEquals(3.2, ev.getDamage(), 1e-9, cause + " 20% 감소");
         }
         var melee = new org.bukkit.event.entity.EntityDamageEvent(p, org.bukkit.event.entity.EntityDamageEvent.DamageCause.ENTITY_ATTACK, org.bukkit.damage.DamageSource.builder(org.bukkit.damage.DamageType.GENERIC).build(), 4);
         server.getPluginManager().callEvent(melee);
