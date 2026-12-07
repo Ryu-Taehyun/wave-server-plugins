@@ -8,6 +8,7 @@ import kr.wave.core.util.Fx;
 import kr.wave.core.util.It;
 import kr.wave.core.util.Msg;
 import net.kyori.adventure.text.minimessage.MiniMessage;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.enchantments.Enchantment;
@@ -20,9 +21,9 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.HashMap;
 import java.util.List;
-import java.util.Set;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Supplier;
@@ -32,7 +33,7 @@ public class PackageModule extends Module {
 
     private final List<Supplier<ItemStack>> rouletteRewards = new ArrayList<>();
     private final List<ItemStack> rouletteDisplay = new ArrayList<>();
-    private final Set<UUID> rolling = new HashSet<>();
+    private final Map<UUID, int[]> rolling = new HashMap<>();   // 돌리는 중인 룰렛 줄 (서버 종료 시 바로 지급)
 
     public PackageModule(WaveCore plugin) {
         super(plugin);
@@ -192,7 +193,7 @@ public class PackageModule extends Module {
             openFx(p, 0x5AC8FA);
         } else if (n.contains(Items.N_PREORDER_ROULETTE)) {
             e.setCancelled(true);
-            if (rolling.contains(p.getUniqueId())) {
+            if (rolling.containsKey(p.getUniqueId())) {
                 Msg.send(p, "§c[!] 이미 룰렛이 돌아가고 있습니다!");
                 return;
             }
@@ -243,25 +244,26 @@ public class PackageModule extends Module {
     }
 
     public void startRoulette(Player p) {
-        if (!rolling.add(p.getUniqueId())) {
+        int[] line = new int[9];
+        for (int i = 0; i < 9; i++) line[i] = ThreadLocalRandom.current().nextInt(rouletteRewards.size());
+        if (rolling.putIfAbsent(p.getUniqueId(), line) != null) {
             Msg.send(p, "§c[⚠️] 이미 룰렛이 돌아가고 있습니다!");
             return;
         }
         Gui g = new Gui(3, "&8&lPre-Order 룰렛");
-        int[] line = new int[9];
-        for (int i = 0; i < 9; i++) line[i] = ThreadLocalRandom.current().nextInt(rouletteRewards.size());
         for (int i = 0; i < 9; i++) {
             g.set(i, i == 4 ? It.pane(Material.RED_STAINED_GLASS_PANE, "§c▼ 당첨 바늘 ▼") : It.pane(Material.BLACK_STAINED_GLASS_PANE, " "));
             g.set(18 + i, i == 4 ? It.pane(Material.RED_STAINED_GLASS_PANE, "§c▲ 당첨 바늘 ▲") : It.pane(Material.BLACK_STAINED_GLASS_PANE, " "));
         }
         g.onClose(e -> {
-            if (rolling.contains(p.getUniqueId())) Msg.send(p, "§c&l[!] 룰렛 도중 창을 닫았습니다. 보상은 잠시 후 자동으로 지급됩니다.");
+            if (rolling.containsKey(p.getUniqueId())) Msg.send(p, "§c&l[!] 룰렛 도중 창을 닫았습니다. 보상은 잠시 후 자동으로 지급됩니다.");
         });
         g.open(p);
         step(p, g, line, 30, 2);
     }
 
     private void step(Player p, Gui g, int[] line, int count, int delay) {
+        if (rolling.get(p.getUniqueId()) != line) return;   // 서버 종료로 이미 지급됨
         if (count <= 0) {
             finish(p, line[4]);
             return;
@@ -275,6 +277,19 @@ public class PackageModule extends Module {
         }
         int next = delay + (count <= 12 ? 1 : 0) + (count <= 5 ? 2 : 0);
         later(delay, () -> step(p, g, line, count - 1, next));
+    }
+
+    /** 서버 종료: 돌던 룰렛은 티켓만 사라지지 않게 지금 바늘 위치의 보상을 바로 지급 (오프라인이면 우편) */
+    @Override
+    public void disable() {
+        for (var en : new ArrayList<>(rolling.entrySet())) {
+            Player p = Bukkit.getPlayer(en.getKey());
+            if (p != null) finish(p, en.getValue()[4]);
+            else {
+                rolling.remove(en.getKey());
+                plugin.module(MailModule.class).send(en.getKey(), rouletteRewards.get(en.getValue()[4]).get());
+            }
+        }
     }
 
     private void finish(Player p, int index) {

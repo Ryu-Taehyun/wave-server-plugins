@@ -88,8 +88,8 @@ public class Store implements Listener {
         return n == null ? 0 : n.length;
     }
 
-    /** 저장된 모든 플레이어 데이터에 작업 적용 후 저장 (전체 초기화용) */
-    public int forAll(java.util.function.Consumer<PlayerData> action) {
+    /** 캐시에 있거나 파일로 저장된 모든 플레이어 UUID */
+    private java.util.Set<UUID> ids() {
         java.util.Set<UUID> ids = new java.util.HashSet<>(cache.keySet());
         File[] files = folder.listFiles((dir, n) -> n.endsWith(".yml"));
         if (files != null) for (File f : files) {
@@ -99,6 +99,12 @@ public class Store implements Listener {
                 kr.wave.core.util.Log.once("store:name:" + f.getName(), "players 폴더에 플레이어 파일이 아닌 파일이 있어 건너뜁니다: " + f.getName());
             }
         }
+        return ids;
+    }
+
+    /** 저장된 모든 플레이어 데이터에 작업 적용 후 저장 (전체 초기화용) */
+    public int forAll(java.util.function.Consumer<PlayerData> action) {
+        java.util.Set<UUID> ids = ids();
         for (UUID id : ids) {
             PlayerData d = get(id);
             action.accept(d);
@@ -109,14 +115,7 @@ public class Store implements Listener {
 
     /** 저장된 모든 플레이어 데이터를 읽기만 함 (저장 · 캐시 변경 없음, 미리보기용) */
     public int scanAll(java.util.function.Consumer<PlayerData> action) {
-        java.util.Set<UUID> ids = new java.util.HashSet<>(cache.keySet());
-        File[] files = folder.listFiles((dir, n) -> n.endsWith(".yml"));
-        if (files != null) for (File f : files) {
-            try {
-                ids.add(UUID.fromString(f.getName().substring(0, f.getName().length() - 4)));
-            } catch (IllegalArgumentException ignored) {   // 플레이어 파일이 아님 (forAll 에서 경고)
-            }
-        }
+        java.util.Set<UUID> ids = ids();
         for (UUID id : ids) {
             PlayerData d = cache.get(id);
             action.accept(d != null ? d : load(id));

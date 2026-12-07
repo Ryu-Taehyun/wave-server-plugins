@@ -72,24 +72,24 @@ public class WaveCore extends JavaPlugin {
         modules.add(new CollectionModule(this));    // gui.sk, sealed.sk(시즌 GUI)
         modules.add(new WeaponModule(this));        // randombox.sk, sealed.sk, 시즌무기.sk, 장터.sk(Soul Splitter)
         modules.add(new InfoModule(this));          // help.sk
-        modules.add(new BossModule(this));
-        modules.add(new CrateModule(this));
-        modules.add(new OverlordModule(this));
-        modules.add(new SanctionModule(this));
-        modules.add(new ProfileModule(this));
+        modules.add(new BossModule(this));          // 보스 '천공의 심판자' + 주사위 분배
+        modules.add(new CrateModule(this));         // 상자(뽑기): CrazyCrates 설정 파일 사용
+        modules.add(new OverlordModule(this));      // 오버 로드 (Peerless 이후 휘장 보상)
+        modules.add(new SanctionModule(this));      // 경고 · 임시밴 · 뮤트 · 채팅 필터
+        modules.add(new ProfileModule(this));       // /정보 · /조회 · /환불
         modules.add(new OpsModule(this));             // 자동 백업 · 공지 예약
         modules.add(new AttendanceModule(this));      // 출석 보상
         modules.add(new AltModule(this));             // 부계정(차단 우회) 감지
         modules.add(new RankingModule(this));         // /순위 · TOP 10 보상
-        modules.add(new ItemCleanupModule(this));     // 예전 리소스팩 모델 · 없앤 아이템(사신의 영혼 · 심장) 정리         // /정보 · /조회 · /환불       // 경고 · 임시밴 · 뮤트 · 채팅 필터
+        modules.add(new ItemCleanupModule(this));     // 예전 리소스팩 모델 · 없앤 아이템(사신의 영혼 · 심장) 정리
         modules.add(new ShareModule(this));          // 채팅 [item] [inv] [ec]
         modules.add(new SeasonModule(this));         // 시즌 초기화
         modules.add(new EventModule(this));          // 보급 상자 낙하, 채팅 퀴즈
-        modules.add(new TutorialModule(this));
+        modules.add(new TutorialModule(this));       // 튜토리얼
         modules.add(new FriendModule(this));         // 친구 (/친구)
         modules.add(new AchievementModule(this));    // 업적 (/업적)
         modules.add(new HouseModule(this));          // 집전 월드 집 구매 · 철문 (/집)
-        modules.add(new HotTimeModule(this));        // 핫타임 (보상 배율)      // 튜토리얼      // 오버 로드 (Peerless 이후 휘장 보상)         // 상자(뽑기): CrazyCrates 설정 파일 사용          // 보스 '천공의 심판자' + 주사위 분배
+        modules.add(new HotTimeModule(this));        // 핫타임 (보상 배율)
 
         for (Module m : modules) {
             Bukkit.getPluginManager().registerEvents(m, this);

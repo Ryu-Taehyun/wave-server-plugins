@@ -5925,4 +5925,33 @@ public class WaveTest {
         assertEquals(0, d.money);
         assertTrue(a2.getInventory().containsAtLeast(Items.galePlume(), 2));
     }
+
+    @Test
+    void shutdownPaysCrateAndRouletteInProgress() {
+        var cm = crates();
+        var combat = cm.crate("combat");
+        PlayerMock p = server.addPlayer("Stopper");
+        server.getScheduler().performTicks(5);
+        p.getInventory().clear();
+        cm.giveKeys(p, combat, 10, false);
+        cm.open(p, combat, 10);
+        assertEquals(0, cm.virtualKeys(p, combat), "키는 먼저 사용");
+        drain(p);
+        cm.disable();   // 연출 도중 서버 종료
+        assertTrue(drain(p).contains("10회 결과"), "종료 시 바로 지급");
+        cm.disable();   // 두 번 불러도 다시 지급하지 않음
+        assertFalse(drain(p).contains("10회 결과"));
+
+        var pm = plugin.module(kr.wave.core.module.PackageModule.class);
+        p.getInventory().clear();
+        pm.startRoulette(p);
+        pm.disable();
+        int got = 0;
+        for (ItemStack it : p.getInventory().getStorageContents()) if (it != null) got++;
+        assertEquals(1, got, "룰렛 보상 즉시 지급");
+        server.getScheduler().performTicks(20 * 30);   // 남은 연출이 또 지급하지 않음
+        got = 0;
+        for (ItemStack it : p.getInventory().getStorageContents()) if (it != null) got++;
+        assertEquals(1, got, "중복 지급 없음");
+    }
 }

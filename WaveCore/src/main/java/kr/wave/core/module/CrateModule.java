@@ -35,11 +35,10 @@ import org.bukkit.persistence.PersistentDataType;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Base64;
-import java.util.HashSet;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -105,7 +104,7 @@ public class CrateModule extends Module {
     }
 
     private final Map<String, Crate> crates = new LinkedHashMap<>();
-    private final Set<UUID> opening = new HashSet<>();
+    private final Map<UUID, Session> opening = new HashMap<>();   // 연출 중인 상자 (서버 종료 시 바로 지급)
     private NamespacedKey keyTag;
 
     /** 이미 운영 중인 서버에도 한 번 만들어 줄 새 기본 상자 */
@@ -564,7 +563,7 @@ public class CrateModule extends Module {
             Msg.send(p, "&c이 상자에는 보상이 설정되어 있지 않습니다.");
             return;
         }
-        if (opening.contains(p.getUniqueId())) {
+        if (opening.containsKey(p.getUniqueId())) {
             Msg.send(p, "&c이미 상자를 여는 중입니다.");
             return;
         }
@@ -582,10 +581,10 @@ public class CrateModule extends Module {
         int n = Math.max(1, Math.min(times, can));
         if (!takeKeys(p, c, n * c.required)) return;
         if (n < times) Msg.send(p, "&e키가 " + n + "회분만 있어 " + n + "회 엽니다.");
-        opening.add(p.getUniqueId());
         List<Prize> wins = new ArrayList<>();
         for (int i = 0; i < n; i++) wins.add(pick(c));
         Session s = new Session(p, c, wins);
+        opening.put(p.getUniqueId(), s);
         if (n == 1) startWheel(s);
         else startMulti(s);
     }
@@ -680,6 +679,12 @@ public class CrateModule extends Module {
             if (r < 0) return pr;
         }
         return c.prizes.get(c.prizes.size() - 1);
+    }
+
+    /** 서버 종료: 연출 중이던 상자는 키만 사라지지 않게 바로 지급 (오프라인이면 우편) */
+    @Override
+    public void disable() {
+        for (Session s : new ArrayList<>(opening.values())) complete(s);
     }
 
     /** 보상 지급 (한 번만) */
