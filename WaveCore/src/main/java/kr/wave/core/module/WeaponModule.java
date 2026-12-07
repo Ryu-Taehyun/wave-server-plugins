@@ -434,6 +434,17 @@ public class WeaponModule extends Module {
         e.setHealth(Math.max(0, e.getHealth() - amount));
     }
 
+    /** 타격에 얹는 고정 피해. 죽일 만큼이면 이번 타격 피해에 더해서, 불사의 토템 · 죽음 막기가 발동하게 */
+    private static void extraHurt(EntityDamageByEntityEvent e, LivingEntity v, double amount) {
+        if (v.getHealth() > amount) v.setHealth(v.getHealth() - amount);
+        else e.setDamage(e.getDamage() + amount);
+    }
+
+    private boolean isBoss(LivingEntity e) {
+        BossModule b = plugin.module(BossModule.class);
+        return b != null && b.isBoss(e);
+    }
+
     /** 타격 파티클을 숨길 수 있는 무기 (키, 이름 일부, 아이콘). 프로필 설정 → 무기 타격 파티클 */
     public record FxWeapon(String key, String name, java.util.function.Supplier<org.bukkit.inventory.ItemStack> icon) {
     }
@@ -507,7 +518,7 @@ public class WeaponModule extends Module {
                 Fx.p(mid, Particle.END_ROD, 25, 0.8, 0.05);
                 Fx.p(mid, Particle.SQUID_INK, 14, 0.4, 0.05);
                 Fx.fade(mid, CHAOS_D, CHAOS_L, 1.4f, 24, 0.6);
-                if (chance(0.10)) {
+                if (chance(0.10) && !isBoss(victim)) {
                     victim.setHealth(victim.getHealth() / 2);
                     // 혼돈의 재앙: 어둠이 빨려 들어간 뒤 터짐
                     Fx.implode(mid, CHAOS_D, 2.4, 10);
@@ -527,7 +538,7 @@ public class WeaponModule extends Module {
                 Fx.p(mid, Particle.LAVA, 8, 0.5, 0.05);
                 Fx.p(mid, Particle.SWEEP_ATTACK, 2, 0.3, 0);
                 if (chance(0.20)) {
-                    hurt(victim, 2.5);
+                    extraHurt(e, victim, 2.5);
                     attacker.setHealth(Math.min(maxHealth(attacker), attacker.getHealth() + 5));
                     // 생명 흡수
                     Fx.p(mid, Particle.DAMAGE_INDICATOR, 10, 0.3, 0.1);
@@ -562,7 +573,7 @@ public class WeaponModule extends Module {
             }
             if (tool.contains(Items.N_THUNDER) && chance(0.10)) {
                 Fx.lightning(vl);
-                hurt(victim, 4);   // 고정 피해 2칸
+                extraHurt(e, victim, 4);   // 고정 피해 2칸
                 // 천둥의 심판: 번개 기둥 + 전기 스파크
                 Fx.pillar(vl, 6, THUNDER, Particle.ELECTRIC_SPARK);
                 Fx.burst(vl.clone().add(0, 1, 0), Particle.ELECTRIC_SPARK, 40, 0.4);
@@ -631,7 +642,7 @@ public class WeaponModule extends Module {
                 Location mid = vl.clone().add(0, 1, 0);
                 if (fx) Fx.p(mid, Particle.SNOWFLAKE, 14, 0.4, 0.03);
                 if (fx) Fx.fade(mid, FROST, FROST_L, 1.2f, 12, 0.4);
-                if (!(victim instanceof Player) && chance(0.15)) {
+                if (!(victim instanceof Player) && !isBoss(victim) && chance(0.15)) {
                     e.setDamage(999999);
                     // 아이스 블래스트: 얼음 폭발 + 눈보라 충격파
                     if (fx) Fx.block(mid, Particle.BLOCK, Material.BLUE_ICE.createBlockData(), 60, 0.5);

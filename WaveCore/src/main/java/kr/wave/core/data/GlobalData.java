@@ -100,6 +100,8 @@ public class GlobalData {
     public int nextListingId = 1;
     public final List<Auction> auctions = new ArrayList<>();
     public int nextAuctionId = 1;
+    /** 천공의 심판자 다음 강림 시각 (밀리초, 0 = 바로) */
+    public long bossNextSpawn;
     /** Soul Splitter 고유 번호 -> 킬 수 */
     public final Map<Integer, Integer> swordKills = new HashMap<>();
     public final Map<UUID, Ban> bans = new ConcurrentHashMap<>();
@@ -171,6 +173,7 @@ public class GlobalData {
             if (l.item != null) market.add(l);
         }
         nextAuctionId = y.getInt("auction-next-id", 1);
+        bossNextSpawn = y.getLong("boss-next-spawn", 0);
         List<?> al = y.getList("auctions");
         if (al != null) for (Object o : al) {
             if (!(o instanceof Map<?, ?> m)) continue;
@@ -248,6 +251,7 @@ public class GlobalData {
         }
         y.set("market", ml);
         y.set("auction-next-id", nextAuctionId);
+        y.set("boss-next-spawn", bossNextSpawn);
         List<Map<String, Object>> al = new ArrayList<>();
         for (Auction a : auctions) {
             Map<String, Object> m = new LinkedHashMap<>();

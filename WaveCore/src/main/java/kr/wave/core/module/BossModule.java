@@ -73,7 +73,6 @@ public class BossModule extends Module {
     private BossBar bar;
     private final Set<Player> barViewers = new HashSet<>();
     private final Map<UUID, Double> damage = new HashMap<>();
-    private long nextSpawnAt;
     private int aliveSeconds;
     private boolean enraged;
 
@@ -213,7 +212,7 @@ public class BossModule extends Module {
                 Msg.send(s, "&6천공의 심판자");
                 Msg.send(s, "&7제단: " + (c == null ? "&c미설정" : c.getWorld().getName() + " " + c.getBlockX() + " " + c.getBlockY() + " " + c.getBlockZ()));
                 Msg.send(s, "&7상태: " + (alive() ? "&a살아 있음 &7(" + (int) boss.getHealth() + " HP)" :
-                        "&c없음 &7(재등장까지 " + Math.max(0, (nextSpawnAt - System.currentTimeMillis()) / 1000) + "초)"));
+                        "&c없음 &7(재등장까지 " + Math.max(0, (global().bossNextSpawn - System.currentTimeMillis()) / 1000) + "초)"));
                 Msg.send(s, "&7클레이모어 확률: " + cfg().getDouble("loot.claymore-chance", cfg().getDouble("drop-chance", 0.5)) + "% &7/ 전리품 " + cfg().getInt("loot.items", 5) + "개");
             }
             default -> {
@@ -346,6 +345,11 @@ public class BossModule extends Module {
         if (bar == null) bar = BossBar.bossBar(Msg.c(NAME), 1f, BossBar.Color.YELLOW, BossBar.Overlay.NOTCHED_10);
     }
 
+    /** 천공의 심판자인지 (즉사 · 비율 피해 무기 제외용) */
+    public boolean isBoss(Entity e) {
+        return e != null && e.getPersistentDataContainer().has(bossKey, PersistentDataType.BYTE);
+    }
+
     private void clearBoss() {
         boss = null;
         try {
@@ -357,7 +361,8 @@ public class BossModule extends Module {
         fightLeft = 0;
         if (bar != null) for (Player p : new ArrayList<>(barViewers)) p.hideBossBar(bar);
         barViewers.clear();
-        nextSpawnAt = System.currentTimeMillis() + (long) (cfg().getDouble("respawn-minutes", 30) * 60_000);
+        global().bossNextSpawn = System.currentTimeMillis() + (long) (cfg().getDouble("respawn-minutes", 30) * 60_000);
+        plugin.store().saveGlobal();   // 재시작해도 다음 강림 시각 유지
     }
 
     /* ======================= 1초마다: 스폰, 보스바, 패턴 ======================= */
@@ -374,7 +379,7 @@ public class BossModule extends Module {
         if (!alive()) {
             if (boss != null) clearBoss();
             // 강림한 뒤에만 이동권으로 입장할 수 있으므로, 주변 플레이어와 관계없이 시간이 되면 강림
-            if (System.currentTimeMillis() >= nextSpawnAt) spawn();
+            if (System.currentTimeMillis() >= global().bossNextSpawn) spawn();
             return;
         }
 
@@ -712,7 +717,7 @@ public class BossModule extends Module {
         } else if (returnLeft > 0) {
             boss = It.of(Material.SKELETON_SKULL).name(NAME + " &7[처치됨]").lore("", "&7전리품 분배 중입니다.");
         } else {
-            long left = Math.max(0, (nextSpawnAt - System.currentTimeMillis()) / 1000);
+            long left = Math.max(0, (global().bossNextSpawn - System.currentTimeMillis()) / 1000);
             boss = It.of(Material.SKELETON_SKULL).name(NAME + " &7[강림 전]")
                     .lore("", "&7다음 강림까지 : &e" + (left <= 0 ? "곧" : fmt(left)), "&8강림하면 전체 알림이 나갑니다.");
         }
@@ -752,7 +757,7 @@ public class BossModule extends Module {
         if (center() == null) return "&7제단이 아직 준비되지 않았습니다.";
         if (alive()) return "&c&l강림 중! &7남은 시간 &e" + fmt(fightLeft);
         if (returnLeft > 0) return "&7전리품 분배 중";
-        long left = Math.max(0, (nextSpawnAt - System.currentTimeMillis()) / 1000);
+        long left = Math.max(0, (global().bossNextSpawn - System.currentTimeMillis()) / 1000);
         return "&7다음 강림까지 &e" + (left <= 0 ? "곧" : fmt(left));
     }
 

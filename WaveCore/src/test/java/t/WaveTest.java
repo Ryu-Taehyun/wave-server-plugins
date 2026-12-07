@@ -976,6 +976,73 @@ public class WaveTest {
     }
 
     @Test
+    void bossProcsAndRespawnTimer() {
+        World w = server.getWorld("world");
+        PlayerMock admin = server.addPlayer("AdmB");
+        admin.setOp(true);
+        server.getScheduler().performTicks(5);
+        admin.teleport(new org.bukkit.Location(w, 0.5, 100, 0.5));
+        admin.performCommand("wave boss setcenter");
+        server.getScheduler().performTicks(40);
+        var boss = findBoss(w);
+        assertNotNull(boss);
+        // 서리 무덤 즉사(15%) · 카오스 반피(10%)는 보스에게 안 걸림
+        for (ItemStack weapon : new ItemStack[]{Items.frostGrave(), Items.chaosApocalypse()}) {
+            admin.getInventory().setItemInMainHand(weapon);
+            for (int i = 0; i < 80; i++) {
+                double hp = boss.getHealth();
+                var ev = new org.bukkit.event.entity.EntityDamageByEntityEvent(admin, boss, org.bukkit.event.entity.EntityDamageEvent.DamageCause.ENTITY_ATTACK,
+                        org.bukkit.damage.DamageSource.builder(org.bukkit.damage.DamageType.PLAYER_ATTACK).withCausingEntity(admin).withDirectEntity(admin).build(), 5.0);
+                server.getPluginManager().callEvent(ev);
+                assertTrue(ev.getDamage() < 1000, "즉사 없음");
+                assertEquals(hp, boss.getHealth(), 1e-9, "반피 없음");
+            }
+        }
+        // 다음 강림 시각은 저장되어 재시작해도 유지
+        boss.remove();
+        server.getScheduler().performTicks(40);
+        assertNull(findBoss(w));
+        long next = plugin.store().global().bossNextSpawn;
+        assertTrue(next > System.currentTimeMillis() + 60_000, "처치 · 사라짐 뒤 재등장 대기");
+        var y = new org.bukkit.configuration.file.YamlConfiguration();
+        assertDoesNotThrow(() -> y.loadFromString(plugin.store().global().toYaml()));
+        var re = new kr.wave.core.data.GlobalData();
+        re.load(y);
+        assertEquals(next, re.bossNextSpawn);
+    }
+
+    @Test
+    void lethalExtraHitGoesThroughDamage() {
+        World w = server.getWorld("world");
+        PlayerMock p = server.addPlayer("Thor");
+        server.getScheduler().performTicks(5);
+        p.getInventory().setItemInMainHand(Items.thunderAxe());
+        var z = (org.bukkit.entity.LivingEntity) w.spawnEntity(new org.bukkit.Location(w, 3, 64, 3), org.bukkit.entity.EntityType.ZOMBIE);
+        java.util.Set<Double> seen = new java.util.HashSet<>();
+        for (int i = 0; i < 150; i++) {
+            z.setHealth(2);
+            var ev = new org.bukkit.event.entity.EntityDamageByEntityEvent(p, z, org.bukkit.event.entity.EntityDamageEvent.DamageCause.ENTITY_ATTACK,
+                    org.bukkit.damage.DamageSource.builder(org.bukkit.damage.DamageType.PLAYER_ATTACK).withCausingEntity(p).withDirectEntity(p).build(), 5.0);
+            server.getPluginManager().callEvent(ev);
+            assertEquals(2, z.getHealth(), 1e-9, "체력을 직접 0 으로 깎지 않음 (토템 · 죽음 막기가 발동하게)");
+            seen.add(ev.getDamage());
+        }
+        assertEquals(2, seen.size(), "발동하면 이번 타격 피해에 고정 피해가 더해짐: " + seen);
+    }
+
+    @Test
+    void reportTargetCannotInjectTags() {
+        PlayerMock admin = server.addPlayer("RepAdm");
+        admin.setOp(true);
+        PlayerMock p = server.addPlayer("Reporter");
+        server.getScheduler().performTicks(5);
+        drain(admin);
+        assertTrue(p.performCommand("report <click:run_command:/stop>Bad 욕설"));
+        String got = drain(admin);
+        assertTrue(got.contains("<click:run_command:/stop>Bad"), "대상 이름은 글자 그대로: " + got);
+    }
+
+    @Test
     void bossDescendsWithoutPlayersNearby() {
         World w = server.getWorld("world");
         PlayerMock admin = server.addPlayer("AdmS");
@@ -3609,6 +3676,16 @@ public class WaveTest {
         li.price = 1000;
         li.item = new ItemStack(Material.DIAMOND, 3);
         plugin.store().global().market.add(li);
+        var au = new kr.wave.core.data.GlobalData.Auction();
+        au.id = 1;
+        au.seller = seller.getUniqueId();
+        au.sellerName = "Seller";
+        au.item = new ItemStack(Material.EMERALD, 2);
+        au.bid = 5000;
+        au.bidder = p.getUniqueId();
+        au.endsAt = System.currentTimeMillis() + 3_600_000;
+        plugin.store().global().auctions.add(au);
+        d.savedItem = new ItemStack(Material.DIAMOND_SWORD);
         int sellerMail = plugin.store().get(seller).mailbox.size();
         // 미리보기 없이 확인하면 거부
         drain(admin);
@@ -3643,7 +3720,9 @@ public class WaveTest {
         assertTrue(d.collected.contains("glacier"), "컬렉션은 기본으로 유지");
         assertEquals(0, d.betToday);
         assertTrue(plugin.store().global().market.isEmpty(), "장터 비움");
-        assertEquals(sellerMail + 1, plugin.store().get(seller).mailbox.size(), "매물은 판매자 우편함으로");
+        assertEquals(sellerMail + 2, plugin.store().get(seller).mailbox.size(), "매물 · 경매 물건은 판매자 우편함으로");
+        assertTrue(plugin.store().global().auctions.isEmpty(), "진행 중인 경매도 정리 (입찰금은 캐시 초기화 전에 돌려줌)");
+        assertNull(d.savedItem, "/등록 칸도 비움");
         var backups = new java.io.File(plugin.getDataFolder(), "backups").listFiles((dir, n) -> n.startsWith("season-") && n.endsWith(".zip"));
         assertNotNull(backups);
         assertEquals(1, backups.length, "백업 생성");

@@ -737,7 +737,7 @@ public class MenuModule extends Module {
             Msg.send(p, "§c아직은 이 명령어를 사용할 수 없습니다. 잠시 후 다시 시도해 주세요.");
             return;
         }
-        String target = Cmd.arg(a, 0) == null ? "" : a[0];
+        String target = Cmd.arg(a, 0) == null ? "" : Msg.esc(a[0]);
         String reason = Cmd.rest(a, 1) == null ? "" : Msg.esc(Cmd.rest(a, 1));
         Msg.send(p, "§c&l[&f&l Security Notice &c&l] &7플레이어 &e" + target + "&7 님의 신고가 접수되었습니다. 곧 시스템에서 처리할 예정이니 기다려 주세요!");
         String report = "&c-----------------------------------------------------%nl%%nl%§c&l[&f&l Security Notice &c&l] &c&l신고가 접수되었습니다.%nl%&7%nl%&7신고한 유저 : &a" + p.getName()

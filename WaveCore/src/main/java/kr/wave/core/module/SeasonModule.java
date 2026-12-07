@@ -57,7 +57,7 @@ public class SeasonModule extends Module {
         EXMONEY("exmoney", false, "유료 캐시 (보유 · 누적 · 랭크 진행)"),
         LEVEL("level", true, "레벨 · 경험치"),
         INVENTORIES("inventories", true, "인벤토리 · 엔더 상자 · 바닐라 경험치 (시즌 유지 아이템은 남김)"),
-        MARKET("market", true, "장터 매물 (판매자 우편함으로 돌려줌)"),
+        MARKET("market", true, "장터 매물 · 진행 중인 경매 (판매자 우편함으로 돌려줌, 입찰금은 입찰자에게)"),
         COLLECTIONS("collections", false, "컬렉션 수집 · 보상 수령 기록"),
         BACKPACK("backpack", true, "배낭(개인 창고)"),
         TEAM_STORAGE("team-storage", true, "팀 창고"),
@@ -182,7 +182,15 @@ public class SeasonModule extends Module {
                 }
             }
             g.market.clear();
-            done.add("장터 " + n + "개 반환");
+            // 진행 중인 경매: 물건은 판매자 우편함, 입찰금은 입찰자에게 돌려줌 (아래 캐시 초기화가 켜져 있으면 함께 지워짐)
+            int au = 0;
+            for (GlobalData.Auction a : new ArrayList<>(g.auctions)) {
+                if (a.item != null && a.seller != null) plugin.module(MailModule.class).send(a.seller, a.item);
+                if (a.bidder != null && a.bid > 0) plugin.store().get(a.bidder).money += a.bid;
+                au++;
+            }
+            g.auctions.clear();
+            done.add("장터 " + n + "개 · 경매 " + au + "개 반환");
         }
         if (on(Part.TEAM_STORAGE)) {
             for (GlobalData.Team t : g.teams.values()) {
@@ -244,6 +252,10 @@ public class SeasonModule extends Module {
             if (on(Part.INVENTORIES)) {
                 d.seasonReturn.addAll(kr.wave.core.Items.seasonKeepIn(d.respawnItems.toArray(new ItemStack[0])));   // 사망 보관 아이템
                 d.respawnItems.clear();
+                if (d.savedItem != null) {   // /등록 보관 칸
+                    d.seasonReturn.addAll(kr.wave.core.Items.seasonKeepIn(new ItemStack[]{d.savedItem}));
+                    d.savedItem = null;
+                }
                 if (Bukkit.getPlayer(d.uuid) == null) d.pendingWipe = resetId;   // 다음 접속 때 비움
             }
             if (on(Part.BET_LIMIT)) {
