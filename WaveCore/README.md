@@ -403,6 +403,11 @@ mvn package
 - 들고 있으면 저항 I 은 그대로, 타격 시 20% 확률로 데미지 1.3배 (`crit-chance`, `crit-multiplier`)
 - 수치는 config `weapons.sealed` (crit-chance, crit-multiplier, chain-damage, chain-radius, boost-seconds, boost-max, boost-cooldown-seconds)
 
+## 방어 밸런스 조정
+- 러셀의 패러독스: 피해 무효 확률 20% → 15%
+- 오로라 퀸트라늄: 피해 흡수(0.8배) 확률 20% → 15%
+- 얼어붙은 제왕의 검: 들고 있으면 저항 I → 들고 있을 때 다른 존재에게 받는 피해 0.9배 (낙하 · 화염 등은 줄지 않음). 예전 설명이 붙은 검은 들면 새 설명으로 바뀜
+
 ## 업적 (`/업적`, 서버 메뉴 → 업적)
 - 13개 업적, 업적마다 3~5단계. 기록이 단계를 넘으면 알림 → `/업적` 에서 클릭해 캐시 보상 받기 (`모두 받기` 버튼)
 - 마지막 단계 보상은 업적 전용 칭호 (프로필 → 칭호에서 적용), 달성하면 전체 공지

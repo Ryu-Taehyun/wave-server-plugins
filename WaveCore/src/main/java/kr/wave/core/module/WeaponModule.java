@@ -703,7 +703,7 @@ public class WeaponModule extends Module {
 
         // 피격자 장비
         if (victim instanceof Player vp) {
-            if (Msg.nameHas(vp.getInventory().getBoots(), Items.N_AURORA_BOOTS) && chance(0.20)) {
+            if (Msg.nameHas(vp.getInventory().getBoots(), Items.N_AURORA_BOOTS) && chance(0.15)) {
                 e.setDamage(e.getDamage() * 0.8);
                 // 오로라 보호막
                 Location mid = vl.clone().add(0, 1, 0);
@@ -726,7 +726,7 @@ public class WeaponModule extends Module {
                 Fx.ring(vl.clone().add(0, 1, 0), 0.9, 22, VOID_W, 1.2f);
                 Msg.soundAt(vl, "block.anvil.land", 0.5f, 2);
             }
-            if (Msg.nameHas(vp.getInventory().getHelmet(), Items.N_RUSSELL) && chance(0.20)) {
+            if (Msg.nameHas(vp.getInventory().getHelmet(), Items.N_RUSSELL) && chance(0.15)) {
                 e.setDamage(0);
                 Msg.soundAt(vl, "entity.illusioner.prepare_mirror", 1, 2);
                 // 러셀의 패러독스: 데미지를 지워버리는 철학의 방패
@@ -737,6 +737,7 @@ public class WeaponModule extends Module {
                 Fx.burst(mid, Particle.END_ROD, 10, 0.08);
             }
             // 원본은 서버에 프로스트 그레이브 소지자가 있으면 모든 피해가 줄어드는 버그가 있어, 소지자 본인만 감소하도록 수정
+            if (Msg.nameHas(vp.getInventory().getItemInMainHand(), Items.N_SEALED_SWORD)) e.setDamage(e.getDamage() * 0.9);   // 봉인검을 들고 있을 때만
             if (hasFrost(vp)) {
                 e.setDamage(e.getDamage() * 0.8);
                 Fx.p(vl.clone().add(0, 1, 0), Particle.SNOWFLAKE, 6, 0.4, 0.01);
@@ -1547,7 +1548,12 @@ public class WeaponModule extends Module {
             if (chest.contains(Items.N_VOID_CHEST)) Fx.p(p.getLocation().add(0, 1, 0), Particle.REVERSE_PORTAL, 3, 0.3, 0.01);
             if (legs.contains(Items.N_RUINER_PANTS)) Fx.dust(p.getLocation().add(0, 0.6, 0), RUIN_D, 0.9f, 3, 0.25);
 
-            if (tool.contains(Items.N_SEALED_SWORD)) effect(p, PotionEffectType.RESISTANCE, 1.5, 1);   // 들고 있으면 저항 I
+            if (tool.contains(Items.N_SEALED_SWORD) && hand.hasItemMeta() && hand.getItemMeta().hasLore() && hand.getItemMeta().lore().stream().anyMatch(c -> Msg.plain(c).contains("저항 I"))) {   // 예전 설명(저항 I)이 붙은 봉인검은 새 설명으로
+                ItemMeta m = hand.getItemMeta();
+                m.lore(Items.sealedSword().getItemMeta().lore());
+                hand.setItemMeta(m);
+                p.getInventory().setItemInMainHand(hand);
+            }
 
             repairLore(p, hand);
 

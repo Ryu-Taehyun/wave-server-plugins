@@ -3175,7 +3175,23 @@ public class WaveTest {
         String lore = String.join("\n", Items.sealedSword().getItemMeta().lore().stream().map(Msg::plain).toList());
         assertTrue(lore.contains("우클릭 시 6초간 타격이 주변 적에게 튀어 피해 1칸") && !lore.contains("냉기") && lore.contains("피해 1칸 (쿨타임 40초)") && !lore.contains("최대 5명") && !lore.contains("최대 3명") && !lore.contains("서리 균열"), lore);
         plugin.module(kr.wave.core.module.WeaponModule.class).secondTick();
-        assertTrue(p.hasPotionEffect(org.bukkit.potion.PotionEffectType.RESISTANCE), "저항 I 유지");
+        assertFalse(p.hasPotionEffect(org.bukkit.potion.PotionEffectType.RESISTANCE), "저항 I 대신 받는 피해 0.9x");
+        assertTrue(lore.contains("받는 데미지가 감소합니다 (0.9x)") && !lore.contains("저항 I"), lore);
+        var zz = (org.bukkit.entity.LivingEntity) w.spawnEntity(new org.bukkit.Location(w, -3, 70, 0), org.bukkit.entity.EntityType.ZOMBIE);
+        var taken = new org.bukkit.event.entity.EntityDamageByEntityEvent(zz, p, org.bukkit.event.entity.EntityDamageEvent.DamageCause.ENTITY_ATTACK, org.bukkit.damage.DamageSource.builder(org.bukkit.damage.DamageType.MOB_ATTACK).withDirectEntity(zz).withCausingEntity(zz).build(), 10.0);
+        server.getPluginManager().callEvent(taken);
+        assertEquals(9.0, taken.getDamage(), 1e-9, "들고 있으면 0.9x");
+        zz.remove();
+        // 예전 설명(저항 I)이 붙은 봉인검은 들고 있으면 새 설명으로 바뀜
+        ItemStack old = Items.sealedSword();
+        var om = old.getItemMeta();
+        om.lore(java.util.List.of(Msg.c("&7무기를 들고 있으면 저항 I이 부여됩니다")));
+        old.setItemMeta(om);
+        p.getInventory().setItemInMainHand(old);
+        plugin.module(kr.wave.core.module.WeaponModule.class).secondTick();
+        String now = String.join("\n", p.getInventory().getItemInMainHand().getItemMeta().lore().stream().map(Msg::plain).toList());
+        assertTrue(now.contains("0.9x") && !now.contains("저항 I"), now);
+        p.getInventory().setItemInMainHand(Items.sealedSword());
         org.bukkit.entity.LivingEntity[] mobs = new org.bukkit.entity.LivingEntity[6];
         for (int i = 0; i < 6; i++) mobs[i] = (org.bukkit.entity.LivingEntity) w.spawnEntity(new org.bukkit.Location(w, 2 + i * 2, 70, 0), org.bukkit.entity.EntityType.ZOMBIE);
         double[] hp = new double[6];
