@@ -99,7 +99,7 @@ public class WeaponModule extends Module {
     private final Map<UUID, Long> newCharCd2 = new HashMap<>();
     private final Map<UUID, Long> claymoreCd = new HashMap<>();
     /** 종말의 투구 위기의 장막: 끝나는 시각 · 다음에 다시 켜질 수 있는 시각 */
-    private final Map<UUID, Long> helmShieldUntil = new HashMap<>(), helmShieldCd = new HashMap<>(), vineCd = new HashMap<>(), vined = new HashMap<>(), natureShieldCd = new HashMap<>();
+    private final Map<UUID, Long> helmShieldUntil = new HashMap<>(), helmShieldCd = new HashMap<>(), vineCd = new HashMap<>();
     private final Map<UUID, Long> flashCd = new HashMap<>(), flashFallSafe = new HashMap<>();
     private final Map<UUID, Integer> blockUseTick = new HashMap<>();
     private final Map<UUID, Long> repelUntil = new HashMap<>();   // 파동의 지팡이: 대상별 다시 밀릴 수 있는 시각
@@ -144,7 +144,7 @@ public class WeaponModule extends Module {
         }, "모두지급", "giveall");
         cmd("랜덤박스지급", ADMIN, (s, l, a) -> give(s, Items.ruinerScythe(), Items.sealedWings(), Items.ruinerPants(), Items.sealedSword(), Items.thunderAxe(), Items.chaosApocalypse(), Items.darknessWave(), Items.chaosHelmet()));
         cmd("epicitems", ADMIN, (s, l, a) -> give(s, Items.vibranium(), Items.quantumMatter(), Items.quantumSword(), Items.auroraBoots(), Items.voidChest(), Items.voidBow(),
-                Items.russellHelmet(), Items.aristotlePickaxe(), Items.chronos(0), Items.natureBoots(), Items.natureChest(), Items.galePlume(), Items.repelStick()));
+                Items.russellHelmet(), Items.aristotlePickaxe(), Items.chronos(0), Items.natureBoots(), Items.galePlume(), Items.repelStick()));
         cmd("chronoss", ADMIN, (s, l, a) -> give(s, Items.chronos(0), Items.chronos(1), Items.chronos(2), Items.chronos(3), Items.chronos(4), Items.chronos(5), Items.chronos(6),
                 Items.timeShard(), Items.ruinerEssence(), Items.frostGrave()));
         String[][] boxes = {{"저장상자1", "box"}, {"저장상자2", "box1"}, {"저장상자3", "final"}, {"저장상자4", "final1"}};
@@ -240,9 +240,7 @@ public class WeaponModule extends Module {
         if (src == null || src == p || vineCd.getOrDefault(p.getUniqueId(), 0L) > now
                 || !chance(cfg.getDouble("weapons.nature-boots.vine-chance", 0.2))) return;
         vineCd.put(p.getUniqueId(), now + (long) (cfg.getDouble("weapons.nature-boots.vine-cooldown-seconds", 15) * 1000));
-        double sec = cfg.getDouble("weapons.nature-boots.vine-seconds", 2);
-        effect(src, PotionEffectType.SLOWNESS, sec, 3);
-        vined.put(src.getUniqueId(), now + (long) (sec * 1000));   // 대자연의 수호 갑주 추가 피해용
+        effect(src, PotionEffectType.SLOWNESS, cfg.getDouble("weapons.nature-boots.vine-seconds", 2), 3);
         Fx.fade(src.getLocation().add(0, 0.5, 0), NATURE_Y, NATURE, 1.1f, 16, 0.5);
         Fx.p(src.getLocation().add(0, 0.3, 0), Particle.HAPPY_VILLAGER, 10, 0.4, 0);
         Msg.soundAt(src.getLocation(), "block.vine.place", 1f, 0.7f);
@@ -714,15 +712,6 @@ public class WeaponModule extends Module {
         }
 
         // 피격자 장비
-        // 대자연의 수호 갑주: 덩굴에 묶인(구속이 실제로 걸린) 적에게 추가 피해
-        Player striker = attacker != null ? attacker : shooter;
-        if (striker != null && vined.getOrDefault(victim.getUniqueId(), 0L) > System.currentTimeMillis()
-                && victim.hasPotionEffect(PotionEffectType.SLOWNESS)
-                && Msg.nameHas(striker.getInventory().getChestplate(), Items.N_NATURE_CHEST)) {
-            e.setDamage(e.getDamage() * plugin.getConfig().getDouble("weapons.nature-chest.vine-bonus", 1.2));
-            Fx.fade(vl.clone().add(0, 1, 0), NATURE_Y, NATURE, 1.0f, 12, 0.4);
-        }
-
         if (victim instanceof Player vp) {
             if (Msg.nameHas(vp.getInventory().getBoots(), Items.N_AURORA_BOOTS) && chance(0.15)) {
                 e.setDamage(e.getDamage() * 0.8);
@@ -1549,7 +1538,6 @@ public class WeaponModule extends Module {
         double frostBonus = plugin.getConfig().getDouble("health.frost-bonus", legacy);
         float fastWalk = (float) plugin.getConfig().getDouble("health.claymore-walk-speed", 0.24);
 
-        vined.values().removeIf(t -> t <= now);
         for (Player p : Bukkit.getOnlinePlayers()) {
             UUID id = p.getUniqueId();
             ItemStack hand = p.getInventory().getItemInMainHand();
@@ -1565,15 +1553,6 @@ public class WeaponModule extends Module {
                 if (FORESTS.contains(p.getLocation().getBlock().getBiome())) {
                     effect(p, PotionEffectType.REGENERATION, 1.5, 2);
                     Fx.p(p.getLocation().add(0, 1, 0), Particle.HAPPY_VILLAGER, 4, 0.5, 0);
-                }
-            }
-            if (chest.contains(Items.N_NATURE_CHEST)) {
-                Fx.fade(p.getLocation().add(0, 1.1, 0), NATURE_Y, NATURE, 0.9f, 3, 0.35);
-                if (FORESTS.contains(p.getLocation().getBlock().getBiome()) && natureShieldCd.getOrDefault(id, 0L) <= now) {
-                    double sec = plugin.getConfig().getDouble("weapons.nature-chest.absorption-interval-seconds", 30);
-                    natureShieldCd.put(id, now + (long) (sec * 1000));
-                    effect(p, PotionEffectType.ABSORPTION, sec, 1);   // 쿨타임마다 새로 채움 (매초 갱신하면 무한 흡수)
-                    Fx.p(p.getLocation().add(0, 1, 0), Particle.HAPPY_VILLAGER, 10, 0.5, 0);
                 }
             }
             if (boots.contains(Items.N_NATURE_BOOTS)) {

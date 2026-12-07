@@ -1522,41 +1522,6 @@ public class WaveTest {
     }
 
     @Test
-    void natureChest() {
-        plugin.getConfig().set("weapons.nature-boots.vine-chance", 1.0);
-        String lore = String.join("\n", Items.natureChest().getItemMeta().lore().stream().map(Msg::plain).toList());
-        assertTrue(lore.contains("30초마다 흡수 I") && lore.contains("덩굴에 묶인 적을 공격하면 데미지가 1.2배") && lore.contains("시즌이 지나도 유지"), lore);
-        PlayerMock boots = server.addPlayer("VineB");
-        PlayerMock chest = server.addPlayer("VineC");
-        server.getScheduler().performTicks(5);
-        boots.getInventory().setBoots(Items.natureBoots());
-        chest.getInventory().setChestplate(Items.natureChest());
-        var z = boots.getWorld().spawn(boots.getLocation().add(2, 0, 0), org.bukkit.entity.Zombie.class);
-        var free = boots.getWorld().spawn(boots.getLocation().add(3, 0, 0), org.bukkit.entity.Zombie.class);
-        server.getPluginManager().callEvent(new org.bukkit.event.entity.EntityDamageByEntityEvent(z, boots, org.bukkit.event.entity.EntityDamageEvent.DamageCause.ENTITY_ATTACK, org.bukkit.damage.DamageSource.builder(org.bukkit.damage.DamageType.MOB_ATTACK).withDirectEntity(z).withCausingEntity(z).build(), 1));
-        assertTrue(z.hasPotionEffect(org.bukkit.potion.PotionEffectType.SLOWNESS), "덩굴 속박");
-        java.util.function.Function<org.bukkit.entity.LivingEntity, Double> hitBy = v -> {
-            var ev = new org.bukkit.event.entity.EntityDamageByEntityEvent(chest, v, org.bukkit.event.entity.EntityDamageEvent.DamageCause.ENTITY_ATTACK, org.bukkit.damage.DamageSource.builder(org.bukkit.damage.DamageType.PLAYER_ATTACK).withDirectEntity(chest).withCausingEntity(chest).build(), 5);
-            server.getPluginManager().callEvent(ev);
-            return ev.getDamage();
-        };
-        assertEquals(6.0, hitBy.apply(z), 1e-9, "묶인 적 1.2배");
-        assertEquals(5.0, hitBy.apply(free), 1e-9, "안 묶인 적은 그대로");
-        chest.getInventory().setChestplate(null);
-        assertEquals(5.0, hitBy.apply(z), 1e-9, "갑주 없으면 그대로");
-        // 숲: 30초마다 흡수 I (매초 다시 채우지 않음)
-        chest.getInventory().setChestplate(Items.natureChest());
-        var loc = chest.getLocation().getBlock();
-        chest.getWorld().setBiome(loc.getX(), loc.getY(), loc.getZ(), org.bukkit.block.Biome.FOREST);
-        var wm = plugin.module(kr.wave.core.module.WeaponModule.class);
-        wm.secondTick();
-        assertTrue(chest.hasPotionEffect(org.bukkit.potion.PotionEffectType.ABSORPTION), "숲에서 흡수 I");
-        chest.removePotionEffect(org.bukkit.potion.PotionEffectType.ABSORPTION);
-        wm.secondTick();
-        assertFalse(chest.hasPotionEffect(org.bukkit.potion.PotionEffectType.ABSORPTION), "쿨타임 중엔 다시 안 줌");
-    }
-
-    @Test
     void natureBootsVine() {
         plugin.getConfig().set("weapons.nature-boots.vine-chance", 1.0);
         PlayerMock p = server.addPlayer("Vine");

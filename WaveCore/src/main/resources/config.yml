@@ -94,9 +94,6 @@ weapons:
     vine-chance: 0.2               # 공격받을 시 공격자에게 구속 III 확률
     vine-seconds: 2
     vine-cooldown-seconds: 15
-  nature-chest:                    # 대자연의 수호 갑주
-    vine-bonus: 1.2                # 덩굴 속박에 걸린 적을 때릴 때 피해 배율
-    absorption-interval-seconds: 30  # 숲 바이옴에서 흡수 I 를 새로 받는 간격 (초)
   chaos-helmet:                    # 종말의 투구
     wither-chance: 0.15            # 공격받을 시 공격자에게 위더 I 확률
     wither-seconds: 3
