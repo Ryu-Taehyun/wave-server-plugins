@@ -86,6 +86,7 @@ public final class Items {
     public static final String N_RUINER_SCYTHE = "[Ruiner] [Lv.✕] 파괴의 낫";
     public static final String N_RUINER_PANTS = "[Ruiner] [Lv.✕] 재앙의 서막 바지";
     public static final String N_NATURE_BOOTS = "[Natural] [Lv.✦] 대자연의 황혼";
+    public static final String N_NATURE_CHEST = "[Natural] [Lv.✦] 대자연의 수호 갑주";
     public static final String N_VOID_CHEST = "[Void] [Lv.✕] 뒤틀린 차원의 갑옷";
     public static final String N_VOID_BOW = "[Void] [Lv.✕] 공허의 속삭임";
     public static final String N_RUSSELL = "[Lv.✕] 러셀의 패러독스";
@@ -133,7 +134,7 @@ public final class Items {
                 Items::claymoreSd, Items::frostGrave, Items::newCharacteristic, Items::sealedSword, Items::sealedWings,
                 Items::ruinerScythe, Items::ruinerPants, Items::chaosApocalypse, Items::darknessWave, Items::chaosHelmet,
                 Items::voidBow, Items::voidChest, Items::russellHelmet, Items::aristotlePickaxe, Items::quantumSword,
-                Items::auroraBoots, Items::natureBoots, Items::thunderAxe, Items::galePlume, Items::repelStick,
+                Items::auroraBoots, Items::natureBoots, Items::natureChest, Items::thunderAxe, Items::galePlume, Items::repelStick,
                 Items::claymoreJs, Items::emberBrand, Items::umbralChain, Items::echoBell, Items::timePiecerWind,
                 () -> melon(1), Items::newbiePass, Items::legendVoucher, Items::mythicVoucher, Items::altarTicket,
                 Items::timeShard, Items::quantumMatter, Items::vibranium, Items::ruinerEssence));
@@ -593,6 +594,12 @@ public final class Items {
         return It.of(Material.DIAMOND_BOOTS).ench(Enchantment.PROTECTION, 4)
                 .name("<b><gradient:#D4AF37:#FDFBF0><italic:false><b>[Quantum] [Lv.A] 오로라 퀸트라늄</b></gradient></b>")
                 .lore("%nl%&7등급 : &dEpic%nl%%nl%<gradient:#D4AF37:#FDFBF0><italic:false><bold:true>[Lv.Absolute 특성]%nl%&8&l>> &7일정 확률로 공격받을 시 &e데미지의 일부를 흡수&7합니다").build();
+    }
+
+    public static ItemStack natureChest() {
+        return It.of(Material.DIAMOND_CHESTPLATE).unbreakable().ench(Enchantment.PROTECTION, 5)
+                .name("<gradient:#F5E400:#95FFBE><italic:false><b>[Natural]</b><b> [Lv.✦</b><b>] 대자연의 수호 갑주</b></gradient>")
+                .lore("%nl%&7등급 : <gradient:#F5E400:#95FFBE><italic:false><b>The Echoe</b><b>s o</b><b>f Nature</b></gradient>%nl%&7스페셜 테마 뽑기에서만 획득할 수 있는 아이템입니다.%nl%%nl%<gradient:#F5E400:#95FFBE><italic:false><b>[대지의 수호]</b></gradient>%nl%&e&l>> &7방어구가 &f부서지지 않습니다%nl%&e&l>> &7숲 바이옴에 있을 시 &f30초&7마다 <color:#95FFBE>흡수 I</color>&7를 부여받습니다%nl%&e&l>> &7덩굴에 묶인 적을 공격하면 &e데미지&7가 &f1.2배&7가 됩니다" + SEASON_KEEP).build();
     }
 
     public static ItemStack natureBoots() {
