@@ -90,6 +90,10 @@ weapons:
     damage: 6.5                    # 무기 고정 데미지
     skill-damage: 4.0              # 혼돈의 파열 피해 (4 = 하트 2칸, 이 피해로는 죽지 않음)
     skill-cooldown-seconds: 45
+  nature-boots:                    # 대자연의 황혼 덩굴 속박
+    vine-chance: 0.2               # 공격받을 시 공격자에게 구속 III 확률
+    vine-seconds: 2
+    vine-cooldown-seconds: 15
   chaos-helmet:                    # 종말의 투구
     wither-chance: 0.15            # 공격받을 시 공격자에게 위더 I 확률
     wither-seconds: 3

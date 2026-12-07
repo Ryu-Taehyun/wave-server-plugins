@@ -99,7 +99,7 @@ public class WeaponModule extends Module {
     private final Map<UUID, Long> newCharCd2 = new HashMap<>();
     private final Map<UUID, Long> claymoreCd = new HashMap<>();
     /** 종말의 투구 위기의 장막: 끝나는 시각 · 다음에 다시 켜질 수 있는 시각 */
-    private final Map<UUID, Long> helmShieldUntil = new HashMap<>(), helmShieldCd = new HashMap<>();
+    private final Map<UUID, Long> helmShieldUntil = new HashMap<>(), helmShieldCd = new HashMap<>(), vineCd = new HashMap<>();
     private final Map<UUID, Long> flashCd = new HashMap<>(), flashFallSafe = new HashMap<>();
     private final Map<UUID, Integer> blockUseTick = new HashMap<>();
     private final Map<UUID, Long> repelUntil = new HashMap<>();   // 파동의 지팡이: 대상별 다시 밀릴 수 있는 시각
@@ -229,14 +229,22 @@ public class WeaponModule extends Module {
         e.addPotionEffect(new PotionEffect(type, (int) Math.round(seconds * 20), level - 1));
     }
 
-    /** 대자연의 황혼: 장착 중에는 배고픔이 줄지 않음 (먹어서 오르는 것은 그대로) */
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-    public void onHunger(org.bukkit.event.entity.FoodLevelChangeEvent e) {
-        if (!(e.getEntity() instanceof Player p)) return;
-        if (e.getFoodLevel() >= p.getFoodLevel()) return;
-        if (!Msg.nameHas(p.getInventory().getBoots(), Items.N_NATURE_BOOTS)) return;
-        e.setCancelled(true);
-        if (p.getSaturation() < 5f) p.setSaturation(5f);   // 달리기/점프 소모(지침)도 포화도로 흡수
+    /** 대자연의 황혼 덩굴 속박: 공격받으면 확률로 공격자 구속 III (쿨타임) */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onNatureVine(EntityDamageByEntityEvent e) {
+        if (probing || !(e.getEntity() instanceof Player p) || !Msg.nameHas(p.getInventory().getBoots(), Items.N_NATURE_BOOTS)) return;
+        var cfg = plugin.getConfig();
+        LivingEntity src = e.getDamager() instanceof LivingEntity le ? le
+                : e.getDamager() instanceof Projectile pr && pr.getShooter() instanceof LivingEntity sh ? sh : null;
+        long now = System.currentTimeMillis();
+        if (src == null || src == p || vineCd.getOrDefault(p.getUniqueId(), 0L) > now
+                || !chance(cfg.getDouble("weapons.nature-boots.vine-chance", 0.2))) return;
+        vineCd.put(p.getUniqueId(), now + (long) (cfg.getDouble("weapons.nature-boots.vine-cooldown-seconds", 15) * 1000));
+        effect(src, PotionEffectType.SLOWNESS, cfg.getDouble("weapons.nature-boots.vine-seconds", 2), 3);
+        Fx.fade(src.getLocation().add(0, 0.5, 0), NATURE_Y, NATURE, 1.1f, 16, 0.5);
+        Fx.p(src.getLocation().add(0, 0.3, 0), Particle.HAPPY_VILLAGER, 10, 0.4, 0);
+        Msg.soundAt(src.getLocation(), "block.vine.place", 1f, 0.7f);
+        Msg.actionBar(p, "<gradient:#F5E400:#95FFBE><b>[✦] 덩굴 속박</b></gradient> &f공격자를 덩굴로 묶었습니다");
     }
 
     /** 심판의 빛 충격파 범위 안: 실명 + 구속 + 약간의 피해 (config weapons.claymore-splash) */

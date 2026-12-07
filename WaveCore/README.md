@@ -411,6 +411,10 @@ mvn package
 - 종말의 투구 위기의 장막: 체력 30% 미만이면 항상 받는 피해 20% 감소 → 30% 미만이 되는 순간 3초간만 20% 감소, 쿨타임 60초 (`weapons.chaos-helmet` low-health-seconds, low-health-cooldown-seconds)
 - 재앙의 서막 바지: 보호 VI → V (예전 바지는 접속 시 V로 내려감), 낙하 · 화염 피해 50% → 20% 감소, 힘 II 조건 체력 30% → 25% 이하, 죽음 거부 확률 20% → 10% (`weapons.ruiner-pants` fall-fire-multiplier, low-health, deny-death-chance)
 
+## 대자연의 황혼 리뉴얼
+- 장착 시 배고픔이 줄지 않음 → **덩굴 속박**: 공격받으면 20% 확률로 공격자(화살 포함)에게 구속 III 2초, 쿨타임 15초 (`weapons.nature-boots` vine-chance, vine-seconds, vine-cooldown-seconds). 종말의 투구 착용자는 구속 면역이라 안 걸림
+- 예전 신발은 접속 시 새 설명으로 바뀜
+
 ## 업적 (`/업적`, 서버 메뉴 → 업적)
 - 13개 업적, 업적마다 3~5단계. 기록이 단계를 넘으면 알림 → `/업적` 에서 클릭해 캐시 보상 받기 (`모두 받기` 버튼)
 - 마지막 단계 보상은 업적 전용 칭호 (프로필 → 칭호에서 적용), 달성하면 전체 공지

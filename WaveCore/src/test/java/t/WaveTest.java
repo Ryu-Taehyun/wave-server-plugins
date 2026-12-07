@@ -1522,21 +1522,26 @@ public class WaveTest {
     }
 
     @Test
-    void natureBootsStopHunger() {
-        PlayerMock p = server.addPlayer("Hungry");
+    void natureBootsVine() {
+        plugin.getConfig().set("weapons.nature-boots.vine-chance", 1.0);
+        PlayerMock p = server.addPlayer("Vine");
         server.getScheduler().performTicks(5);
+        String lore = String.join("\n", Items.natureBoots().getItemMeta().lore().stream().map(Msg::plain).toList());
+        assertTrue(lore.contains("덩굴로 묶어 구속 III") && lore.contains("쿨타임 15초") && !lore.contains("배고픔"), lore);
         p.setFoodLevel(20);
+        p.getInventory().setBoots(Items.natureBoots());
         var drop = new org.bukkit.event.entity.FoodLevelChangeEvent(p, 19);
         server.getPluginManager().callEvent(drop);
-        assertFalse(drop.isCancelled(), "신발 없으면 배고픔 감소");
-        p.getInventory().setBoots(Items.natureBoots());
-        var drop2 = new org.bukkit.event.entity.FoodLevelChangeEvent(p, 19);
-        server.getPluginManager().callEvent(drop2);
-        assertTrue(drop2.isCancelled(), "대자연의 황혼: 배고픔 감소 안 함");
-        p.setFoodLevel(10);
-        var eat = new org.bukkit.event.entity.FoodLevelChangeEvent(p, 16);
-        server.getPluginManager().callEvent(eat);
-        assertFalse(eat.isCancelled(), "먹는 것은 그대로");
+        assertFalse(drop.isCancelled(), "배고픔은 이제 줄어듦");
+        java.util.function.Function<org.bukkit.entity.Zombie, Boolean> hit = z -> {
+            server.getPluginManager().callEvent(new org.bukkit.event.entity.EntityDamageByEntityEvent(z, p, org.bukkit.event.entity.EntityDamageEvent.DamageCause.ENTITY_ATTACK, org.bukkit.damage.DamageSource.builder(org.bukkit.damage.DamageType.MOB_ATTACK).withDirectEntity(z).withCausingEntity(z).build(), 1));
+            var s = z.getPotionEffect(org.bukkit.potion.PotionEffectType.SLOWNESS);
+            return s != null && s.getAmplifier() == 2;
+        };
+        var z1 = p.getWorld().spawn(p.getLocation().add(2, 0, 0), org.bukkit.entity.Zombie.class);
+        assertTrue(hit.apply(z1), "공격자 구속 III");
+        var z2 = p.getWorld().spawn(p.getLocation().add(2, 0, 0), org.bukkit.entity.Zombie.class);
+        assertFalse(hit.apply(z2), "쿨타임 중에는 안 걸림");
     }
 
     @Test
