@@ -98,6 +98,8 @@ public class WeaponModule extends Module {
     private final Map<UUID, Long> newCharCd1 = new HashMap<>();
     private final Map<UUID, Long> newCharCd2 = new HashMap<>();
     private final Map<UUID, Long> claymoreCd = new HashMap<>();
+    /** 종말의 투구 위기의 장막: 끝나는 시각 · 다음에 다시 켜질 수 있는 시각 */
+    private final Map<UUID, Long> helmShieldUntil = new HashMap<>(), helmShieldCd = new HashMap<>();
     private final Map<UUID, Long> flashCd = new HashMap<>(), flashFallSafe = new HashMap<>();
     private final Map<UUID, Integer> blockUseTick = new HashMap<>();
     private final Map<UUID, Long> repelUntil = new HashMap<>();   // 파동의 지팡이: 대상별 다시 밀릴 수 있는 시각
@@ -1345,12 +1347,23 @@ public class WeaponModule extends Module {
         if ((t.equals(PotionEffectType.WEAKNESS) || t.equals(PotionEffectType.SLOWNESS)) && chaosHelm(p)) e.setCancelled(true);
     }
 
-    /** 체력 30% 미만이면 받는 피해 25% 감소 */
+    /** 위기의 장막: 체력이 30% 미만이 되면 3초간 받는 피해 20% 감소 (쿨타임 60초) */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onChaosHelmReduce(org.bukkit.event.entity.EntityDamageEvent e) {
         if (probing || !(e.getEntity() instanceof Player p) || !chaosHelm(p)) return;
         var cfg = plugin.getConfig();
-        if (p.getHealth() >= maxHealth(p) * cfg.getDouble("weapons.chaos-helmet.low-health", 0.3)) return;
+        UUID id = p.getUniqueId();
+        long now = System.currentTimeMillis();
+        if (helmShieldUntil.getOrDefault(id, 0L) <= now) {
+            // 이번 피해로 30% 미만이 되거나 이미 미만이면 켜짐
+            if (p.getHealth() - e.getFinalDamage() >= maxHealth(p) * cfg.getDouble("weapons.chaos-helmet.low-health", 0.3)) return;
+            if (helmShieldCd.getOrDefault(id, 0L) > now) return;
+            helmShieldUntil.put(id, now + (long) (cfg.getDouble("weapons.chaos-helmet.low-health-seconds", 3) * 1000));
+            helmShieldCd.put(id, now + (long) (cfg.getDouble("weapons.chaos-helmet.low-health-cooldown-seconds", 60) * 1000));
+            Msg.actionBar(p, "<gradient:#1F1F1F:#BCBCBC><b>[✦] 위기의 장막</b></gradient> &f잠시 받는 데미지가 줄어듭니다");
+            Msg.sound(p, "entity.wither.ambient", 0.4f, 1.6f);
+            Fx.fade(p.getLocation().add(0, 1, 0), CHAOS_D, CHAOS_L, 1.3f, 20, 0.6);
+        }
         e.setDamage(e.getDamage() * (1 - cfg.getDouble("weapons.chaos-helmet.low-health-reduction", 0.20)));
         Fx.p(p.getLocation().add(0, 1, 0), Particle.SMOKE, 6, 0.3, 0.02);
     }

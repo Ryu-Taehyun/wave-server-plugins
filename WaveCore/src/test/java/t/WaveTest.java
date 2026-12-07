@@ -3230,7 +3230,7 @@ public class WaveTest {
         assertNotNull(Items.special("chaos_helmet"));
         String lore = String.join("\n", Items.chaosHelmet().getItemMeta().lore().stream().map(Msg::plain).toList());
         assertTrue(lore.contains("방어구가 부서지지 않습니다") && lore.contains("위더 I") && lore.contains("나약함과 구속에 걸리지 않습니다")
-                && lore.contains("30% 미만일 때 받는 데미지가 20% 감소") && !lore.contains("어둠"), lore);
+                && lore.contains("30% 미만이 되면 3초간 받는 데미지가 20% 감소") && lore.contains("쿨타임 1분") && !lore.contains("어둠"), lore);
         assertTrue(Items.chaosHelmet().getItemMeta().isUnbreakable());
         // 나약함 · 구속 면역
         p.addPotionEffect(new org.bukkit.potion.PotionEffect(org.bukkit.potion.PotionEffectType.WEAKNESS, 100, 0));
@@ -3245,11 +3245,21 @@ public class WaveTest {
         server.getPluginManager().callEvent(ev);
         assertTrue(z.hasPotionEffect(org.bukkit.potion.PotionEffectType.WITHER), "공격자 위더");
         assertEquals(4.0, ev.getDamage(), 1e-9, "체력 많을 때는 감소 없음");
-        // 체력 30% 미만: 25% 감소
+        // 위기의 장막: 30% 미만이 되면 3초간 20% 감소, 쿨타임 60초
+        java.util.function.Supplier<Double> hitP = () -> {
+            var ev2 = new org.bukkit.event.entity.EntityDamageByEntityEvent(z, p, org.bukkit.event.entity.EntityDamageEvent.DamageCause.ENTITY_ATTACK, org.bukkit.damage.DamageSource.builder(org.bukkit.damage.DamageType.MOB_ATTACK).withDirectEntity(z).withCausingEntity(z).build(), 4);
+            server.getPluginManager().callEvent(ev2);
+            return ev2.getDamage();
+        };
+        plugin.getConfig().set("weapons.chaos-helmet.low-health-seconds", 0.05);
+        p.setHealth(9);
+        assertEquals(3.2, hitP.get(), 1e-9, "이번 피해로 30% 미만이 되면 켜짐 (이번 피해도 감소)");
         p.setHealth(5);
-        var ev2 = new org.bukkit.event.entity.EntityDamageByEntityEvent(z, p, org.bukkit.event.entity.EntityDamageEvent.DamageCause.ENTITY_ATTACK, org.bukkit.damage.DamageSource.builder(org.bukkit.damage.DamageType.MOB_ATTACK).withDirectEntity(z).withCausingEntity(z).build(), 4);
-        server.getPluginManager().callEvent(ev2);
-        assertEquals(3.2, ev2.getDamage(), 1e-9, "20% 감소");
+        assertEquals(3.2, hitP.get(), 1e-9, "켜져 있는 동안 감소");
+        try { Thread.sleep(80); } catch (InterruptedException ignored) { }
+        p.setHealth(5);
+        assertEquals(4.0, hitP.get(), 1e-9, "끝난 뒤 쿨타임 동안은 감소 없음");
+        plugin.getConfig().set("weapons.chaos-helmet.low-health-seconds", 3);
         // 상자 구성품
         var cm = plugin.module(kr.wave.core.module.CrateModule.class);
         boolean inCrate = false;

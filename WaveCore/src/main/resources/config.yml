@@ -93,8 +93,10 @@ weapons:
   chaos-helmet:                    # 종말의 투구
     wither-chance: 0.15            # 공격받을 시 공격자에게 위더 I 확률
     wither-seconds: 3
-    low-health: 0.3                # 체력이 이 비율 미만일 때
-    low-health-reduction: 0.20     # 받는 데미지 감소 비율
+    low-health: 0.3                # 위기의 장막: 체력이 이 비율 미만이 되면
+    low-health-seconds: 3          #   이 시간(초) 동안
+    low-health-reduction: 0.20     #   받는 데미지 감소 비율
+    low-health-cooldown-seconds: 60  # 다시 켜지기까지 (초)
   claymore-splash:
     radius: 4.0
     damage: 3.0              # 2 = 하트 1칸
