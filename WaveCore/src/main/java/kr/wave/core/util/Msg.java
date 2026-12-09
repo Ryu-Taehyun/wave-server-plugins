@@ -144,10 +144,15 @@ public final class Msg {
     }
 
     /** 아이템 이름(색상 제외). 이름이 없으면 "" */
+    private static final org.bukkit.NamespacedKey STARFORCE = new org.bukkit.NamespacedKey("wavecore", "starforce");
+
     public static String name(ItemStack it) {
         if (it == null || it.getType().isAir() || !it.hasItemMeta()) return "";
         ItemMeta meta = it.getItemMeta();
-        return meta.hasDisplayName() ? plain(meta.displayName()) : "";
+        if (!meta.hasDisplayName()) return "";
+        String n = plain(meta.displayName());
+        // 강화한 장비만 이름 끝 스타포스 표시를 뺌 (크로노스의 칼날 (+n) 단계 표시는 그대로)
+        return meta.getPersistentDataContainer().has(STARFORCE) ? n.replaceFirst(" (★\\d+|\\(\\+\\d+\\))$", "") : n;
     }
 
     public static boolean nameIs(ItemStack it, String plain) {

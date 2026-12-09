@@ -1359,10 +1359,13 @@ public class WaveTest {
         assertEquals(10_000_000 - 5_000, d.money);
         var mods = h.getItemMeta().getAttributeModifiers(org.bukkit.attribute.Attribute.ATTACK_DAMAGE);
         assertTrue(mods.stream().anyMatch(m -> m.getKey().equals(kr.wave.core.module.StarforceModule.MOD) && Math.abs(m.getAmount() - 0.2) < 1e-9), String.valueOf(mods));
-        assertTrue(Msg.plain(h.getItemMeta().lore().get(0)).startsWith("★☆"), Msg.plain(h.getItemMeta().lore().get(0)));
-        // 접속 시 설명 갱신에도 별 줄이 남음
+        String nm = Msg.plain(h.getItemMeta().displayName());
+        assertTrue(nm.endsWith(" (+1)"), nm);
+        assertFalse(Msg.plain(h.getItemMeta().lore().get(0)).startsWith("★"), "별은 설명이 아닌 이름에");
+        assertEquals(Msg.name(Items.sealedSword()), Msg.name(h), "이름 판별은 별 표시를 무시");
+        // 접속 시 이름 갱신에도 별이 하나만 남음
         plugin.module(kr.wave.core.module.WeaponModule.class).refresh(h);
-        assertTrue(Msg.plain(h.getItemMeta().lore().get(0)).startsWith("★☆"));
+        assertEquals(nm, Msg.plain(h.getItemMeta().displayName()));
         assertEquals(1, h.getItemMeta().lore().stream().filter(c -> Msg.plain(c).startsWith("스타포스 +")).count(), "블록 하나만");
 
         // 강화석 부족: ★5 는 1개 필요
