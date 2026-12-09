@@ -545,7 +545,7 @@ public class WeaponModule extends Module {
                 }
             }
             if (tool.contains(Items.N_RUINER_SCYTHE)) {
-                e.setDamage(6);
+                e.setDamage(6 + StarforceModule.attackBonus(attacker.getInventory().getItemInMainHand()));   // 고정 6 + 스타포스
                 effect(victim, PotionEffectType.SLOWNESS, 2.5, 1);
                 Location mid = vl.clone().add(0, 1, 0);
                 Fx.p(mid, Particle.FLAME, 20, 0.6, 0.05);

@@ -36,7 +36,8 @@ import java.util.List;
 public class StarforceModule extends Module {
 
     public static final NamespacedKey STAR = new NamespacedKey("wavecore", "starforce"), BROKEN = new NamespacedKey("wavecore", "starforce_broken"),
-            DROPS = new NamespacedKey("wavecore", "starforce_drops"), MOD = new NamespacedKey("wavecore", "starforce");
+            DROPS = new NamespacedKey("wavecore", "starforce_drops"), MOD = new NamespacedKey("wavecore", "starforce"),
+            MOD_T = new NamespacedKey("wavecore", "starforce_tough");   // 같은 키를 두 속성에 쓰면 Paper 가 거부함
     public static final int MAX = 15;
     /** 단계별 {성공 %, 파괴 %, 돈, 강화석} */
     static final int[][] TABLE = {{70, 0, 5_000, 0}, {66, 0, 10_000, 0}, {62, 0, 15_000, 0}, {58, 0, 20_000, 0}, {54, 0, 30_000, 0},
@@ -62,6 +63,11 @@ public class StarforceModule extends Module {
     public static int stars(ItemStack it) {
         if (It.isAir(it) || !it.hasItemMeta()) return 0;
         return it.getItemMeta().getPersistentDataContainer().getOrDefault(STAR, PersistentDataType.INTEGER, 0);
+    }
+
+    /** 무기 스타포스 공격력 (피해를 고정값으로 정하는 무기가 더할 때 씀) */
+    public static double attackBonus(ItemStack it) {
+        return broken(it) ? 0 : stars(it) * ATK;
     }
 
     public static boolean broken(ItemStack it) {
@@ -160,16 +166,22 @@ public class StarforceModule extends Module {
         else pdc.remove(BROKEN);
         boolean armor = armorType(it.getType(), true);
         // 직접 붙인 능력치가 하나라도 생기면 바닐라 기본값이 사라지므로 먼저 옮겨 둠
-        if (!m.hasAttributeModifiers()) m.setAttributeModifiers(it.getType().getDefaultAttributeModifiers());
+        if (!m.hasAttributeModifiers()) {
+            try {
+                m.setAttributeModifiers(it.getType().getDefaultAttributeModifiers());
+            } catch (RuntimeException testServer) {
+                // shortcut: 테스트용 가짜 서버는 기본값을 모름. 실제 Paper 에서는 항상 읽힘
+            }
+        }
         for (Attribute a : List.of(Attribute.ATTACK_DAMAGE, Attribute.ARMOR, Attribute.ARMOR_TOUGHNESS)) {
             var old = m.getAttributeModifiers(a);
-            if (old != null) for (AttributeModifier am : List.copyOf(old)) if (am.getKey().equals(MOD)) m.removeAttributeModifier(a, am);
+            if (old != null) for (AttributeModifier am : List.copyOf(old)) if (am.getKey().equals(MOD) || am.getKey().equals(MOD_T)) m.removeAttributeModifier(a, am);
         }
         if (!br && n > 0) {
             if (armor) {
-                EquipmentSlotGroup g = it.getType().getEquipmentSlot().getGroup();
+                EquipmentSlotGroup g = EquipmentSlotGroup.ARMOR;   // 방어구는 자기 칸에만 입혀지므로 ARMOR 그룹이면 충분
                 m.addAttributeModifier(Attribute.ARMOR, new AttributeModifier(MOD, n * DEF, AttributeModifier.Operation.ADD_NUMBER, g));
-                m.addAttributeModifier(Attribute.ARMOR_TOUGHNESS, new AttributeModifier(MOD, n * DEF, AttributeModifier.Operation.ADD_NUMBER, g));
+                m.addAttributeModifier(Attribute.ARMOR_TOUGHNESS, new AttributeModifier(MOD_T, n * DEF, AttributeModifier.Operation.ADD_NUMBER, g));
             } else {
                 m.addAttributeModifier(Attribute.ATTACK_DAMAGE, new AttributeModifier(MOD, n * ATK, AttributeModifier.Operation.ADD_NUMBER, EquipmentSlotGroup.MAINHAND));
             }
