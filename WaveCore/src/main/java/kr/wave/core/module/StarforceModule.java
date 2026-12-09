@@ -127,18 +127,14 @@ public class StarforceModule extends Module {
         return Msg.append(head, "&e&l스타포스 &6+" + n, stat);
     }
 
-    /** 이름 끝에 " ★n" 을 붙임 (기존 표시는 떼고). 이름 없는 바닐라 장비는 item_name 에 붙여 특수 아이템으로 오인되지 않게 함 */
+    /** 예전에 이름 끝에 붙였던 " ★n" / " (+n)" 표시를 뗌. 강화 단계는 설명 마지막 줄에만 표시 */
     public static Component title(ItemMeta m, ItemStack it, Component base) {
-        PersistentDataContainer pdc = m.getPersistentDataContainer();
-        if (!pdc.has(STAR)) return base;   // 크로노스의 칼날 (+n) 같은 다른 표시는 건드리지 않음
-        Component b = base == null ? null : untitle(base);
-        Component suf = pdc.has(STAR) && !pdc.has(BROKEN) ? Msg.item(" &e(+" + pdc.getOrDefault(STAR, PersistentDataType.INTEGER, 0) + ")") : null;
-        if (b == null) {
-            Component v = Component.translatable(it.getType().translationKey());
-            m.itemName(suf == null ? v : v.append(suf));
+        if (!m.getPersistentDataContainer().has(STAR)) return base;   // 크로노스의 칼날 (+n) 같은 다른 표시는 건드리지 않음
+        if (base == null) {
+            if (m.hasItemName() && !m.itemName().children().isEmpty()) m.itemName(null);   // 바닐라 장비에 붙였던 표시
             return null;
         }
-        return suf == null ? b : b.append(suf);
+        return untitle(base);
     }
 
     private static Component untitle(Component c) {
