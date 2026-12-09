@@ -1363,12 +1363,16 @@ public class WaveTest {
         assertFalse(nm.contains("(+") || nm.contains("★"), nm);
         assertFalse(Msg.plain(h.getItemMeta().lore().get(0)).startsWith("★"), "별 줄 없음");
         var lr = h.getItemMeta().lore();
-        assertEquals("스타포스 +1", Msg.plain(lr.get(lr.size() - 2)), "마지막 줄에만");
+        assertEquals("스타포스 +1", Msg.plain(lr.get(lr.size() - 4)), Msg.plain(lr.get(lr.size() - 4)));
+        assertTrue(Msg.plain(lr.get(lr.size() - 1)).contains("시즌이 지나도"), "시즌 유지 안내는 맨 아래");
+        assertTrue(Msg.plain(lr.get(lr.size() - 2)).isBlank());
         assertEquals(Msg.name(Items.sealedSword()), Msg.name(h), "이름 판별은 별 표시를 무시");
         // 접속 시 이름 갱신에도 별이 하나만 남음
         plugin.module(kr.wave.core.module.WeaponModule.class).refresh(h);
         assertEquals(nm, Msg.plain(h.getItemMeta().displayName()));
         assertEquals(1, h.getItemMeta().lore().stream().filter(c -> Msg.plain(c).startsWith("스타포스 +")).count(), "블록 하나만");
+        assertEquals(1, h.getItemMeta().lore().stream().filter(c -> Msg.plain(c).contains("시즌이 지나도")).count(), "안내 하나만");
+        assertEquals(lr, h.getItemMeta().lore(), "갱신해도 순서 그대로");
 
         // 강화석 부족: ★5 는 1개 필요
         write.invoke(null, h, 5, false, 0);

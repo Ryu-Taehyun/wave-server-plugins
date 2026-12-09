@@ -124,7 +124,28 @@ public class StarforceModule extends Module {
         boolean weapon = !armorType(type.getType(), true);
         String stat = br ? "&8 파괴되어 보너스가 적용되지 않습니다"
                 : weapon ? "&7 공격력 &f+" + fmt(n * ATK) : "&7 방어 &f+" + fmt(n * DEF) + "&7, 방어 강도 &f+" + fmt(n * DEF);
-        return Msg.append(head, tier(n, br), stat);
+        List<Component> keep = pullKeep(head);
+        List<Component> res = Msg.append(head, tier(n, br), stat);
+        if (!keep.isEmpty()) {   // "시즌이 지나도 유지" 같은 안내는 스타포스 줄 아래 맨 끝으로
+            res.add(Msg.item(""));
+            res.addAll(keep);
+        }
+        return res;
+    }
+
+    private static boolean keepLine(Component c) {
+        return Msg.plain(c).contains("시즌이 지나도");
+    }
+
+    /** 시즌 유지 안내 줄(과 바로 위 빈 줄)을 빼서 돌려줌 */
+    private static List<Component> pullKeep(List<Component> lines) {
+        List<Component> keep = new ArrayList<>();
+        for (int i = lines.size() - 1; i >= 0; i--) {
+            if (!keepLine(lines.get(i))) continue;
+            keep.add(0, lines.remove(i));
+            if (i > 0 && Msg.plain(lines.get(i - 1)).isBlank()) lines.remove(--i);
+        }
+        return keep;
     }
 
     /** 단계가 높을수록 눈에 띄는 색: 회색 → 흰색 → 하늘 → 초록 → 보라 → ★15 금빛 그라데이션 */
@@ -164,7 +185,13 @@ public class StarforceModule extends Module {
         for (int i = out.size() - 1; i >= 0; i--) {
             if (Msg.plain(out.get(i)).startsWith("스타포스 +")) {
                 int from = i > 0 && Msg.plain(out.get(i - 1)).isBlank() ? i - 1 : i;
-                out.subList(from, out.size()).clear();
+                List<Component> tail = out.subList(from, out.size());
+                List<Component> keep = tail.stream().filter(StarforceModule::keepLine).toList();   // 아래로 옮겨 둔 시즌 유지 안내는 살림
+                tail.clear();
+                if (!keep.isEmpty()) {
+                    out.add(Msg.item(""));
+                    out.addAll(keep);
+                }
                 break;
             }
         }
