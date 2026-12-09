@@ -439,6 +439,13 @@ achievements:
 # schedule: "시작 길이(분)" 매일, 앞에 요일을 붙이면 그 요일만 ("토,일 14:00 120", "평일 21:00 30", "주말 ...")
 # boost: 배율을 적용할 항목 (false 면 그 항목은 그대로)
 # /핫타임 : 상태 · 일정, 관리자 /핫타임 시작 <분> [배율] · /핫타임 종료
+# 서비스 오픈 기념 탭 (/오픈기념): start 부터 days 일 동안만 보상 · 매일 핫타임. start 를 비우면 꺼짐
+open-event:
+  start: ""                  # 예: "2026-12-20" (hot-time.timezone 기준 날짜)
+  days: 14
+  hot-time: "21:00 60"       # 기간 중 매일 더해지는 핫타임
+  d7-stones: 20              # 7일 접속 보상 강화석 개수
+
 hot-time:
   enabled: true
   timezone: "Asia/Seoul"

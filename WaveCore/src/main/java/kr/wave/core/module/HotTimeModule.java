@@ -124,6 +124,11 @@ public class HotTimeModule extends Module {
             if (s == null) plugin.getLogger().warning("[핫타임] 일정을 읽을 수 없습니다: \"" + line + "\" (예: \"20:00 60\", \"토,일 14:00 120\")");
             else out.add(s);
         }
+        OpenEventModule oe = plugin.module(OpenEventModule.class);   // 오픈 기념 기간: 매일 핫타임 한 번 더
+        if (oe != null && oe.active(clock.get().toLocalDate())) {
+            Slot s = parse(plugin.getConfig().getString("open-event.hot-time", "21:00 60"));
+            if (s != null) out.add(s);
+        }
         return out;
     }
 

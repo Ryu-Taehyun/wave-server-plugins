@@ -762,7 +762,7 @@ public class CoreModule extends Module {
                 crownKillBroadcast(k, v, Msg.hoverItem(tool, itemDisplay(tool)), pos);
                 crownFx(killer, victim.getLocation());
             } else {
-                Msg.broadcastFill("%killer% &8» %victim% &7( %item% &7) &7(" + pos + ")", "%killer%", k, "%victim%", v, "%item%", Msg.hoverItem(tool, itemDisplay(tool)));
+                Msg.broadcastFill((kd.openMark ? OpenEventModule.MARK + " " : "") + "%killer% &8» %victim% &7( %item% &7) &7(" + pos + ")", "%killer%", k, "%victim%", v, "%item%", Msg.hoverItem(tool, itemDisplay(tool)));
             }
             return;
         }

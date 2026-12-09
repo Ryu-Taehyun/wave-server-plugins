@@ -71,6 +71,8 @@ public class AttendanceModule extends Module {
         d.money += money;
         d.moneyTotal += money;
         boolean title = d.attendStreak >= 7 && d.titles.add("7days");
+        OpenEventModule oe = plugin.module(OpenEventModule.class);
+        if (oe != null) oe.markDay(d, today);
         int stones = stones(cycle);
         if (stones > 0) for (ItemStack left : p.getInventory().addItem(Items.enhanceStone().asQuantity(stones)).values())
             plugin.module(MailModule.class).send(p.getUniqueId(), left);   // 가방이 꽉 차면 우편으로

@@ -1410,6 +1410,46 @@ public class WaveTest {
     }
 
     @Test
+    void openEventRewards() throws Exception {
+        var oe = plugin.module(kr.wave.core.module.OpenEventModule.class);
+        PlayerMock p = server.addPlayer("Opener");
+        server.getScheduler().performTicks(5);
+        PlayerData d = plugin.store().get(p);
+        java.time.LocalDate day = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Seoul"));
+        var claim = kr.wave.core.module.OpenEventModule.class.getDeclaredMethod("claim", org.bukkit.entity.Player.class, String.class);
+        claim.setAccessible(true);
+        // 꺼져 있으면 아무것도 안 됨
+        oe.markDay(d, day);
+        assertTrue(d.openDays.isEmpty());
+        plugin.getConfig().set("open-event.start", day.toString());
+        try {
+            assertTrue(oe.active(day));
+            assertFalse(oe.active(day.plusDays(14)), "14일 뒤 끝");
+            oe.markDay(d, day);
+            assertTrue((boolean) claim.invoke(oe, p, "join"));
+            assertTrue(d.openMarkOwned && d.openMark, "처치 알림 표식");
+            assertFalse((boolean) claim.invoke(oe, p, "join"), "한 번만");
+            assertFalse((boolean) claim.invoke(oe, p, "d7"), "1일로는 7일 보상 못 받음");
+            for (int i = 1; i < 14; i++) d.openDays.add(day.minusDays(i).toString());   // 연속이 아니어도 날짜 수로
+            assertTrue((boolean) claim.invoke(oe, p, "d7"));
+            int stones = 0;
+            for (ItemStack it : p.getInventory().getContents()) if (Items.isEnhanceStone(it)) stones += it.getAmount();
+            assertEquals(20, stones);
+            assertTrue((boolean) claim.invoke(oe, p, "d14"));
+            assertTrue(d.titles.contains("open"));
+            assertNotNull(kr.wave.core.module.MenuModule.titlePrefix("open"));
+            // 기간 중에는 핫타임 일정이 하나 더
+            var ht = plugin.module(kr.wave.core.module.HotTimeModule.class);
+            int withEvent = ht.schedule().size();
+            plugin.getConfig().set("open-event.start", "");
+            assertEquals(withEvent - 1, ht.schedule().size());
+            assertTrue(p.performCommand("오픈기념"));
+        } finally {
+            plugin.getConfig().set("open-event.start", "");
+        }
+    }
+
+    @Test
     void natureBootsSeasonKeepLore() {
         ItemStack b = Items.natureBoots();
         StringBuilder sb = new StringBuilder();

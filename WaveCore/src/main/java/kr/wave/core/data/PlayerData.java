@@ -46,6 +46,9 @@ public class PlayerData {
     public int killEffect;
     /** 크라운 처치 알림 표식: 보유 여부 / 켜짐 여부 */
     public boolean crownOwned;
+    /** 오픈 기념: 기간 중 접속한 날짜 · 받은 보상(join, d7, d14) · 🎉 처치 알림 표식 보유/켜짐 */
+    public final Set<String> openDays = new HashSet<>(), openClaims = new HashSet<>();
+    public boolean openMarkOwned, openMark;
     public boolean crownKill;
     /** 전용 킬 알림을 끈 무기 (claymore / frost). 끄면 일반 킬 알림 */
     public final Set<String> killLogOff = new HashSet<>();
@@ -157,6 +160,10 @@ public class PlayerData {
         killEffect = y.getInt("kill-effect");
         crownKill = y.getBoolean("crown-kill");
         killLogOff.addAll(y.getStringList("kill-log-off"));
+        openDays.addAll(y.getStringList("open-days"));
+        openClaims.addAll(y.getStringList("open-claims"));
+        openMarkOwned = y.getBoolean("open-mark-owned");
+        openMark = y.getBoolean("open-mark");
         fxOff.addAll(y.getStringList("fx-off"));
         hideFx.addAll(y.getStringList("hide-fx"));
         collectionPublic = y.getBoolean("collection-public", true);
@@ -252,6 +259,10 @@ public class PlayerData {
         y.set("kill-effect", killEffect);
         y.set("crown-kill", crownKill);
         y.set("kill-log-off", new java.util.ArrayList<>(killLogOff));
+        y.set("open-days", new java.util.ArrayList<>(openDays));
+        y.set("open-claims", new java.util.ArrayList<>(openClaims));
+        y.set("open-mark-owned", openMarkOwned);
+        y.set("open-mark", openMark);
         y.set("fx-off", new java.util.ArrayList<>(fxOff));
         y.set("hide-fx", new java.util.ArrayList<>(hideFx));
         y.set("collection-public", collectionPublic);

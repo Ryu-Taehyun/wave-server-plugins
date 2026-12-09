@@ -243,6 +243,10 @@ public class MenuModule extends Module {
                 "&7꺼 둔 무기 : &f" + hidden + "개", "", "&e클릭하여 설정").build(), e -> later(1, () -> hitFx(p, 1)));
         g.set(33, It.of(Material.CLOCK).name("&6&l출석").lore("&8정보", "&7연속 출석 : &f" + d.attendStreak + "일", "", "&e클릭하여 출석 현황 보기").build(),
                 e -> later(1, () -> plugin.module(AttendanceModule.class).open(p)));
+        OpenEventModule oe = plugin.module(OpenEventModule.class);
+        if (oe != null && oe.active(java.time.LocalDate.now(java.time.ZoneId.of(plugin.getConfig().getString("hot-time.timezone", "Asia/Seoul")))))
+            g.set(22, It.of(Material.CAKE).name("<b><gradient:#FF7AC6:#FFD86B:#7AE0FF>오픈 기념 보상</gradient></b>").lore("&8기간 한정", "&7기간 중 접속한 날 : &f" + d.openDays.size() + "일", "", "&e클릭하여 열기").build(),
+                    e -> later(1, () -> oe.open(p)));
         g.nav(p, () -> menu(p)).fill().open(p);
     }
 
@@ -353,6 +357,14 @@ public class MenuModule extends Module {
             plugin.store().save(d);
             Msg.send(p, "&e[!] &7크라운 처치 알림 표식이" + (d.crownKill ? " &a적용&7되었습니다." : " &c해제&7되었습니다."));
             Msg.sound(p, d.crownKill ? "entity.player.levelup" : "block.note_block.bass", 0.6f, d.crownKill ? 1.8f : 1f);
+            later(1, () -> killEffects(p));
+        });
+        if (d.openMarkOwned) g.set(slots[n++], toggleIcon(Material.CAKE, Material.CAKE, OpenEventModule.MARK_NAME,
+                true, d.openMark, "&7처치 알림 앞에 " + OpenEventModule.MARK + " &7가 붙습니다. &8(크라운 표식이 켜져 있으면 크라운 우선)", "서비스 오픈 기념 보상입니다."), e -> {
+            d.openMark = !d.openMark;
+            plugin.store().save(d);
+            Msg.send(p, "&e[!] &7오픈 기념 처치 알림 표식이" + (d.openMark ? " &a적용&7되었습니다." : " &c해제&7되었습니다."));
+            Msg.sound(p, d.openMark ? "entity.player.levelup" : "block.note_block.bass", 0.6f, d.openMark ? 1.8f : 1f);
             later(1, () -> killEffects(p));
         });
         if (n == 0) g.set(22, none("킬 특수 효과", "Supreme · Exceed · Peerless · Ultimate 랭크, 오버 로드 ⭐8 에서 얻을 수 있습니다."));
@@ -491,6 +503,7 @@ public class MenuModule extends Module {
             {23, "inscribed", "<b><italic:false><gradient:#1E2586:#FAD4D4><italic:false>[🌙] 초승달의 서약자</gradient></b>", "&7획득 방법 :%nl%&7Prologue of Inscribed 컬렉션의 모든 아이템을 수집하세요.", "\"<b><gradient:#1E2586:#FAD4D4>[🌙] 초승달의 서약자</gradient></b>\""},
             {24, "arbiter", "<b><italic:false><gradient:#FFF200:#FFFCD4><italic:false>[⚡] 천공의 심판자</gradient></b>", "&7획득 방법 :%nl%&7Arbiter of Heaven 컬렉션의 모든 아이템을 수집하세요.", "\"<b><gradient:#FFF200:#FFFCD4>[⚡] 천공의 심판자</gradient></b>\""},
             {25, "glacier", "<b><italic:false><gradient:#39C7FF:#C2FFF5><italic:false>[❆] 빙하의 군주</gradient></b>", "&7획득 방법 :%nl%&7Glacier Storm 컬렉션의 모든 아이템을 수집하세요.", "\"<b><gradient:#39C7FF:#C2FFF5>[❆] 빙하의 군주</gradient></b>\""},
+            {27, "open", OpenEventModule.TITLE, "&7획득 방법 :%nl%&7서비스 오픈 기념 기간에 14일 접속하기", "\"" + OpenEventModule.TITLE + "\""},
             {26, "overlord", OverlordModule.OVERLORD_TITLE, "&7획득 방법 : OVER LORD ★7 보상", "\"" + OverlordModule.OVERLORD_TITLE + "\""},
     };
 
@@ -518,6 +531,7 @@ public class MenuModule extends Module {
             case "exceed" -> 45;
             case "supreme" -> 40;
             case "ace" -> 35;
+            case "open" -> 30;
             case "7days" -> 20;
             default -> 10;
         };
