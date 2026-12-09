@@ -469,3 +469,14 @@ mvn package
 - 우클릭 돌진 (쿨타임 10초, 지나간 자리에 파티클, 착지 낙하 피해 없음)
 - Shift + 우클릭: 반경 5칸 적을 밀쳐내고 어둠 5초 (쿨타임 60초)
 - 수치: config `weapons.end-gateway.*` (breath-chance, breath-damage, breath-radius, breath-seconds, breath-cooldown-seconds, guard-seconds, guard-cooldown-seconds, dash-power, dash-cooldown-seconds, push-radius, darkness-seconds, push-cooldown-seconds)
+
+## 스타포스 강화 (`/강화`)
+
+- 손에 든 장비를 ★0 → ★15 까지 강화. 창에서 모루를 좌클릭
+- 대상: Epic · Legendary 등급 무기 · 방어구, 바닐라 다이아 · 네더라이트 무기 · 방어구, 활 · 석궁 · 삼지창 · 철퇴
+- 불가: 시즌 한정 등급(클레이모어 · 프로스트 · 엔드 게이트웨이 · 대자연 · 혼돈 · 오버 로드 등), 크로노스의 칼날, 곡괭이 · 겉날개 · 보조 무기
+- 1성마다 무기 공격력 +0.2 (활 · 석궁 · 삼지창은 투사체 피해에도), 방어구 방어 +0.1 · 방어 강도 +0.1
+- ★10 이상 실패 시 1성 하락, 1~5% 파괴. 파괴된 장비는 남고 보너스가 꺼지며 `starforce.restore-cost`(기본 300,000원)로 ★12 복구
+- 2번 연속 하락하면 다음 강화 100% 성공 (찬스 타임). ★12 이상 성공 · 파괴는 전체 알림
+- 강화석 `[★] 강화석`: 적대 몹 처치 시 `starforce.stone-drop-chance`(기본 3%), 관리자 `/아이템 강화석`
+- 단계 · 연속 하락 · 파괴 여부는 아이템 데이터에 저장되고, 접속 시 설명 갱신에도 별 줄이 유지됨

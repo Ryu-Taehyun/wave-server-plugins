@@ -1,0 +1,343 @@
+package kr.wave.core.module;
+
+import kr.wave.core.Items;
+import kr.wave.core.WaveCore;
+import kr.wave.core.util.Gui;
+import kr.wave.core.util.It;
+import kr.wave.core.util.Msg;
+import net.kyori.adventure.text.Component;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeModifier;
+import org.bukkit.entity.AbstractArrow;
+import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
+import org.bukkit.entity.Trident;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.entity.EntityShootBowEvent;
+import org.bukkit.inventory.EquipmentSlotGroup;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataContainer;
+import org.bukkit.persistence.PersistentDataType;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * 스타포스 강화 (/강화): 손에 든 장비를 ★0 → ★15 까지.
+ * 대상: Epic · Legendary 등급 무기 · 방어구, 바닐라 다이아 · 네더라이트 무기 · 방어구 (활 · 석궁 · 삼지창 · 철퇴 포함).
+ * ★10 이상은 실패 시 1성 하락, 낮은 확률로 파괴(장비는 남고 보너스가 꺼짐, 돈으로 ★12 복구). 2번 연속 하락하면 다음은 100% 성공.
+ */
+public class StarforceModule extends Module {
+
+    public static final NamespacedKey STAR = new NamespacedKey("wavecore", "starforce"), BROKEN = new NamespacedKey("wavecore", "starforce_broken"),
+            DROPS = new NamespacedKey("wavecore", "starforce_drops"), MOD = new NamespacedKey("wavecore", "starforce");
+    public static final int MAX = 15;
+    /** 단계별 {성공 %, 파괴 %, 돈, 강화석} */
+    static final int[][] TABLE = {{95, 0, 5_000, 0}, {90, 0, 10_000, 0}, {85, 0, 15_000, 0}, {85, 0, 20_000, 0}, {80, 0, 30_000, 0},
+            {75, 0, 40_000, 1}, {70, 0, 60_000, 1}, {65, 0, 80_000, 2}, {60, 0, 100_000, 2}, {55, 0, 130_000, 3},
+            {50, 1, 170_000, 4}, {45, 2, 220_000, 5}, {40, 3, 280_000, 6}, {35, 4, 350_000, 8}, {30, 5, 450_000, 10}};
+    static final double ATK = 0.2, DEF = 0.1;
+    static final String TAG = "<gradient:#FFE34D:#FFB800><b>[★ 스타포스]</b></gradient> ";
+    private java.util.function.DoubleSupplier roll = Math::random;
+
+    public StarforceModule(WaveCore plugin) {
+        super(plugin);
+    }
+
+    @Override
+    public void enable() {
+        cmd("강화", null, (s, l, a) -> {
+            if (s instanceof Player p) open(p);
+        }, "스타포스");
+    }
+
+    /* ======================= 판별 ======================= */
+
+    public static int stars(ItemStack it) {
+        if (It.isAir(it) || !it.hasItemMeta()) return 0;
+        return it.getItemMeta().getPersistentDataContainer().getOrDefault(STAR, PersistentDataType.INTEGER, 0);
+    }
+
+    public static boolean broken(ItemStack it) {
+        return !It.isAir(it) && it.hasItemMeta() && it.getItemMeta().getPersistentDataContainer().has(BROKEN);
+    }
+
+    private static boolean weaponType(Material m, boolean graded) {
+        String n = m.name();
+        if (m == Material.BOW || m == Material.CROSSBOW || m == Material.TRIDENT || m == Material.MACE) return true;
+        if (graded) return n.endsWith("_SWORD") || n.endsWith("_AXE") || n.endsWith("_HOE");   // 파괴의 낫 = 괭이
+        return (n.startsWith("DIAMOND_") || n.startsWith("NETHERITE_")) && (n.endsWith("_SWORD") || n.endsWith("_AXE"));
+    }
+
+    private static boolean armorType(Material m, boolean graded) {
+        String n = m.name();
+        boolean piece = n.endsWith("_HELMET") || n.endsWith("_CHESTPLATE") || n.endsWith("_LEGGINGS") || n.endsWith("_BOOTS");
+        return piece && (graded || n.startsWith("DIAMOND_") || n.startsWith("NETHERITE_"));
+    }
+
+    /** 설명의 "등급 : X" 글자 (없으면 null) */
+    static String grade(ItemStack it) {
+        if (!it.hasItemMeta() || it.getItemMeta().lore() == null) return null;
+        for (Component c : it.getItemMeta().lore()) {
+            String s = Msg.plain(c);
+            int i = s.indexOf("등급 : ");
+            if (i >= 0) return s.substring(i + 5).trim();
+        }
+        return null;
+    }
+
+    /** 강화할 수 없으면 이유, 되면 null */
+    public static String deny(ItemStack it) {
+        if (It.isAir(it)) return "강화할 장비를 손에 들고 사용하세요.";
+        String g = grade(it);
+        boolean graded = g != null;
+        if (graded && !g.equals("Epic") && !g.equals("Legendary")) return "시즌 한정 · 특수 등급 장비는 강화할 수 없습니다.";
+        if (!weaponType(it.getType(), graded) && !armorType(it.getType(), graded))
+            return graded ? "무기와 방어구만 강화할 수 있습니다." : "다이아 · 네더라이트 무기와 방어구, Epic · Legendary 장비만 강화할 수 있습니다.";
+        if (it.getAmount() != 1) return "장비는 1개씩만 강화할 수 있습니다.";
+        return null;
+    }
+
+    /* ======================= 설명 · 능력치 ======================= */
+
+    private static String starLine(int n) {
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < MAX; i++) {
+            if (i > 0 && i % 5 == 0) b.append(' ');
+            b.append(i < n ? "&e★" : "&8☆");
+        }
+        return b.toString();
+    }
+
+    /** 원래 설명(base)에 스타포스 줄을 붙여 돌려줌. 강화한 적 없는 장비는 그대로 */
+    public static List<Component> decorate(ItemMeta m, ItemStack type, List<Component> base) {
+        PersistentDataContainer pdc = m.getPersistentDataContainer();
+        List<Component> out = strip(base);
+        if (!pdc.has(STAR)) return out;
+        int n = pdc.getOrDefault(STAR, PersistentDataType.INTEGER, 0);
+        boolean br = pdc.has(BROKEN);
+        List<Component> head = Msg.lore(br ? "&8&l[파괴된 장비] &7/강화 에서 &e★12&7로 복구할 수 있습니다" : starLine(n));
+        head.addAll(out);
+        boolean weapon = !armorType(type.getType(), true);
+        String stat = br ? "&8 파괴되어 보너스가 적용되지 않습니다"
+                : weapon ? "&7 공격력 &f+" + fmt(n * ATK) : "&7 방어 &f+" + fmt(n * DEF) + "&7, 방어 강도 &f+" + fmt(n * DEF);
+        return Msg.append(head, "&e&l스타포스 &6+" + n, stat);
+    }
+
+    private static String fmt(double v) {
+        return String.format("%.1f", v);
+    }
+
+    private static List<Component> strip(List<Component> base) {
+        List<Component> out = base == null ? new ArrayList<>() : new ArrayList<>(base);
+        if (!out.isEmpty()) {
+            String first = Msg.plain(out.get(0));
+            if (first.matches("^[★☆ ]+$") || first.startsWith("[파괴된 장비]")) out.remove(0);
+        }
+        for (int i = out.size() - 1; i >= 0; i--) {
+            if (Msg.plain(out.get(i)).startsWith("스타포스 +")) {
+                int from = i > 0 && Msg.plain(out.get(i - 1)).isBlank() ? i - 1 : i;
+                out.subList(from, out.size()).clear();
+                break;
+            }
+        }
+        return out;
+    }
+
+    /** 단계 · 파괴 · 연속 하락을 저장하고 설명 · 능력치를 다시 붙임 */
+    static void write(ItemStack it, int n, boolean br, int drops) {
+        ItemMeta m = it.getItemMeta();
+        PersistentDataContainer pdc = m.getPersistentDataContainer();
+        pdc.set(STAR, PersistentDataType.INTEGER, n);
+        pdc.set(DROPS, PersistentDataType.INTEGER, drops);
+        if (br) pdc.set(BROKEN, PersistentDataType.BYTE, (byte) 1);
+        else pdc.remove(BROKEN);
+        boolean armor = armorType(it.getType(), true);
+        // 직접 붙인 능력치가 하나라도 생기면 바닐라 기본값이 사라지므로 먼저 옮겨 둠
+        if (!m.hasAttributeModifiers()) m.setAttributeModifiers(it.getType().getDefaultAttributeModifiers());
+        for (Attribute a : List.of(Attribute.ATTACK_DAMAGE, Attribute.ARMOR, Attribute.ARMOR_TOUGHNESS)) {
+            var old = m.getAttributeModifiers(a);
+            if (old != null) for (AttributeModifier am : List.copyOf(old)) if (am.getKey().equals(MOD)) m.removeAttributeModifier(a, am);
+        }
+        if (!br && n > 0) {
+            if (armor) {
+                EquipmentSlotGroup g = it.getType().getEquipmentSlot().getGroup();
+                m.addAttributeModifier(Attribute.ARMOR, new AttributeModifier(MOD, n * DEF, AttributeModifier.Operation.ADD_NUMBER, g));
+                m.addAttributeModifier(Attribute.ARMOR_TOUGHNESS, new AttributeModifier(MOD, n * DEF, AttributeModifier.Operation.ADD_NUMBER, g));
+            } else {
+                m.addAttributeModifier(Attribute.ATTACK_DAMAGE, new AttributeModifier(MOD, n * ATK, AttributeModifier.Operation.ADD_NUMBER, EquipmentSlotGroup.MAINHAND));
+            }
+        }
+        m.lore(decorate(m, it, m.lore()));
+        it.setItemMeta(m);
+    }
+
+    /* ======================= 강화 창 ======================= */
+
+    private int stones(Player p) {
+        int n = 0;
+        for (ItemStack it : p.getInventory().getStorageContents()) if (Items.isEnhanceStone(it)) n += it.getAmount();
+        return n;
+    }
+
+    private void takeStones(Player p, int need) {
+        ItemStack[] inv = p.getInventory().getStorageContents();
+        for (int i = 0; i < inv.length && need > 0; i++) {
+            if (!Items.isEnhanceStone(inv[i])) continue;
+            int t = Math.min(need, inv[i].getAmount());
+            inv[i].setAmount(inv[i].getAmount() - t);
+            need -= t;
+        }
+        p.getInventory().setStorageContents(inv);
+    }
+
+    private long restoreCost() {
+        return plugin.getConfig().getLong("starforce.restore-cost", 300_000);
+    }
+
+    public void open(Player p) {
+        ItemStack hand = p.getInventory().getItemInMainHand();
+        String why = deny(hand);
+        Gui g = new Gui(5, "&8&l스타포스 강화");
+        g.border();
+        for (int s : new int[]{19, 21, 23, 25}) g.set(s, It.pane(Material.YELLOW_STAINED_GLASS_PANE, " "));
+        if (why != null) {
+            g.set(20, It.of(Material.BARRIER).name("&c강화할 수 없습니다").lore("", "&7" + why).build());
+        } else {
+            g.set(20, hand.clone());
+            int n = stars(hand);
+            boolean br = broken(hand);
+            It info = It.of(Material.NETHER_STAR).name("&e&l★ 스타포스 강화");
+            It btn = It.of(Material.ANVIL).ench(org.bukkit.enchantments.Enchantment.UNBREAKING, 1).hide();
+            if (br) {
+                info.lore("&8&l[파괴된 장비]", "", "&7복구하면 &e★12&7가 됩니다.", "", "&7필요 비용 : &f" + Msg.num(restoreCost()) + "원");
+                btn.name("&e&l복구하기").lore("", "&e» 좌클릭 &f" + Msg.num(restoreCost()) + "원으로 ★12 복구");
+            } else if (n >= MAX) {
+                info.lore("&7현재 &e★" + n, "", "&6최대 단계입니다.");
+                btn.name("&7최대 단계");
+            } else {
+                int[] r = TABLE[n];
+                boolean chance = data(hand) >= 2;
+                info.lore("&7현재 &e★" + n + " &7→ 다음 &e★" + (n + 1), "",
+                        "&7성공 확률 : &a" + (chance ? 100 : r[0]) + "%" + (chance ? " &6(찬스 타임)" : ""),
+                        "&7실패 시 : " + (n >= 10 ? "&c1성 하락" : "&f단계 유지"),
+                        "&7파괴 확률 : " + (r[1] > 0 && !chance ? "&4" + r[1] + "%" : "&80%"), "",
+                        "&7필요 비용 : &f" + Msg.num(r[2]) + "원",
+                        "&7필요 강화석 : &d" + r[3] + "개 &8(보유 " + stones(p) + "개)");
+                btn.name("&e&l★ 강화하기").lore("", "&e» 좌클릭 &f강화하기");
+            }
+            g.set(22, info.build());
+            g.set(24, btn.build(), e -> {
+                if (!e.isLeftClick()) return;
+                enhance(p);
+                later(1, () -> open(p));
+            });
+        }
+        g.set(38, It.of(Material.AMETHYST_SHARD).name("&d강화석").lore("", "&7보유 : &d" + stones(p) + "개", "&8몹 사냥으로 얻을 수 있습니다.").build());
+        g.set(40, It.of(Material.EMERALD).name("&a보유 돈").lore("", "&f" + Msg.num(data(p).money) + "원").build());
+        List<String> table = new ArrayList<>(List.of("", "&7단계 &8| &7성공 &8| &7파괴 &8| &7비용"));
+        for (int i = 0; i < MAX; i++)
+            table.add("&e★" + i + "→" + (i + 1) + " &8| &a" + TABLE[i][0] + "% &8| " + (TABLE[i][1] > 0 ? "&4" + TABLE[i][1] + "%" : "&8-") + " &8| &f" + Msg.num(TABLE[i][2]) + "원" + (TABLE[i][3] > 0 ? " &d+" + TABLE[i][3] : ""));
+        table.addAll(List.of("", "&7★10 이상은 실패하면 &c1성 하락&7합니다.", "&7파괴된 장비는 사라지지 않고, 돈을 내면 &e★12&7로 복구됩니다.", "&62번 연속 하락하면 다음 강화는 100% 성공합니다."));
+        g.set(42, It.of(Material.BOOK).name("&f확률표").lore(table.toArray(new String[0])).build());
+        g.open(p);
+    }
+
+    private static int data(ItemStack it) {
+        return it.hasItemMeta() ? it.getItemMeta().getPersistentDataContainer().getOrDefault(DROPS, PersistentDataType.INTEGER, 0) : 0;
+    }
+
+    /** 손에 든 장비 강화 (또는 파괴된 장비 복구) */
+    void enhance(Player p) {
+        ItemStack hand = p.getInventory().getItemInMainHand();
+        String why = deny(hand);
+        if (why != null) {
+            Msg.send(p, TAG + "&c" + why);
+            Gui.denySound(p);
+            return;
+        }
+        EconomyModule eco = plugin.module(EconomyModule.class);
+        int n = stars(hand);
+        if (broken(hand)) {
+            if (!eco.take(p, restoreCost(), false, "스타포스 복구")) {
+                Msg.send(p, TAG + "&c돈이 부족합니다.");
+                Gui.denySound(p);
+                return;
+            }
+            write(hand, 12, false, 0);
+            p.getInventory().setItemInMainHand(hand);
+            Msg.send(p, TAG + "&a장비를 &e★12&a로 복구했습니다.");
+            Msg.sound(p, "block.anvil.use", 0.8f, 1.2f);
+            return;
+        }
+        if (n >= MAX) {
+            Msg.send(p, TAG + "&7이미 최대 단계입니다.");
+            return;
+        }
+        int[] r = TABLE[n];
+        if (stones(p) < r[3]) {
+            Msg.send(p, TAG + "&c강화석이 부족합니다. &7(" + stones(p) + " / " + r[3] + "개)");
+            Gui.denySound(p);
+            return;
+        }
+        if (!eco.take(p, r[2], false, "스타포스 강화 ★" + n)) {
+            Msg.send(p, TAG + "&c돈이 부족합니다. &7(" + Msg.num(r[2]) + "원 필요)");
+            Gui.denySound(p);
+            return;
+        }
+        takeStones(p, r[3]);
+        int drops = data(hand);
+        double x = roll.getAsDouble() * 100;
+        if (drops >= 2 || x < r[0]) {
+            write(hand, n + 1, false, 0);
+            Msg.send(p, TAG + "&a강화 성공! &e★" + (n + 1) + (drops >= 2 ? " &6(찬스 타임)" : ""));
+            Msg.sound(p, "block.anvil.use", 0.8f, 1.4f);
+            Msg.sound(p, "entity.player.levelup", 0.6f, 1.6f);
+        } else if (x < r[0] + r[1]) {
+            write(hand, n, true, 0);
+            Msg.send(p, TAG + "&4장비가 파괴되었습니다... &7(/강화 에서 ★12로 복구할 수 있습니다)");
+            Msg.sound(p, "entity.item.break", 1f, 0.6f);
+            if (n >= 12) Msg.broadcast(TAG + "&f" + p.getName() + "&7님의 &e★" + n + " &7장비가 파괴되었습니다.");
+        } else if (n >= 10) {
+            write(hand, n - 1, false, drops + 1);
+            Msg.send(p, TAG + "&c강화 실패, 1성 하락 &e★" + (n - 1) + (drops + 1 >= 2 ? " &6다음 강화는 찬스 타임!" : ""));
+            Msg.sound(p, "block.anvil.land", 0.6f, 0.8f);
+        } else {
+            write(hand, n, false, drops);
+            Msg.send(p, TAG + "&7강화 실패, 단계가 유지됩니다. &e★" + n);
+            Msg.sound(p, "block.anvil.land", 0.6f, 1f);
+        }
+        p.getInventory().setItemInMainHand(hand);
+        if (n + 1 >= 12 && stars(hand) == n + 1) Msg.broadcast(TAG + "&f" + p.getName() + "&7님이 &e★" + (n + 1) + " &7강화에 성공했습니다!");
+    }
+
+    /* ======================= 활 · 석궁 · 삼지창 투사체 ======================= */
+
+    @EventHandler(ignoreCancelled = true)
+    public void onShoot(EntityShootBowEvent e) {
+        int n = broken(e.getBow()) ? 0 : stars(e.getBow());
+        if (n > 0) e.getProjectile().getPersistentDataContainer().set(STAR, PersistentDataType.INTEGER, n);
+    }
+
+    @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
+    public void onProjectileHit(EntityDamageByEntityEvent e) {
+        if (!(e.getDamager() instanceof Projectile pr)) return;
+        int n = pr.getPersistentDataContainer().getOrDefault(STAR, PersistentDataType.INTEGER, 0);
+        if (n == 0 && pr instanceof Trident t && !broken(t.getItemStack())) n = stars(t.getItemStack());
+        if (n > 0 && pr instanceof AbstractArrow) e.setDamage(e.getDamage() + n * ATK);
+    }
+
+    /* ======================= 강화석 드롭 ======================= */
+
+    @EventHandler
+    public void onMobDeath(EntityDeathEvent e) {
+        if (e.getEntity().getKiller() == null || !(e.getEntity() instanceof org.bukkit.entity.Enemy)) return;
+        if (roll.getAsDouble() < plugin.getConfig().getDouble("starforce.stone-drop-chance", 0.03)) e.getDrops().add(Items.enhanceStone());
+    }
+}

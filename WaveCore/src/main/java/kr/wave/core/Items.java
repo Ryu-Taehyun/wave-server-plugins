@@ -136,7 +136,7 @@ public final class Items {
                 Items::auroraBoots, Items::natureBoots, Items::thunderAxe, Items::galePlume, Items::repelStick,
                 Items::emberBrand, Items::umbralChain, Items::echoBell, Items::timePiecerWind,
                 () -> melon(1), Items::newbiePass, Items::legendVoucher, Items::mythicVoucher, Items::altarTicket,
-                Items::timeShard, Items::quantumMatter, Items::vibranium, Items::ruinerEssence));
+                Items::timeShard, Items::enhanceStone, Items::quantumMatter, Items::vibranium, Items::ruinerEssence));
         for (int i = 0; i <= 6; i++) {
             final int st = i;
             all.add(() -> chronos(st));
@@ -267,6 +267,19 @@ public final class Items {
     public static ItemStack ruinerKey(int amount, String... extra) {
         return It.of(Material.RED_DYE, amount).name("<italic:false><b><gradient:#FF0000:#530427><italic:false>[✦] • 파멸의 지배자 키 •</gradient></b>")
                 .lore("&7스페셜 상자의 The Ruiner's Gruge 탭에서 오픈할 수 있습니다.").lore(extra).build();
+    }
+
+    /** 스타포스 강화 재료 */
+    public static final String N_STONE = "[★] 강화석";
+
+    public static ItemStack enhanceStone() {
+        return It.of(Material.AMETHYST_SHARD).ench(Enchantment.INFINITY, 1).hide()
+                .name("<gradient:#FFE34D:#FFB800><italic:false><b>[★] 강화석</b></gradient>")
+                .lore("%nl%&7등급 : &9Rare%nl%%nl%&7스타포스 강화 재료입니다. &8(/강화)").build();
+    }
+
+    public static boolean isEnhanceStone(ItemStack it) {
+        return Msg.nameIs(it, N_STONE);
     }
 
     public static ItemStack timeShard() {

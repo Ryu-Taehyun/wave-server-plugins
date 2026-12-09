@@ -1322,6 +1322,91 @@ public class WaveTest {
     }
 
     @Test
+    void starforceEnhance() throws Exception {
+        var SF = kr.wave.core.module.StarforceModule.class;
+        // 대상: Epic · Legendary 무기 · 방어구, 바닐라 다이아 · 네더라이트
+        assertNull(SF.getMethod("deny", ItemStack.class).invoke(null, new ItemStack(Material.DIAMOND_SWORD)));
+        assertNull(SF.getMethod("deny", ItemStack.class).invoke(null, Items.sealedSword()), "Legendary");
+        assertNull(SF.getMethod("deny", ItemStack.class).invoke(null, Items.ruinerScythe()), "Legendary 낫(괭이)");
+        assertNull(SF.getMethod("deny", ItemStack.class).invoke(null, Items.quantumSword()), "Epic");
+        assertNull(SF.getMethod("deny", ItemStack.class).invoke(null, new ItemStack(Material.NETHERITE_CHESTPLATE)));
+        for (ItemStack no : new ItemStack[]{Items.claymoreSd(), Items.frostGrave(), Items.endGateway(), Items.chronos(0), Items.aristotlePickaxe(),
+                Items.sealedWings(), new ItemStack(Material.IRON_SWORD), new ItemStack(Material.DIAMOND_PICKAXE)})
+            assertNotNull(SF.getMethod("deny", ItemStack.class).invoke(null, no), "강화 불가: " + no.getType() + " " + Msg.name(no));
+
+        PlayerMock p = server.addPlayer("Star");
+        server.getScheduler().performTicks(5);
+        PlayerData d = plugin.store().get(p);
+        d.money = 10_000_000;
+        var sf = plugin.module(SF);
+        var rollF = SF.getDeclaredField("roll");
+        rollF.setAccessible(true);
+        var enhance = SF.getDeclaredMethod("enhance", org.bukkit.entity.Player.class);
+        enhance.setAccessible(true);
+        var write = SF.getDeclaredMethod("write", ItemStack.class, int.class, boolean.class, int.class);
+        write.setAccessible(true);
+        java.util.function.DoubleConsumer setRoll = v -> { try { rollF.set(sf, (java.util.function.DoubleSupplier) () -> v); } catch (Exception ex) { throw new RuntimeException(ex); } };
+
+        // 성공: ★0 → ★1, 5,000원, 공격력 +0.2, 설명 첫 줄에 별
+        p.getInventory().setItemInMainHand(Items.sealedSword());
+        setRoll.accept(0.0);
+        enhance.invoke(sf, p);
+        ItemStack h = p.getInventory().getItemInMainHand();
+        assertEquals(1, kr.wave.core.module.StarforceModule.stars(h));
+        assertEquals(10_000_000 - 5_000, d.money);
+        var mods = h.getItemMeta().getAttributeModifiers(org.bukkit.attribute.Attribute.ATTACK_DAMAGE);
+        assertTrue(mods.stream().anyMatch(m -> m.getKey().equals(kr.wave.core.module.StarforceModule.MOD) && Math.abs(m.getAmount() - 0.2) < 1e-9), String.valueOf(mods));
+        assertTrue(Msg.plain(h.getItemMeta().lore().get(0)).startsWith("★☆"), Msg.plain(h.getItemMeta().lore().get(0)));
+        // 접속 시 설명 갱신에도 별 줄이 남음
+        plugin.module(kr.wave.core.module.WeaponModule.class).refresh(h);
+        assertTrue(Msg.plain(h.getItemMeta().lore().get(0)).startsWith("★☆"));
+        assertEquals(1, h.getItemMeta().lore().stream().filter(c -> Msg.plain(c).startsWith("스타포스 +")).count(), "블록 하나만");
+
+        // 강화석 부족: ★5 는 1개 필요
+        write.invoke(null, h, 5, false, 0);
+        long before = d.money;
+        enhance.invoke(sf, p);
+        assertEquals(5, kr.wave.core.module.StarforceModule.stars(p.getInventory().getItemInMainHand()));
+        assertEquals(before, d.money, "강화석이 없으면 돈도 안 나감");
+        p.getInventory().addItem(Items.enhanceStone().asQuantity(64));
+
+        // ★10 실패: 1성 하락, 2번 연속 하락하면 찬스 타임
+        h = p.getInventory().getItemInMainHand();
+        write.invoke(null, h, 10, false, 0);
+        setRoll.accept(0.99);
+        enhance.invoke(sf, p);
+        assertEquals(9, kr.wave.core.module.StarforceModule.stars(p.getInventory().getItemInMainHand()));
+        h = p.getInventory().getItemInMainHand();
+        write.invoke(null, h, 10, false, 1);
+        enhance.invoke(sf, p);
+        assertEquals(9, kr.wave.core.module.StarforceModule.stars(p.getInventory().getItemInMainHand()));
+        enhance.invoke(sf, p);   // 찬스 타임: 굴림이 실패여도 성공
+        assertEquals(10, kr.wave.core.module.StarforceModule.stars(p.getInventory().getItemInMainHand()));
+
+        // 파괴 (★14: 성공 30%, 파괴 5% → 0.32) 후 ★12 복구
+        h = p.getInventory().getItemInMainHand();
+        write.invoke(null, h, 14, false, 0);
+        setRoll.accept(0.32);
+        enhance.invoke(sf, p);
+        h = p.getInventory().getItemInMainHand();
+        assertTrue(kr.wave.core.module.StarforceModule.broken(h), "파괴");
+        assertEquals(Material.DIAMOND_SWORD, h.getType(), "장비는 남음");
+        assertTrue(h.getItemMeta().getAttributeModifiers(org.bukkit.attribute.Attribute.ATTACK_DAMAGE) == null
+                || h.getItemMeta().getAttributeModifiers(org.bukkit.attribute.Attribute.ATTACK_DAMAGE).stream().noneMatch(m -> m.getKey().equals(kr.wave.core.module.StarforceModule.MOD)), "파괴되면 보너스 꺼짐");
+        enhance.invoke(sf, p);
+        h = p.getInventory().getItemInMainHand();
+        assertFalse(kr.wave.core.module.StarforceModule.broken(h));
+        assertEquals(12, kr.wave.core.module.StarforceModule.stars(h), "★12 복구");
+
+        // 방어구: 방어 · 방어 강도 +0.1/★
+        ItemStack chest = new ItemStack(Material.DIAMOND_CHESTPLATE);
+        write.invoke(null, chest, 3, false, 0);
+        assertTrue(chest.getItemMeta().getAttributeModifiers(org.bukkit.attribute.Attribute.ARMOR).stream()
+                .anyMatch(m -> m.getKey().equals(kr.wave.core.module.StarforceModule.MOD) && Math.abs(m.getAmount() - 0.3) < 1e-9));
+        assertTrue(p.performCommand("강화"));
+    }
+
+    @Test
     void natureBootsSeasonKeepLore() {
         ItemStack b = Items.natureBoots();
         StringBuilder sb = new StringBuilder();
