@@ -1,5 +1,6 @@
 package kr.wave.core.module;
 
+import kr.wave.core.Items;
 import kr.wave.core.WaveCore;
 import kr.wave.core.data.PlayerData;
 import kr.wave.core.util.Cmd;
@@ -9,6 +10,7 @@ import kr.wave.core.util.Msg;
 import org.bukkit.Material;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -69,17 +71,26 @@ public class AttendanceModule extends Module {
         d.money += money;
         d.moneyTotal += money;
         boolean title = d.attendStreak >= 7 && d.titles.add("7days");
+        int stones = stones(cycle);
+        if (stones > 0) for (ItemStack left : p.getInventory().addItem(Items.enhanceStone().asQuantity(stones)).values())
+            plugin.module(MailModule.class).send(p.getUniqueId(), left);   // 가방이 꽉 차면 우편으로
         plugin.store().save(d);
 
         Msg.send(p, " ");
         Msg.send(p, TAG + "&f오늘 출석 완료! &7(" + d.attendStreak + "일 연속 · 누적 " + d.attendTotal + "일)");
         Msg.send(p, "   &7" + bar(cycle) + " &e" + cycle + "/7일차");
-        Msg.send(p, "   &7보상 : &e" + Msg.num(money) + "원" + (bonus > 0 ? " &6(랭크 보너스 +" + Msg.num(bonus) + ")" : "") + (cycle == 7 ? " &6&l+ 7일 보너스!" : " &8(내일 " + Msg.num(reward(d.attendStreak + 1)) + "원)"));
+        Msg.send(p, "   &7보상 : &e" + Msg.num(money) + "원" + (bonus > 0 ? " &6(랭크 보너스 +" + Msg.num(bonus) + ")" : "") + (stones > 0 ? " &7+ &d강화석 " + stones + "개" : "") + (cycle == 7 ? " &6&l+ 7일 보너스!" : " &8(내일 " + Msg.num(reward(d.attendStreak + 1)) + "원)"));
         if (title) Msg.send(p, "   &6칭호 획득 : &e&l[💦] 파수꾼 &7(/메뉴 → 칭호)");
         Msg.send(p, " ");
         Msg.sound(p, cycle == 7 ? "ui.toast.challenge_complete" : "entity.player.levelup", 0.6f, 1.4f);
         if (cycle == 7) Msg.title(p, "<gradient:#FFD84D:#FF9F1C><b>7일 연속 출석!</b></gradient>", "&f보너스 &e" + Msg.num(money) + "원", 5, 50, 15);
         return true;
+    }
+
+    /** 주기 일차(1~7)의 강화석 개수 (config starforce.attendance-stones) */
+    int stones(int cycle) {
+        List<Integer> l = plugin.getConfig().isList("starforce.attendance-stones") ? plugin.getConfig().getIntegerList("starforce.attendance-stones") : List.of(1, 1, 1, 2, 2, 2, 5);
+        return cycle >= 1 && cycle <= l.size() ? l.get(cycle - 1) : 0;
     }
 
     private static String bar(int cycle) {
@@ -109,7 +120,7 @@ public class AttendanceModule extends Module {
             Material m = done ? Material.LIME_STAINED_GLASS_PANE : next ? Material.YELLOW_STAINED_GLASS_PANE : Material.GRAY_STAINED_GLASS_PANE;
             if (i == 7) m = done ? Material.NETHER_STAR : Material.CHEST;
             It it = It.of(m, i).name((done ? "&a&l" : next ? "&e&l" : "&7&l") + i + "일차" + (done ? " ✔" : ""))
-                    .lore("&7보상 : &e" + Msg.num(money) + "원");
+                    .lore("&7보상 : &e" + Msg.num(money) + "원" + (stones(i) > 0 ? " &7+ &d강화석 " + stones(i) + "개" : ""));
             if (i == 7) it.lore("&6+ 칭호 &e&l[💦] 파수꾼 &8(처음 1번)");
             it.lore("", done ? "&a받음" : next ? (today ? "&e내일 받을 수 있음" : "&e다음 접속 때 받을 수 있음") : "&8아직");
             if (done && i == 7) it.ench(org.bukkit.enchantments.Enchantment.UNBREAKING, 1).hide();

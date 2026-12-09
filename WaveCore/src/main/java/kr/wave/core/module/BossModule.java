@@ -208,8 +208,7 @@ public class BossModule extends Module {
                 if (!(s instanceof Player p)) return;
                 List<ItemStack> items = rollLoot();
                 if (a.length >= 3 && a[2].equalsIgnoreCase("claymore")) {
-                    items.remove(items.size() - 1);
-                    items.add(Items.claymoreSd());
+                    items.set(0, Items.claymoreSd());
                 }
                 startLoot(items, p.getLocation(), Set.of(p.getUniqueId()));
             }
@@ -955,6 +954,24 @@ public class BossModule extends Module {
         for (Player p : l.getWorld().getPlayers()) if (inArena(p.getLocation())) returnees.add(p.getUniqueId());
         returnLeft = (int) cfg().getDouble("return-seconds", 60);
         if (!participants.isEmpty()) startLoot(rollLoot(), l, participants);
+        giveStones(participants);
+    }
+
+    /** 참여자 전원에게 강화석 (주사위 전리품과 별개). 가방이 꽉 차면 우편으로 */
+    void giveStones(Set<UUID> participants) {
+        int min = plugin.getConfig().getInt("starforce.boss-stones-min", 3), max = Math.max(min, plugin.getConfig().getInt("starforce.boss-stones-max", 6));
+        if (max <= 0) return;
+        for (UUID id : participants) {
+            int n = ThreadLocalRandom.current().nextInt(min, max + 1);
+            ItemStack st = Items.enhanceStone().asQuantity(n);
+            Player p = Bukkit.getPlayer(id);
+            if (p == null) {
+                plugin.module(MailModule.class).send(id, st);
+                continue;
+            }
+            for (ItemStack left : p.getInventory().addItem(st).values()) plugin.module(MailModule.class).send(id, left);
+            Msg.send(p, "&6[천공의 제단] &f참여 보상 &d강화석 " + n + "개&f를 받았습니다.");
+        }
     }
 
     /* ======================= 전리품 ======================= */
@@ -1014,6 +1031,7 @@ public class BossModule extends Module {
                 case "mending_book" -> It.of(Material.ENCHANTED_BOOK).ench(Enchantment.MENDING, 1).build();
                 case "claymore" -> Items.claymoreSd();
                 case "altar_ticket" -> Items.altarTicket();
+                case "enhance_stone" -> Items.enhanceStone();
                 default -> null;
             };
         } else {

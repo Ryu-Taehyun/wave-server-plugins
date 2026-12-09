@@ -461,6 +461,9 @@ public class WaveTest {
         assertEquals("천공의 전리품", title(p));
         var slots = lootSlots(p);
         assertEquals(5, slots.size(), "전리품 5개");
+        int st = 0;
+        for (ItemStack it : p.getInventory().getContents()) if (Items.isEnhanceStone(it)) st += it.getAmount();
+        assertTrue(st >= 3 && st <= 6, "참여 보상 강화석 3~6개: " + st);
         // 좌클릭 = 바로 획득, 우클릭 = 포기(제단에 떨어짐)
         int first = slots.get(0);
         ItemStack want = p.getOpenInventory().getTopInventory().getItem(first).clone();
@@ -4879,6 +4882,9 @@ public class WaveTest {
         assertEquals(7, d.attendStreak);
         assertEquals(m0 + 1000 + 2000 + 3000 + 4000 + 5000 + 6000 + 10000, d.money);
         assertTrue(d.titles.contains("7days"), "7일 연속 = 파수꾼");
+        int stones = 0;
+        for (ItemStack it : p.getInventory().getContents()) if (Items.isEnhanceStone(it)) stones += it.getAmount();
+        assertEquals(1 + 1 + 1 + 2 + 2 + 2 + 5, stones, "출석 강화석 7일");
         // 하루 빠지면 1일차부터
         assertTrue(am.check(p, day.plusDays(9)));
         assertEquals(1, d.attendStreak);
