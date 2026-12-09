@@ -219,7 +219,6 @@ public class PackageModule extends Module {
     /* ======================= Pre-Order 룰렛 ======================= */
 
     private void buildRewards() {
-        add(Items::claymoreJs);
         add(() -> Items.nickPaper("magenta", "Pre-Order 시작의 룰렛 보상입니다."));
         add(() -> Items.nickPaper("gradient", "Pre-Order 시작의 룰렛 보상입니다."));
         add(() -> It.of(Material.DIAMOND_PICKAXE).ench(Enchantment.EFFICIENCY, 2).ench(Enchantment.FORTUNE, 3).name("&d&l[Pre-Order] &bStarter Pickaxe")

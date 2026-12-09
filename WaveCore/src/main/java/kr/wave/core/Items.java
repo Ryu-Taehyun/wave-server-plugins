@@ -134,7 +134,7 @@ public final class Items {
                 Items::ruinerScythe, Items::ruinerPants, Items::chaosApocalypse, Items::darknessWave, Items::chaosHelmet,
                 Items::voidBow, Items::voidChest, Items::russellHelmet, Items::aristotlePickaxe, Items::quantumSword,
                 Items::auroraBoots, Items::natureBoots, Items::thunderAxe, Items::galePlume, Items::repelStick,
-                Items::claymoreJs, Items::emberBrand, Items::umbralChain, Items::echoBell, Items::timePiecerWind,
+                Items::emberBrand, Items::umbralChain, Items::echoBell, Items::timePiecerWind,
                 () -> melon(1), Items::newbiePass, Items::legendVoucher, Items::mythicVoucher, Items::altarTicket,
                 Items::timeShard, Items::quantumMatter, Items::vibranium, Items::ruinerEssence));
         for (int i = 0; i <= 6; i++) {
@@ -174,7 +174,6 @@ public final class Items {
     public static final String N_TEAM_GOLD = "팀 색상 변경권 (Gold)";
 
     /* 컬렉션 아이템 (이름 정확히 일치) */
-    public static final String C_CLAYMORE = Msg.plainOf("&6&l[&a&l⚡&6&l] &c&l[Lv.&kjs&c&l] &4&l천공의 심판자 클레이모어");
     /** 서버에서 없앤 아이템 (ItemCleanupModule 이 정리) */
     public static final String C_REAPER_SOUL = Msg.plainOf("&8&l[&7&l✦&8&l] &7&l[Lv.&kjs&7&l] &5&l사신의 영혼");
     public static final String C_REAPER_HEART = Msg.plainOf("&8&l[&7&l✦&8&l] &7&l[Lv.&kjs&7&l] &c&l사신의 심장");
@@ -752,15 +751,9 @@ public final class Items {
 
     /* ---------------- 프리오더 ---------------- */
 
-    public static ItemStack claymoreJs() {
-        return It.of(Material.GOLDEN_SWORD).unbreakable().ench(Enchantment.CHANNELING, 10)
-                .name("&6&l[&a&l⚡&6&l] &c&l[Lv.&kjs&c&l] &4&l천공의 심판자 클레이모어")
-                .lore("%nl%&c&l-심판의 빛이 머리 위를 스친다.%nl%%nl%&7&lS2 시즌에서만 획득할 수 있으며, 시즌이 지나도 아이템이 사라지지 않습니다.%nl%%nl%&a&l&6&l[심판자의 권한]%nl%&a&l- &7무기 장착 시 <color:#FFE94D>이동 속도</color> 증가%nl%&a&l- &7플레이어 타격 시 &c강력한 고정 피해&7를 입힙니다%nl%&a&l- &7최대 체력 &a3칸 증가%nl%%nl%&c&l드롭 방지가 적용되며, 사망해도 아이템이 드롭되지 않습니다.").build();
-    }
-
     public static ItemStack preorderTicket() {
         return It.of(Material.AMETHYST_SHARD).ench(Enchantment.FORTUNE, 10).name("&d&l[Pre-Order] &b&l행운 티켓")
-                .lore("%nl%&a&l운에 맡겨보세요!%nl%%nl%&7등장하는 아이템 목록:%nl%&7- &6&l[&a&l⚡&6&l] &c&l[Lv.&kjs&c&l] &4&l천공의 심판자 클레이모어%nl%&7- &d&l[Pre-Order] &bStarter Pickaxe%nl%&7- &f네더라이트 주괴 x 8%nl%&7- &f다이아몬드 x 40%nl%&7- &f엔더의 눈 x 20%nl%&7- &a[Newbie] &7&l뉴비 지원 패키지").build();
+                .lore("%nl%&a&l운에 맡겨보세요!%nl%%nl%&7등장하는 아이템 목록:%nl%&7- &d&l[Pre-Order] &bStarter Pickaxe%nl%&7- &f네더라이트 주괴 x 8%nl%&7- &f다이아몬드 x 40%nl%&7- &f엔더의 눈 x 20%nl%&7- &a[Newbie] &7&l뉴비 지원 패키지").build();
     }
 
     /* ---------------- 칭호 책 ---------------- */

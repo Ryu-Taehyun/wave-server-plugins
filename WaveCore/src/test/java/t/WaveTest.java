@@ -81,7 +81,6 @@ public class WaveTest {
 
     @Test
     void textConversion() {
-        assertEquals("[⚡] [Lv.js] 천공의 심판자 클레이모어", Items.C_CLAYMORE);
         assertEquals("[💡 NEWBIE] 뉴비 헬퍼 패스", Msg.name(Items.newbiePass()));
         assertEquals(Items.N_CLAYMORE_SD, Msg.name(Items.claymoreSd()));
         assertEquals(Items.N_FROST, Msg.name(Items.frostGrave()));
@@ -5025,13 +5024,6 @@ public class WaveTest {
         server.getScheduler().performTicks(5);
         var col = plugin.module(kr.wave.core.module.CollectionModule.class);
         drain(other);
-        // 비교용: 천공의 심판자 클레이모어 획득 공지
-        drain(p);
-        p.getInventory().addItem(It.of(Material.GOLDEN_SWORD).unbreakable().name("&6&l[&a&l⚡&6&l] &c&l[Lv.&kjs&c&l] &4&l천공의 심판자 클레이모어").build());
-        col.secondTick();
-        drain(p);
-        assertTrue(dumpChat(other, "chat_claymore.jsonl").contains("천공의 심판자 클레이모어"));
-        p.getInventory().clear();
         // 비교용: 보스 전리품 클레이모어 공지
         plugin.module(kr.wave.core.module.BossModule.class).claymoreFanfare(p, Items.claymoreSd(), "&eLucky &f님이 주사위 &e87 &f(으)로");
         drain(p);
@@ -5692,13 +5684,13 @@ public class WaveTest {
         assertEquals(1_500, db.money, "돈이 모자라거나 한도 초과면 안 보내짐");
         // 희귀 아이템 선물: 고위험 조작 알림 (아이템 이름 그대로 · 받는 사람 닉네임 색)
         db.nickColor = 1;
-        a.getInventory().setItemInMainHand(kr.wave.core.Items.claymoreJs());
+        a.getInventory().setItemInMainHand(kr.wave.core.Items.claymoreSd());
         int gm = db.mailbox.size();
         assertTrue(a.performCommand("친구 선물 FrB 아이템"));
         assertTrue(title(a).contains("고위험 조작 알림"), title(a) + " / " + drain(a));
         var warnLore = a.getOpenInventory().getTopInventory().getItem(4).getItemMeta().lore();
         String wl = String.join("\n", warnLore.stream().map(Msg::plain).toList());
-        assertTrue(wl.contains("보내는 아이템 : [⚡] [Lv.js] 천공의 심판자 클레이모어") && !wl.contains(" x "), wl);
+        assertTrue(wl.contains("보내는 아이템 : [⚡] [Lv.sd] 천공의 심판자 클레이모어") && !wl.contains(" x "), wl);
         assertTrue(net.kyori.adventure.text.serializer.gson.GsonComponentSerializer.gson().serialize(warnLore.get(2)).contains("red"), "받는 사람 닉네임 색 (Red)");
         click(a, 15, ClickType.LEFT);   // 취소
         assertEquals(gm, db.mailbox.size());
@@ -5718,7 +5710,7 @@ public class WaveTest {
         a.performCommand("메일 편지 FrB 또 보내기");
         assertEquals(before + 1, db.mailbox.size(), "5초 안에 다시 보내면 막힘");
         // 아이템 메일: 희귀 아이템은 고위험 조작 알림 창 · 15초 쿨타임
-        assertTrue(kr.wave.core.module.MailModule.rare(kr.wave.core.Items.claymoreJs()) && kr.wave.core.module.MailModule.rare(kr.wave.core.Items.legendVoucher()));
+        assertTrue(kr.wave.core.module.MailModule.rare(kr.wave.core.Items.claymoreSd()) && kr.wave.core.module.MailModule.rare(kr.wave.core.Items.legendVoucher()));
         assertFalse(kr.wave.core.module.MailModule.rare(new ItemStack(Material.DIAMOND)));
         // (FrA 는 방금 친구 선물로 아이템을 보내 15초 쿨타임 중 → FrB 가 보냄)
         drain(a);
@@ -5726,7 +5718,7 @@ public class WaveTest {
         a.performCommand("메일 보내기 FrB");
         assertTrue(drain(a).contains("15초"), "친구 선물과 메일은 같은 15초 쿨타임");
         a.getInventory().setItemInMainHand(null);
-        b.getInventory().setItemInMainHand(kr.wave.core.Items.claymoreJs());
+        b.getInventory().setItemInMainHand(kr.wave.core.Items.claymoreSd());
         int m0 = da.mailbox.size();
         assertTrue(b.performCommand("메일 보내기 FrA"));
         assertTrue(title(b).contains("고위험 조작 알림"), title(b));

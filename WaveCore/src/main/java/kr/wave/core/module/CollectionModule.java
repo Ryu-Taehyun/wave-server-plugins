@@ -281,13 +281,7 @@ public class CollectionModule extends Module {
     private record Ann(int idx, java.util.function.Predicate<ItemStack> is, String name, String colors, String title, String josa) {
     }
 
-    private static java.util.function.Predicate<ItemStack> unbreakable(Material m, String plainName) {
-        return it -> it.getType() == m && it.getItemMeta().isUnbreakable() && Msg.nameIs(it, plainName);
-    }
-
     private static final List<Ann> ANNS = List.of(
-            new Ann(0, unbreakable(Material.GOLDEN_SWORD, Items.C_CLAYMORE), Items.CLAYMORE_SD_NAME,
-                    "#FFF200:#F6E47C:#FFFCD4", "Arbiter of Heaven", "를"),
             new Ann(4, it -> it.getType() == Material.DIAMOND_SWORD && Msg.nameHas(it, Items.N_FROST), Items.FROST_NAME,
                     "#39C7FF:#C2FFF5:#F5DAF8", "Glacier Storm", "를"),
             new Ann(5, it -> it.getType() == Material.MUSIC_DISC_5 && Items.isNewChar(Msg.name(it)), Items.NEW_CHAR_NAME,
