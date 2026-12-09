@@ -1386,10 +1386,10 @@ public class WaveTest {
         enhance.invoke(sf, p);   // 찬스 타임: 굴림이 실패여도 성공
         assertEquals(10, kr.wave.core.module.StarforceModule.stars(p.getInventory().getItemInMainHand()));
 
-        // 파괴 (★14: 성공 30%, 파괴 5% → 0.32) 후 ★12 복구
+        // 파괴 (★14: 성공 14%, 파괴 5% → 0.16) 후 ★12 복구
         h = p.getInventory().getItemInMainHand();
         write.invoke(null, h, 14, false, 0);
-        setRoll.accept(0.32);
+        setRoll.accept(0.16);
         enhance.invoke(sf, p);
         h = p.getInventory().getItemInMainHand();
         assertTrue(kr.wave.core.module.StarforceModule.broken(h), "파괴");

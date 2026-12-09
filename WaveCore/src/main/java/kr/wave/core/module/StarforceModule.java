@@ -39,9 +39,9 @@ public class StarforceModule extends Module {
             DROPS = new NamespacedKey("wavecore", "starforce_drops"), MOD = new NamespacedKey("wavecore", "starforce");
     public static final int MAX = 15;
     /** 단계별 {성공 %, 파괴 %, 돈, 강화석} */
-    static final int[][] TABLE = {{95, 0, 5_000, 0}, {90, 0, 10_000, 0}, {85, 0, 15_000, 0}, {85, 0, 20_000, 0}, {80, 0, 30_000, 0},
-            {75, 0, 40_000, 1}, {70, 0, 60_000, 1}, {65, 0, 80_000, 2}, {60, 0, 100_000, 2}, {55, 0, 130_000, 3},
-            {50, 1, 170_000, 4}, {45, 2, 220_000, 5}, {40, 3, 280_000, 6}, {35, 4, 350_000, 8}, {30, 5, 450_000, 10}};
+    static final int[][] TABLE = {{70, 0, 5_000, 0}, {66, 0, 10_000, 0}, {62, 0, 15_000, 0}, {58, 0, 20_000, 0}, {54, 0, 30_000, 0},
+            {50, 0, 40_000, 1}, {46, 0, 60_000, 1}, {42, 0, 80_000, 2}, {38, 0, 100_000, 2}, {34, 0, 130_000, 3},
+            {30, 1, 170_000, 4}, {26, 2, 220_000, 5}, {22, 3, 280_000, 6}, {18, 4, 350_000, 8}, {14, 5, 450_000, 10}};
     static final double ATK = 0.2, DEF = 0.1;
     static final String TAG = "<gradient:#FFE34D:#FFB800><b>[★ 스타포스]</b></gradient> ";
     private java.util.function.DoubleSupplier roll = Math::random;
