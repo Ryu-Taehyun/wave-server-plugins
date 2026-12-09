@@ -231,7 +231,7 @@ public class OverlordModule extends Module {
             Supplier<ItemStack> opt = options[i];
             ItemStack shown = opt.get();
             SeasonModule sm = plugin.module(SeasonModule.class);
-            if (sm != null && !sm.allowed(shown)) {   // 아직 열리지 않은 시즌 무기는 고를 수 없음 (교환권은 그대로)
+            if (sm != null && sm.notYet(shown)) {   // 아직 열리지 않은 시즌 무기만 막음. 지난 한정 무기는 교환 가능 (교환권은 그대로)
                 var lm = shown.getItemMeta();
                 lm.lore(Msg.append(lm.lore(), "%nl%&c🔒 " + sm.closedText(shown) + " &7- 지금은 교환할 수 없습니다."));
                 shown.setItemMeta(lm);

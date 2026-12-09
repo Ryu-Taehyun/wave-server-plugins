@@ -505,7 +505,7 @@ public class CrateModule extends Module {
 
     private void preview(Player p, Crate c) {
         if (!c.preview) return;
-        List<Prize> prizes = live(c);
+        List<Prize> prizes = seasonClosed(c) ? c.prizes : live(c);   // 잠긴 상자는 열렸을 때의 구성품을 보여줌
         int rows = Math.min(6, Math.max(1, (prizes.size() + 6) / 7) + 2);
         Gui g = new Gui(rows, "&8&l" + Msg.plainOf(c.previewName.isEmpty() ? "상자 구성품" : c.previewName) + " &7- " + Msg.plainOf(c.name));
         g.set(4, It.of(c.icon).name(c.name).lore("", "&7등장할 수 있는 아이템 목록입니다.").build());

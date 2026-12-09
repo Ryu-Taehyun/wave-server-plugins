@@ -6118,6 +6118,7 @@ public class WaveTest {
         assertTrue(admin.performCommand("시즌 설정 5"));
         assertFalse(cm.locked(cm.crate("TheEchoesOfNatural")));
         assertTrue(sm.allowed(Items.natureBoots()));
+        assertFalse(sm.notYet(Items.claymoreSd()), "S5 에도 전설의 무기 교환권으로 지난 한정 클레이모어 선택 가능");
         assertTrue(admin.performCommand("시즌 설정 6"));
         assertTrue(cm.locked(cm.crate("TheEchoesOfNatural")), "대자연의 황혼은 S5 한정");
         assertFalse(sm.allowed(Items.natureBoots()));

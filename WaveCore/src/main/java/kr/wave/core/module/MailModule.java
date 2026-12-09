@@ -273,18 +273,23 @@ public class MailModule extends Module {
             });
         }
         g.set(g.last() + 5, It.of(org.bukkit.Material.HOPPER).name("&a&l모두 수령").lore("&7인벤토리에 들어가는 만큼 모두 받습니다.").build(), e -> {
-            int got = 0;
+            int got = 0, held = 0;
             SeasonModule sm = plugin.module(SeasonModule.class);
             for (java.util.Iterator<ItemStack> it = d.mailbox.iterator(); it.hasNext(); ) {
                 ItemStack m = it.next();
-                if (sm != null && sm.notYet(m)) continue;   // 아직 열리지 않은 시즌 아이템은 남김
+                if (sm != null && sm.notYet(m)) {   // 아직 열리지 않은 시즌 아이템은 남김
+                    held++;
+                    continue;
+                }
                 if (!canHold(p, m)) break;
                 it.remove();
                 It.give(p, m);
                 got++;
             }
             plugin.store().save(d);
-            Msg.send(p, got > 0 ? "&e[📬] §e아이템 " + got + "개를 수령했습니다." : "&c[📬] §c인벤토리에 공간이 부족합니다!");
+            if (got > 0) Msg.send(p, "&e[📬] §e아이템 " + got + "개를 수령했습니다.");
+            if (held > 0) Msg.send(p, "&7[📬] 아직 열리지 않은 시즌 아이템 " + held + "개는 우편함에 남겨 두었습니다.");
+            else if (got == 0) Msg.send(p, "&c[📬] §c인벤토리에 공간이 부족합니다!");
             Msg.sound(p, got > 0 ? "entity.experience_orb.pickup" : "entity.villager.no", 0.6f, 1.2f);
             if (d.mailbox.isEmpty()) p.closeInventory();
             else later(1, () -> open(p, 1));
