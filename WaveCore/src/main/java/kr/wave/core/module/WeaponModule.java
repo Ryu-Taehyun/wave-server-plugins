@@ -784,7 +784,7 @@ public class WeaponModule extends Module {
         int id = Items.soulId(plugin, meta);
         int k = global().swordKills.merge(id, 1, Integer::sum);
         plugin.store().saveGlobal();
-        meta.displayName(StarforceModule.title(meta, tool, Msg.item(Items.SOUL_SPLITTER_NAME)));   // 예전 Soul Splitter 도 망령 수확자로
+        meta.displayName(Msg.item(Items.SOUL_SPLITTER_NAME));   // 예전 Soul Splitter 도 망령 수확자로
         meta.lore(StarforceModule.decorate(meta, tool, Msg.lore(Items.soulSplitterLore(k))));
         tool.setItemMeta(meta);
         if (k == 50) {
@@ -1571,7 +1571,6 @@ public class WeaponModule extends Module {
             }
         }
         lore = StarforceModule.decorate(m, it, lore);   // 강화 단계 줄은 유지
-        if (name != null) name = StarforceModule.title(m, it, name);
         if (!force && java.util.Objects.equals(m.displayName(), name) && java.util.Objects.equals(m.lore(), lore)) return false;
         m.displayName(name);
         m.lore(lore);
