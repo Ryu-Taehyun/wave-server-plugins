@@ -122,8 +122,8 @@ public class StarforceModule extends Module {
         List<Component> head = br ? Msg.lore("&8&l[파괴된 장비] &7/강화 에서 &e★12&7로 복구할 수 있습니다") : new ArrayList<>();
         head.addAll(out);
         boolean weapon = !armorType(type.getType(), true);
-        String stat = br ? "&8 파괴되어 보너스가 적용되지 않습니다"
-                : weapon ? "&7 공격력 &f+" + fmt(n * ATK) : "&7 방어 &f+" + fmt(n * DEF) + "&7, 방어 강도 &f+" + fmt(n * DEF);
+        String stat = "&8&l>> " + (br ? "&8파괴되어 보너스가 적용되지 않습니다"
+                : weapon ? "&7공격력 &f+" + fmt(n * ATK) : "&7방어 &f+" + fmt(n * DEF) + "&7, 방어 강도 &f+" + fmt(n * DEF));
         List<Component> keep = pullKeep(head);
         List<Component> res = Msg.append(head, tier(n, br), stat);
         if (!keep.isEmpty()) {   // "시즌이 지나도 유지" 같은 안내는 스타포스 줄 아래 맨 끝으로
