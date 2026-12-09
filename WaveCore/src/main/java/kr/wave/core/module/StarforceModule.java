@@ -124,7 +124,15 @@ public class StarforceModule extends Module {
         boolean weapon = !armorType(type.getType(), true);
         String stat = br ? "&8 파괴되어 보너스가 적용되지 않습니다"
                 : weapon ? "&7 공격력 &f+" + fmt(n * ATK) : "&7 방어 &f+" + fmt(n * DEF) + "&7, 방어 강도 &f+" + fmt(n * DEF);
-        return Msg.append(head, "&e&l스타포스 &6+" + n, stat);
+        return Msg.append(head, tier(n, br), stat);
+    }
+
+    /** 단계가 높을수록 눈에 띄는 색: 회색 → 흰색 → 초록 → 하늘 → 보라 → ★15 금빛 그라데이션 */
+    static String tier(int n, boolean broken) {
+        if (broken) return "&8&l스타포스 &8+" + n;
+        if (n >= 15) return "<gradient:#FFE259:#FF7A00:#FF2D55><bold:true>스타포스 +" + n + "</gradient>";
+        String c = n >= 12 ? "&d&l스타포스 &5+" : n >= 10 ? "&b&l스타포스 &3+" : n >= 5 ? "&a&l스타포스 &2+" : "&f&l스타포스 &7+";
+        return c + n;
     }
 
     /** 예전에 이름 끝에 붙였던 " ★n" / " (+n)" 표시를 뗌. 강화 단계는 설명 마지막 줄에만 표시 */
