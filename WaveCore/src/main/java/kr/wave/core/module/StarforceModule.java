@@ -112,15 +112,6 @@ public class StarforceModule extends Module {
 
     /* ======================= 설명 · 능력치 ======================= */
 
-    private static String starLine(int n) {
-        StringBuilder b = new StringBuilder();
-        for (int i = 0; i < MAX; i++) {
-            if (i > 0 && i % 5 == 0) b.append(' ');
-            b.append(i < n ? "&e★" : "&8☆");
-        }
-        return b.toString();
-    }
-
     /** 원래 설명(base)에 스타포스 줄을 붙여 돌려줌. 강화한 적 없는 장비는 그대로 */
     public static List<Component> decorate(ItemMeta m, ItemStack type, List<Component> base) {
         PersistentDataContainer pdc = m.getPersistentDataContainer();
@@ -128,12 +119,31 @@ public class StarforceModule extends Module {
         if (!pdc.has(STAR)) return out;
         int n = pdc.getOrDefault(STAR, PersistentDataType.INTEGER, 0);
         boolean br = pdc.has(BROKEN);
-        List<Component> head = Msg.lore(br ? "&8&l[파괴된 장비] &7/강화 에서 &e★12&7로 복구할 수 있습니다" : starLine(n));
+        List<Component> head = br ? Msg.lore("&8&l[파괴된 장비] &7/강화 에서 &e★12&7로 복구할 수 있습니다") : new ArrayList<>();
         head.addAll(out);
         boolean weapon = !armorType(type.getType(), true);
         String stat = br ? "&8 파괴되어 보너스가 적용되지 않습니다"
                 : weapon ? "&7 공격력 &f+" + fmt(n * ATK) : "&7 방어 &f+" + fmt(n * DEF) + "&7, 방어 강도 &f+" + fmt(n * DEF);
         return Msg.append(head, "&e&l스타포스 &6+" + n, stat);
+    }
+
+    /** 이름 끝에 " ★n" 을 붙임 (기존 표시는 떼고). 이름 없는 바닐라 장비는 item_name 에 붙여 특수 아이템으로 오인되지 않게 함 */
+    public static Component title(ItemMeta m, ItemStack it, Component base) {
+        PersistentDataContainer pdc = m.getPersistentDataContainer();
+        Component b = base == null ? null : untitle(base);
+        Component suf = pdc.has(STAR) && !pdc.has(BROKEN) ? Msg.item(" &e★" + pdc.getOrDefault(STAR, PersistentDataType.INTEGER, 0)) : null;
+        if (b == null) {
+            Component v = Component.translatable(it.getType().translationKey());
+            m.itemName(suf == null ? v : v.append(suf));
+            return null;
+        }
+        return suf == null ? b : b.append(suf);
+    }
+
+    private static Component untitle(Component c) {
+        var ch = c.children();
+        if (!ch.isEmpty() && Msg.plain(ch.get(ch.size() - 1)).matches(" ★\\d+")) return c.children(ch.subList(0, ch.size() - 1));
+        return c;
     }
 
     private static String fmt(double v) {
@@ -187,6 +197,8 @@ public class StarforceModule extends Module {
             }
         }
         m.lore(decorate(m, it, m.lore()));
+        Component t = title(m, it, m.displayName());
+        if (t != null) m.displayName(t);
         it.setItemMeta(m);
     }
 

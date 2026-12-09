@@ -147,7 +147,7 @@ public final class Msg {
     public static String name(ItemStack it) {
         if (it == null || it.getType().isAir() || !it.hasItemMeta()) return "";
         ItemMeta meta = it.getItemMeta();
-        return meta.hasDisplayName() ? plain(meta.displayName()) : "";
+        return meta.hasDisplayName() ? plain(meta.displayName()).replaceFirst(" ★\\d+$", "") : "";   // 스타포스 표시는 이름 판별에서 뺌
     }
 
     public static boolean nameIs(ItemStack it, String plain) {
