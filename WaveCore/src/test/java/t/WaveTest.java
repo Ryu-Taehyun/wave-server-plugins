@@ -6073,4 +6073,59 @@ public class WaveTest {
         for (ItemStack it : p.getInventory().getStorageContents()) if (it != null) got++;
         assertEquals(1, got, "중복 지급 없음");
     }
+
+    @Test
+    void seasonGateOpensRoadmap() throws Exception {
+        var sm = plugin.module(kr.wave.core.module.SeasonModule.class);
+        var cm = crates();
+        PlayerMock admin = server.addPlayer("SeasonAdmin");
+        admin.setOp(true);
+        assertFalse(sm.gateOn(), "기본은 잠금 꺼짐 (라이브 서버 상자가 갑자기 잠기지 않게)");
+        assertFalse(cm.locked(cm.crate("TheRuiner")));
+
+        assertTrue(admin.performCommand("시즌 설정 1"));
+        assertTrue(sm.gateOn());
+        assertEquals(1, sm.season());
+        assertTrue(cm.locked(cm.crate("Sealedp")), "Sealed 는 S2 부터");
+        assertTrue(cm.locked(cm.crate("TheRuiner")), "Ruiner 는 S3 부터");
+        assertFalse(cm.locked(cm.crate("combat")));
+        assertFalse(cm.locked(cm.crate("enderpearl")), "시즌이 정해지지 않은 상자는 열림");
+        assertEquals(java.util.List.of("enderpearl"), cm.unseasonedWithClosedPrizes(), "/시즌 정보 경고: 시즌 없는 상자에 닫힌 구성품");
+        // 섞인 상자: 양자 물질(S2)은 빠지고, 미리보기 확률과 실제 뽑기가 같은 목록
+        var live = kr.wave.core.module.CrateModule.class.getDeclaredMethod("live", kr.wave.core.module.CrateModule.Crate.class);
+        live.setAccessible(true);
+        java.util.List<?> pz = (java.util.List<?>) live.invoke(cm, cm.crate("enderpearl"));
+        assertEquals(4, pz.size(), "구성품 5개 중 양자 물질 제외");
+        assertTrue(sm.notYet(Items.voidBow()), "레벨 보상 공허의 속삭임은 S4 전까지 우편에서 못 받음");
+        assertFalse(sm.allowed(Items.altarTicket()));
+        assertTrue(sm.allowed(Items.timePiecerWind()), "S1 통상");
+
+        // 유료 상점: 아직 안 열린 상자 교환권 · 이동권은 팔지 않음
+        PlayerMock p = server.addPlayer("SeasonBuyer");
+        server.getScheduler().performTicks(5);
+        PlayerData d = plugin.store().get(p);
+        d.exMoney = 100_000;
+        p.performCommand("상점");
+        click(p, 15, ClickType.LEFT);
+        server.getScheduler().performTicks(2);
+        click(p, 14, ClickType.LEFT);   // Echoes 교환권 (S5)
+        click(p, 10, ClickType.LEFT);   // 천공의 제단 이동권 (S4)
+        assertEquals(100_000, d.exMoney, "닫힌 시즌 상품은 결제되지 않음");
+
+        assertTrue(admin.performCommand("시즌 설정 3"));
+        assertFalse(cm.locked(cm.crate("TheRuiner")));
+        assertTrue(cm.locked(cm.crate("chronos")), "정수(S3)가 들어 있어도 크로노스 상자는 S4");
+        assertTrue(admin.performCommand("시즌 설정 5"));
+        assertFalse(cm.locked(cm.crate("TheEchoesOfNatural")));
+        assertTrue(sm.allowed(Items.natureBoots()));
+        assertTrue(admin.performCommand("시즌 설정 6"));
+        assertTrue(cm.locked(cm.crate("TheEchoesOfNatural")), "대자연의 황혼은 S5 한정");
+        assertFalse(sm.allowed(Items.natureBoots()));
+        assertFalse(sm.notYet(Items.natureBoots()), "지난 한정 아이템은 우편으로 돌려받을 수 있음");
+        assertFalse(sm.allowed(Items.claymoreSd()), "클레이모어는 S4 한정");
+        assertFalse(cm.locked(cm.crate("CatastropheOfChaos")));
+
+        assertTrue(admin.performCommand("시즌 설정 해제"));
+        assertFalse(cm.locked(cm.crate("TheEchoesOfNatural")), "해제하면 모두 열림");
+    }
 }

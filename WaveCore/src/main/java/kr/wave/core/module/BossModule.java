@@ -122,6 +122,12 @@ public class BossModule extends Module {
 
     /* ======================= 설정 ======================= */
 
+    /** 천공의 심판자는 로드맵 시즌부터 (자동 강림 · 제단). 관리자 강제 소환은 막지 않음 */
+    private boolean seasonOpen() {
+        SeasonModule sm = plugin.module(SeasonModule.class);
+        return sm == null || sm.featureOpen(SeasonModule.BOSS);
+    }
+
     private ConfigurationSection cfg() {
         ConfigurationSection c = plugin.getConfig().getConfigurationSection("boss");
         return c != null ? c : plugin.getConfig().createSection("boss");
@@ -379,7 +385,7 @@ public class BossModule extends Module {
         if (!alive()) {
             if (boss != null) clearBoss();
             // 강림한 뒤에만 이동권으로 입장할 수 있으므로, 주변 플레이어와 관계없이 시간이 되면 강림
-            if (System.currentTimeMillis() >= global().bossNextSpawn) spawn();
+            if (System.currentTimeMillis() >= global().bossNextSpawn && seasonOpen()) spawn();
             return;
         }
 
@@ -693,6 +699,11 @@ public class BossModule extends Module {
 
     /** back: 뒤로 가기 버튼 (null 이면 없음) */
     public void openAltar(Player p, Runnable back) {
+        if (!seasonOpen()) {
+            Msg.send(p, "&c천공의 제단은 아직 열리지 않았습니다. &7(" + plugin.module(SeasonModule.class).featureText(SeasonModule.BOSS) + ")");
+            Gui.denySound(p);
+            return;
+        }
         Gui g = new Gui(4, "&6&l천공의 제단");
         g.put("altar", true);
         renderAltar(g, p);
@@ -972,7 +983,9 @@ public class BossModule extends Module {
                 }
             }
         }
-        if (r.nextDouble(100) < claymoreChance) {
+        SeasonModule sm = plugin.module(SeasonModule.class);
+        if (sm != null) out.removeIf(it -> !sm.allowed(it));   // 시즌이 끝난 한정 아이템 등
+        if (r.nextDouble(100) < claymoreChance && (sm == null || sm.allowed(Items.claymoreSd()))) {
             if (out.size() >= count) out.remove(r.nextInt(out.size()));
             out.add(Items.claymoreSd());
         }

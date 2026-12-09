@@ -81,7 +81,8 @@ public class OverlordModule extends Module {
     }
 
     public boolean unlocked(PlayerData d) {
-        return d.ranks.contains("ultimate");
+        SeasonModule sm = plugin.module(SeasonModule.class);
+        return d.ranks.contains("ultimate") && (sm == null || sm.featureOpen(SeasonModule.OVERLORD));
     }
 
     /** 모은 휘장 수 (Ultimate 달성 기준 금액 이후 75,000 유료 캐시마다 1개, 최대 10) */
@@ -229,6 +230,14 @@ public class OverlordModule extends Module {
         for (int i = 0; i < options.length && i < slots.length; i++) {
             Supplier<ItemStack> opt = options[i];
             ItemStack shown = opt.get();
+            SeasonModule sm = plugin.module(SeasonModule.class);
+            if (sm != null && !sm.allowed(shown)) {   // 아직 열리지 않은 시즌 무기는 고를 수 없음 (교환권은 그대로)
+                var lm = shown.getItemMeta();
+                lm.lore(Msg.append(lm.lore(), "%nl%&c🔒 " + sm.closedText(shown) + " &7- 지금은 교환할 수 없습니다."));
+                shown.setItemMeta(lm);
+                g.set(slots[i], shown, e -> Gui.denySound(p));
+                continue;
+            }
             var meta = shown.getItemMeta();
             java.util.List<net.kyori.adventure.text.Component> lore = meta.lore() == null ? new java.util.ArrayList<>() : new java.util.ArrayList<>(meta.lore());
             lore = Msg.append(lore, "&e클릭하여 이 무기로 교환");

@@ -56,6 +56,8 @@ public class NewbieModule extends Module {
     @EventHandler
     public void onMobDeath(EntityDeathEvent e) {
         if (!QUANTUM_MOBS.contains(e.getEntityType()) || e.getEntity().getKiller() == null) return;
+        SeasonModule sm = plugin.module(SeasonModule.class);
+        if (sm != null && !sm.allowed(Items.quantumMatter())) return;   // 양자 물질은 로드맵 시즌부터
         if (ThreadLocalRandom.current().nextDouble() < 0.275) {
             e.getEntity().getWorld().dropItemNaturally(e.getEntity().getLocation(), Items.quantumMatter());
         }

@@ -252,6 +252,12 @@ public class MailModule extends Module {
                 for (int k = 0; k < d.mailbox.size(); k++) if (d.mailbox.get(k) == ref) idx = k;
                 if (idx < 0) return;
                 ItemStack item = ref;
+                SeasonModule sm = plugin.module(SeasonModule.class);
+                if (sm != null && sm.notYet(item)) {
+                    Msg.send(p, "&c[📬] §c이 아이템은 " + sm.closedText(item) + "이라 아직 받을 수 없습니다. &7(우편함에 그대로 남습니다)");
+                    Gui.denySound(p);
+                    return;
+                }
                 if (!canHold(p, item)) {
                     Msg.send(p, "&c[📬] §c인벤토리에 공간이 부족합니다!");
                     Msg.sound(p, "entity.villager.no", 0.8f, 1f);
@@ -268,8 +274,13 @@ public class MailModule extends Module {
         }
         g.set(g.last() + 5, It.of(org.bukkit.Material.HOPPER).name("&a&l모두 수령").lore("&7인벤토리에 들어가는 만큼 모두 받습니다.").build(), e -> {
             int got = 0;
-            while (!d.mailbox.isEmpty() && canHold(p, d.mailbox.get(0))) {
-                It.give(p, d.mailbox.remove(0));
+            SeasonModule sm = plugin.module(SeasonModule.class);
+            for (java.util.Iterator<ItemStack> it = d.mailbox.iterator(); it.hasNext(); ) {
+                ItemStack m = it.next();
+                if (sm != null && sm.notYet(m)) continue;   // 아직 열리지 않은 시즌 아이템은 남김
+                if (!canHold(p, m)) break;
+                it.remove();
+                It.give(p, m);
                 got++;
             }
             plugin.store().save(d);

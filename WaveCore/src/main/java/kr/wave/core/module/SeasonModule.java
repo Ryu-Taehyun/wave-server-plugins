@@ -27,7 +27,8 @@ import java.util.Map;
  * 시즌 초기화 (/시즌)
  * - /시즌 초기화        : 무엇이 얼마나 지워지는지 미리보기 (아무것도 바꾸지 않음)
  * - /시즌 초기화 확인   : 미리보기 후 60초 안에 실행. 자동 백업 후 config.yml season-reset 에서 켠 항목만 초기화
- * - /시즌 정보          : 설정과 마지막 초기화 시각
+ * - /시즌 정보          : 설정과 마지막 초기화 시각 · 지금 열린 콘텐츠
+ * - /시즌 설정 <번호>   : 시즌 번호만 바꾸고 시즌 오픈(로드맵) 잠금을 켬. /시즌 설정 해제 로 잠금 끔
  */
 public class SeasonModule extends Module {
 
@@ -44,7 +45,7 @@ public class SeasonModule extends Module {
 
     @Override
     public void enable() {
-        cmd("시즌", ADMIN, this::command, (s, a) -> a.length <= 1 ? List.of("초기화", "정보")
+        cmd("시즌", ADMIN, this::command, (s, a) -> a.length <= 1 ? List.of("초기화", "정보", "설정")
                 : a.length == 2 && a[0].equals("초기화") ? List.of("확인") : List.of(), "season");
         cmd("시즌결산", null, (s, l, a) -> {
             if (kr.wave.core.util.Cmd.isPlayer(s)) showReport((Player) s, false);
@@ -88,10 +89,12 @@ public class SeasonModule extends Module {
                 else preview(s);
             }
             case "정보" -> info(s);
+            case "설정" -> setSeason(s, a);
             default -> {
                 Msg.send(s, "&e/시즌 초기화 &7- 무엇이 지워지는지 미리보기");
                 Msg.send(s, "&e/시즌 초기화 확인 &7- 미리보기 후 60초 안에 실행 (자동 백업)");
-                Msg.send(s, "&e/시즌 정보 &7- 설정과 마지막 초기화 시각");
+                Msg.send(s, "&e/시즌 정보 &7- 설정과 마지막 초기화 시각 · 지금 열린 콘텐츠");
+                Msg.send(s, "&e/시즌 설정 <번호> &7- 시즌 번호만 바꾸고 로드맵대로 콘텐츠를 엶 (초기화 없음) &8| &e/시즌 설정 해제");
             }
         }
     }
@@ -102,6 +105,154 @@ public class SeasonModule extends Module {
         List<String> cmds = plugin.getConfig().getStringList("season-reset.commands");
         if (!cmds.isEmpty()) Msg.send(s, " &7초기화 후 실행: &f" + String.join(" &7/ &f", cmds));
         Msg.send(s, " &7마지막 초기화: &f" + plugin.getConfig().getString("season-reset.last", "없음"));
+        if (!gateOn()) {
+            Msg.send(s, TAG + "&7시즌 오픈 잠금 &c꺼짐 &8(모든 콘텐츠 열림. /시즌 설정 <번호> 로 켬)");
+            return;
+        }
+        int n = season();
+        Msg.send(s, TAG + "&f지금 &eS" + n + " &7(시즌 오픈 잠금 켜짐)");
+        Msg.send(s, " &a열림: &f" + String.join("&7, &f", names(n, true)));
+        List<String> next = names(n + 1, false);
+        if (!next.isEmpty()) Msg.send(s, " &eS" + (n + 1) + " 오픈 예정: &f" + String.join("&7, &f", next));
+        CrateModule cm = plugin.module(CrateModule.class);
+        List<String> loose = cm == null ? List.of() : cm.unseasonedWithClosedPrizes();
+        if (!loose.isEmpty()) Msg.send(s, " &c시즌이 정해지지 않은 상자: &f" + String.join(", ", loose)
+                + " &7- 닫힌 구성품만 빠진 채 열립니다. 상자째 잠그려면 config season-open.crates.<상자>: \"시즌\"");
+    }
+
+    private void setSeason(CommandSender s, String[] a) {
+        if (a.length >= 2 && a[1].equals("해제")) {
+            plugin.getConfig().set("season-open.enabled", false);
+            plugin.saveConfig();
+            Msg.send(s, TAG + "&7시즌 오픈 잠금을 껐습니다. 모든 콘텐츠가 열립니다.");
+            return;
+        }
+        int n;
+        try {
+            n = Integer.parseInt(a.length >= 2 ? a[1].replaceAll("(?i)^s", "") : "");
+        } catch (NumberFormatException e) {
+            Msg.send(s, "&c/시즌 설정 <번호> &7(예: /시즌 설정 1) &8| &c/시즌 설정 해제");
+            return;
+        }
+        if (n < 1) {
+            Msg.send(s, "&c시즌 번호는 1 이상이어야 합니다.");
+            return;
+        }
+        plugin.getConfig().set("season-reset.number", n);
+        plugin.getConfig().set("season-open.enabled", true);
+        plugin.saveConfig();
+        log(s.getName() + " | 시즌 번호 설정 S" + n);
+        Msg.send(s, TAG + "&f시즌을 &eS" + n + "&f(으)로 설정했습니다. &7(초기화 없음, 시즌 오픈 잠금 켜짐)");
+        info(s);
+    }
+
+    /* ---------------- 시즌 오픈 (로드맵) ---------------- */
+    // 값 "N" = N 시즌부터 계속, "N-M" = N~M 시즌에만. 없는 것은 항상 열림.
+    // config season-open.items / crates / features 로 덮어쓰거나 추가 (live config 에는 기본값이 안 들어가므로 기본은 코드에 둠)
+
+    /** 아이템 이름(색 없는 글자)에 이 글자가 들어가면 해당 시즌 */
+    private static final Map<String, String> ITEMS = new java.util.LinkedHashMap<>();
+    static {
+        for (String k : new String[]{"얼어붙은 제왕의", "잿불 낙인검", "양자 물질", "비브라늄"}) ITEMS.put(k, "2");
+        ITEMS.put("네더 로드", "2-2");
+        for (String k : new String[]{"파괴의 낫", "재앙의 서막 바지", "파멸자의 봉인된 정수", "앱솔루트 퀀텀", "오로라 퀸트라늄"}) ITEMS.put(k, "3");
+        for (String k : new String[]{"공허의 속삭임", "뒤틀린 차원의 갑옷", "질풍의 깃털", "파동의 지팡이", "크로노스", "시간의 파편", "천공의 제단 이동권"}) ITEMS.put(k, "4");
+        ITEMS.put("천공의 심판자 클레이모어", "4-4");
+        ITEMS.put("초승달의 서약", "4-4");
+        for (String k : new String[]{"러셀의 패러독스", "아리스토텔레스의 이데아", "그림자 사슬"}) ITEMS.put(k, "5");
+        ITEMS.put("대자연의 황혼", "5-5");
+        for (String k : new String[]{"혼돈의 아포칼립스", "종말의 투구", "다크니스 웨이브", "메아리 종"}) ITEMS.put(k, "6");
+        ITEMS.put("프로스트 그레이브", "6-6");
+    }
+    /** 상자 id(소문자). 여기 없는 상자는 구성품으로 판단 (시즌 아이템이 있는데 모두 닫혀 있으면 잠김) */
+    private static final Map<String, String> CRATES = Map.of("sealedp", "2", "theruiner", "3", "chronos", "4",
+            "theechoesofnatural", "5-5", "catastropheofchaos", "6");
+    public static final String BOSS = "boss", OVERLORD = "overlord";
+    private static final Map<String, String> FEATURES = Map.of(BOSS, "4", OVERLORD, "5");
+    private static final Map<String, String> FEATURE_NAMES = Map.of(BOSS, "천공의 심판자 보스", OVERLORD, "오버 로드");
+
+    private Map<String, String> table(String sec, Map<String, String> defs) {
+        Map<String, String> m = new java.util.LinkedHashMap<>(defs);
+        ConfigurationSection c = plugin.getConfig().getConfigurationSection("season-open." + sec);
+        if (c != null) for (String k : c.getKeys(false)) m.put(sec.equals("crates") ? k.toLowerCase() : k, c.getString(k, ""));
+        return m;
+    }
+
+    public boolean gateOn() {
+        return plugin.getConfig().getBoolean("season-open.enabled", false);
+    }
+
+    public int season() {
+        return Math.max(1, plugin.getConfig().getInt("season-reset.number", 1));
+    }
+
+    /** {시작, 끝} (끝이 없으면 MAX). 읽을 수 없으면 null = 항상 열림 */
+    static int[] range(String spec) {
+        if (spec == null || spec.isBlank()) return null;
+        try {
+            String[] p = spec.trim().split("-");
+            int from = Integer.parseInt(p[0].trim());
+            return new int[]{from, p.length > 1 ? Integer.parseInt(p[1].trim()) : Integer.MAX_VALUE};
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private int[] itemRange(ItemStack it) {
+        String n = Msg.name(it);
+        if (n.isEmpty()) return null;
+        for (Map.Entry<String, String> e : table("items", ITEMS).entrySet()) if (n.contains(e.getKey())) return range(e.getValue());
+        return null;
+    }
+
+    /** 지금 시즌에 얻을 수 있는 아이템인가 (상자 · 상점 · 보상) */
+    public boolean allowed(ItemStack it) {
+        int[] r = gateOn() ? itemRange(it) : null;
+        return r == null || (season() >= r[0] && season() <= r[1]);
+    }
+
+    /** 아직 열리지 않은 시즌의 아이템인가 (지난 시즌 한정 아이템은 false: 이미 가진 것을 돌려받는 경우) */
+    public boolean notYet(ItemStack it) {
+        int[] r = gateOn() ? itemRange(it) : null;
+        return r != null && season() < r[0];
+    }
+
+    /** 상자 시즌. null 이면 상자에 정해진 시즌이 없음 */
+    public int[] crateRange(String id) {
+        return range(table("crates", CRATES).get(id.toLowerCase()));
+    }
+
+    public boolean open(int[] r) {
+        return !gateOn() || r == null || (season() >= r[0] && season() <= r[1]);
+    }
+
+    public boolean featureOpen(String key) {
+        return open(range(table("features", FEATURES).get(key)));
+    }
+
+    /** 잠긴 이유: "S4 오픈 예정" / "시즌 종료" */
+    public String closedText(int[] r) {
+        return r != null && season() < r[0] ? "S" + r[0] + " 오픈 예정" : "시즌 종료";
+    }
+
+    public String closedText(ItemStack it) {
+        return closedText(itemRange(it));
+    }
+
+    public String featureText(String key) {
+        return closedText(range(table("features", FEATURES).get(key)));
+    }
+
+    /** n 시즌에 열린 것 (all=false 면 n 시즌에 새로 열리는 것만) */
+    private List<String> names(int n, boolean all) {
+        List<String> out = new ArrayList<>();
+        java.util.function.BiConsumer<String, String> add = (name, spec) -> {
+            int[] r = range(spec);
+            if (r != null && (all ? n >= r[0] && n <= r[1] : n == r[0])) out.add(name + (r[1] != Integer.MAX_VALUE ? " &8(S" + r[1] + "까지)&f" : ""));
+        };
+        table("items", ITEMS).forEach(add);
+        table("features", FEATURES).forEach((k, v) -> add.accept(FEATURE_NAMES.getOrDefault(k, k), v));
+        return out;
     }
 
     /* ---------------- 미리보기 ---------------- */

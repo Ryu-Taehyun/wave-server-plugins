@@ -481,7 +481,7 @@ public class CrateModule extends Module {
             It b = It.of(c.icon).name(c.name);
             for (String l : c.lore) b.lore(l.replace("%keys%", String.valueOf(keys)).replace("%Keys%", String.valueOf(keys)));
             b.lore("<gray>Shift + 좌클릭 시 10회 오픈됩니다.");
-            if (locked(c)) b.lore("", "&c&l🔒 점검 중 &7- 지금은 열 수 없습니다." + lockReasonText(c), "&8구성품 보기(우클릭)는 됩니다.");
+            if (locked(c)) b.lore("", "&c&l🔒 " + lockState(c) + " &7- 지금은 열 수 없습니다." + lockReasonText(c), "&8구성품 보기(우클릭)는 됩니다.");
             if (c.glow || keys > 0) b.ench(Enchantment.UNBREAKING, 1);
             ItemStack icon = b.build();
             ItemMeta meta = icon.getItemMeta();
@@ -505,14 +505,15 @@ public class CrateModule extends Module {
 
     private void preview(Player p, Crate c) {
         if (!c.preview) return;
-        int rows = Math.min(6, Math.max(1, (c.prizes.size() + 6) / 7) + 2);
+        List<Prize> prizes = live(c);
+        int rows = Math.min(6, Math.max(1, (prizes.size() + 6) / 7) + 2);
         Gui g = new Gui(rows, "&8&l" + Msg.plainOf(c.previewName.isEmpty() ? "상자 구성품" : c.previewName) + " &7- " + Msg.plainOf(c.name));
         g.set(4, It.of(c.icon).name(c.name).lore("", "&7등장할 수 있는 아이템 목록입니다.").build());
         double total = 0;
-        for (Prize pz : c.prizes) total += pz.weight;
+        for (Prize pz : prizes) total += pz.weight;
         int idx = 0;
         for (int row = 1; row < rows - 1; row++) {
-            for (int col = 1; col <= 7 && idx < c.prizes.size(); col++) g.set(row * 9 + col, withChance(c.prizes.get(idx++), total));
+            for (int col = 1; col <= 7 && idx < prizes.size(); col++) g.set(row * 9 + col, withChance(prizes.get(idx++), total));
         }
         g.nav(p, () -> back(p, c));
         border(g);
@@ -554,12 +555,12 @@ public class CrateModule extends Module {
     /** times 회 열기 (키가 모자라면 가진 만큼, 최대 times) */
     public void open(Player p, Crate c, int times) {
         if (locked(c)) {
-            Msg.send(p, "&c&l[!] &c" + Msg.plainOf(c.name) + " &c상자는 지금 점검 중이라 열 수 없습니다." + lockReasonText(c));
+            Msg.send(p, "&c&l[!] &c" + Msg.plainOf(c.name) + " &c상자는 지금 " + (manualLock(c) ? "점검 중이라 열 수 없습니다." : "열 수 없습니다. &7(" + lockState(c) + ")") + lockReasonText(c));
             Msg.send(p, "&7가지고 있는 키는 그대로 남아 있습니다.");
             Msg.sound(p, "block.chest.locked", 0.8f, 1f);
             return;
         }
-        if (c.prizes.isEmpty()) {
+        if (live(c).isEmpty()) {
             Msg.send(p, "&c이 상자에는 보상이 설정되어 있지 않습니다.");
             return;
         }
@@ -670,15 +671,16 @@ public class CrateModule extends Module {
     }
 
     private Prize pick(Crate c) {
+        List<Prize> prizes = live(c);
         double total = 0;
-        for (Prize pr : c.prizes) total += pr.weight;
-        if (total <= 0) return c.prizes.get(ThreadLocalRandom.current().nextInt(c.prizes.size()));
+        for (Prize pr : prizes) total += pr.weight;
+        if (total <= 0) return prizes.get(ThreadLocalRandom.current().nextInt(prizes.size()));
         double r = ThreadLocalRandom.current().nextDouble(total);
-        for (Prize pr : c.prizes) {
+        for (Prize pr : prizes) {
             r -= pr.weight;
             if (r < 0) return pr;
         }
-        return c.prizes.get(c.prizes.size() - 1);
+        return prizes.get(prizes.size() - 1);
     }
 
     /** 서버 종료: 연출 중이던 상자는 키만 사라지지 않게 바로 지급 (오프라인이면 우편) */
@@ -738,8 +740,51 @@ public class CrateModule extends Module {
         return m;
     }
 
+    /** 점검 잠금(/상자 잠금) 또는 시즌 오픈 잠금 */
     public boolean locked(Crate c) {
-        return c != null && plugin.getConfig().isSet("crate-locks." + c.id.toLowerCase());
+        return c != null && (manualLock(c) || seasonClosed(c));
+    }
+
+    private boolean manualLock(Crate c) {
+        return plugin.getConfig().isSet("crate-locks." + c.id.toLowerCase());
+    }
+
+    /** 시즌이 정해진 상자(SeasonModule CRATES · config season-open.crates)가 지금 시즌에 닫혀 있음.
+     *  정해지지 않은 상자는 열린 채로 닫힌 시즌 구성품만 빠짐 */
+    public boolean seasonClosed(Crate c) {
+        SeasonModule sm = plugin.module(SeasonModule.class);
+        return sm != null && sm.gateOn() && !sm.open(sm.crateRange(c.id));
+    }
+
+    /** 시즌이 정해지지 않았는데 지금 닫힌 시즌 구성품이 든 상자 (/시즌 정보 경고용: 라이브에만 있는 상자) */
+    public List<String> unseasonedWithClosedPrizes() {
+        SeasonModule sm = plugin.module(SeasonModule.class);
+        List<String> out = new ArrayList<>();
+        if (sm == null || !sm.gateOn()) return out;
+        for (Crate c : crates.values()) {
+            if (sm.crateRange(c.id) != null) continue;
+            for (Prize pz : c.prizes) if (!sm.allowed(pz.display)) {
+                out.add(c.id);
+                break;
+            }
+        }
+        return out;
+    }
+
+    /** 지금 시즌에 나올 수 있는 구성품 (미리보기 확률과 실제 뽑기가 같은 목록을 씀) */
+    private List<Prize> live(Crate c) {
+        SeasonModule sm = plugin.module(SeasonModule.class);
+        if (sm == null) return c.prizes;
+        List<Prize> out = new ArrayList<>();
+        for (Prize pz : c.prizes) if (sm.allowed(pz.display)) out.add(pz);
+        return out;
+    }
+
+    /** 잠긴 이유: "점검 중" / "S4 오픈 예정" / "시즌 종료" */
+    public String lockState(Crate c) {
+        if (manualLock(c) || !seasonClosed(c)) return "점검 중";
+        SeasonModule sm = plugin.module(SeasonModule.class);
+        return sm.closedText(sm.crateRange(c.id));
     }
 
     private String lockReasonText(Crate c) {
@@ -808,8 +853,8 @@ public class CrateModule extends Module {
                     Msg.send(s, "&c/상자 해제 <상자> &7(잠긴 상자: " + (locks().isEmpty() ? "없음" : String.join(", ", locks().keySet())) + ")");
                     return;
                 }
-                if (!locked(c)) {
-                    Msg.send(s, "&7" + Msg.plainOf(c.name) + " &7상자는 잠겨 있지 않습니다.");
+                if (!manualLock(c)) {
+                    Msg.send(s, "&7" + Msg.plainOf(c.name) + " &7상자는 점검 잠금이 걸려 있지 않습니다." + (seasonClosed(c) ? " &8(" + lockState(c) + ": /시즌 설정 으로 엽니다)" : ""));
                     return;
                 }
                 plugin.getConfig().set("crate-locks." + c.id.toLowerCase(), null);

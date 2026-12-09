@@ -54,7 +54,27 @@ public class ShopModule extends Module {
     /** 하위 상점 공통: 맨 위 가운데 내 정보, 맨 아래 [뒤로 가기 → 상점] [닫기] */
     private void finish(Gui g, Player p) {
         g.set(4, head(p));
+        seasonGate(g, p);
         g.nav(p, () -> mainShop(p)).fill().open(p);
+    }
+
+    /** 아직 열리지 않은(또는 끝난) 시즌 아이템은 판매 칸을 잠금 표시로 바꿈 */
+    private void seasonGate(Gui g, Player p) {
+        SeasonModule sm = plugin.module(SeasonModule.class);
+        if (sm == null) return;
+        ItemStack[] slots = g.getInventory().getContents();
+        for (int i = 0; i < slots.length; i++) {
+            ItemStack it = slots[i];
+            if (it == null || sm.allowed(it)) continue;
+            ItemStack shown = it.clone();
+            ItemMeta meta = shown.getItemMeta();
+            meta.lore(Msg.append(meta.lore(), "%nl%&c🔒 " + sm.closedText(it) + " &7- 지금은 판매하지 않습니다."));
+            shown.setItemMeta(meta);
+            g.set(i, shown, e -> {
+                Msg.send(p, "&c&l[!] &c이 아이템은 지금 판매하지 않습니다. &7(" + sm.closedText(it) + ")");
+                Gui.denySound(p);
+            });
+        }
     }
 
     /** 구매/판매 후 열린 상점의 내 정보 갱신 */
@@ -177,11 +197,11 @@ public class ShopModule extends Module {
         CrateModule cm = plugin.module(CrateModule.class);
         CrateModule.Crate c = cm == null ? null : cm.crate(crateId);
         if (c == null) return;
-        String buyLine = cm.locked(c) ? "%nl%&c🔒 점검 중 &7- 지금은 판매하지 않습니다." : "%nl%&e» 좌클릭 &f구매";
+        String buyLine = cm.locked(c) ? "%nl%&c🔒 " + cm.lockState(c) + " &7- 지금은 판매하지 않습니다." : "%nl%&e» 좌클릭 &f구매";
         g.set(slot, cm.shopIcon(c, amount, priceLine(price, paid) + (amount >= 10 ? " &a(할인)" : "") + buyLine), e -> {
             if (!left(e)) return;
             if (cm.locked(c)) {
-                Msg.send(p, "&c&l[!] &c이 상자는 지금 점검 중이라 교환권을 판매하지 않습니다.");
+                Msg.send(p, "&c&l[!] &c이 상자는 지금 교환권을 판매하지 않습니다. &7(" + cm.lockState(c) + ")");
                 Gui.denySound(p);
                 return;
             }
@@ -349,6 +369,7 @@ public class ShopModule extends Module {
         g.set(18, label(Material.TRIPWIRE_HOOK, "&6&l상자 키", "구매한 키는 계정에 쌓입니다."));
         g.set(27, label(Material.NAME_TAG, "&6&l패스", "뉴비 헬퍼 패스 · 프리미엄 패스권"));
         g.set(36, label(Material.NETHER_STAR, "&6&l에픽 무기", "서버 전용 능력이 있는 에픽 아이템"));
+        seasonGate(g, p);
         g.nav(p, () -> plugin.module(MenuModule.class).menu(p)).fill().open(p);
     }
 
