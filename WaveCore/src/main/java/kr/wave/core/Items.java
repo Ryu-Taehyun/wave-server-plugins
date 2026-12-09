@@ -130,7 +130,7 @@ public final class Items {
     /** 서버 특수 아이템 전체 (접속 시 설명 갱신, /아이템 지급에 같이 씀) */
     public static java.util.List<java.util.function.Supplier<ItemStack>> specialItems() {
         java.util.List<java.util.function.Supplier<ItemStack>> all = new java.util.ArrayList<>(java.util.List.of(
-                Items::claymoreSd, Items::frostGrave, Items::newCharacteristic, Items::sealedSword, Items::sealedWings,
+                Items::claymoreSd, Items::frostGrave, Items::endGateway, Items::newCharacteristic, Items::sealedSword, Items::sealedWings,
                 Items::ruinerScythe, Items::ruinerPants, Items::chaosApocalypse, Items::darknessWave, Items::chaosHelmet,
                 Items::voidBow, Items::voidChest, Items::russellHelmet, Items::aristotlePickaxe, Items::quantumSword,
                 Items::auroraBoots, Items::natureBoots, Items::thunderAxe, Items::galePlume, Items::repelStick,
@@ -695,6 +695,20 @@ public final class Items {
 
     public static final String FROST_NAME = "<gradient:#39C7FF:#D2FFF8:#00FFFF><italic:false><b>[❆] [Lv.</b><obf><b>D</b></obf><obf><b>D</b></obf><b>] </b><b>프로스트 그레이브</b></gradient>";
     public static final String FROST_LORE = "%nl%&7등급 : <gradient:#39C7FF:#C2FFF5:#F5DAF8><italic:false><b>Glacier S</b><b>tor</b><b>m</b></gradient>%nl%&7S6 시즌에서만 획득할 수 있으며, 시즌이 지나도 아이템이 사라지지 않습니다.%nl%%nl%<gradient:#39C7FF:#C2FFF5><italic:false><b>[아이스 블래스트</b><b>]</b></gradient>%nl%<color:#39C7FF><b>>></b><gray> 무기 소지 시 <green>최대 체력 4칸 증가</green></gray></color>%nl%<color:#39C7FF><b>>></b><gray> 무기 소지 시 <yellow>받는 데미지 감소</yellow> <dark_gray>(0.8x)</dark_gray></gray>%nl%<color:#39C7FF><b>>></b><gray> 타격 시 <color:#6FD6FF>구속 II</color>, <color:#6FD6FF>나약함 I</color>를 부여합니다</gray></color>%nl%<color:#39C7FF><b>>></b><gray> 엔티티 타격 시 일정 확률로 <red>즉시 처치</red> 발동</gray></color>%nl%%nl%&c&l드롭 방지가 적용되며, 사망해도 아이템이 드롭되지 않습니다.";
+
+    /** 엔드 게이트웨이: 엔드 러시 우승자 1명에게만 지급 */
+    public static final String N_GATEWAY = "[⚡] [Lv.ED] 엔드 게이트웨이";
+    public static final String GATEWAY_NAME = "<gradient:#1A4A55:#1F8A8A:#8FF0E0><italic:false><b>[⚡] [Lv.</b><obf><b>E</b></obf><obf><b>D</b></obf><b>] </b><b>엔드 게이트웨이</b></gradient>";
+    public static final String GATEWAY_LORE = "%nl%&7등급 : <gradient:#1A4A55:#1F8A8A:#8FF0E0><italic:false><b>Dragon Ascendant</b></gradient>%nl%&7엔드 러시 우승자 단 1명에게만 지급되며, 시즌이 지나도 아이템이 사라지지 않습니다.%nl%%nl%<gradient:#1A4A55:#1F8A8A:#8FF0E0><italic:false><b>[관문의 권능]</b></gradient>"
+            + "%nl%<color:#2FBFB0><b>>></b><gray> 공격 시 일정 확률로 <color:#E07BFF>드래곤 브레스</color> 장판을 남깁니다</gray></color>"
+            + "%nl%<color:#2FBFB0><b>>></b><gray> 플레이어 처치 시 3초간 <color:#FF9F7A>무적</color> 상태가 됩니다 <dark_gray>(쿨타임 30초)</dark_gray></gray></color>"
+            + "%nl%<color:#2FBFB0><b>>></b><gray> 우클릭 시 바라보는 방향으로 <color:#5EE6FF>돌진</color>합니다 <dark_gray>(쿨타임 15초)</dark_gray></gray></color>"
+            + "%nl%<color:#2FBFB0><b>>></b><gray> Shift + 우클릭 시 주변 적을 밀쳐내고 <red>어둠</red>을 부여합니다 <dark_gray>(쿨타임 60초)</dark_gray></gray></color>"
+            + "%nl%%nl%&c&l드롭 방지가 적용되며, 사망해도 아이템이 드롭되지 않습니다.";
+
+    public static ItemStack endGateway() {
+        return It.of(Material.NETHERITE_SWORD).unbreakable().ench(Enchantment.SHARPNESS, 7).name(GATEWAY_NAME).lore(GATEWAY_LORE).build();
+    }
 
     public static ItemStack frostGrave() {
         return It.of(Material.DIAMOND_SWORD).unbreakable().ench(Enchantment.SHARPNESS, 7).name(FROST_NAME).lore(FROST_LORE).build();

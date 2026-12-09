@@ -459,3 +459,13 @@ mvn package
 
 ## 순위 칭호 표시
 - `[👑] S1 부의 제왕 1위` 형식 (이모지만 괄호). 이미 달고 있던 칭호는 접속할 때 새 형식으로 다시 적용
+
+## 엔드 게이트웨이 (엔드 러시 우승 보상, S3)
+
+- 지급: `/아이템 엔드게이트웨이 <플레이어>` (엔드 러시 자동 지급은 아직 없음)
+- 네더라이트 검 · 날카로움 VII · 드롭 방지 · 시즌이 지나도 유지
+- 공격 시 확률로 드래곤 브레스 장판 (기본 15%, 반경 2.5칸, 3초 동안 0.5초마다 피해 1, 장판끼리 5초 간격)
+- 플레이어 처치 시 3초 무적 (쿨타임 30초). 인벤토리에 있기만 해도 발동
+- 우클릭 돌진 (쿨타임 15초, 지나간 자리에 파티클, 착지 낙하 피해 없음)
+- Shift + 우클릭: 반경 5칸 적을 밀쳐내고 어둠 5초 (쿨타임 60초)
+- 수치: config `weapons.end-gateway.*` (breath-chance, breath-damage, breath-radius, breath-seconds, breath-cooldown-seconds, guard-seconds, guard-cooldown-seconds, dash-power, dash-cooldown-seconds, push-radius, darkness-seconds, push-cooldown-seconds)

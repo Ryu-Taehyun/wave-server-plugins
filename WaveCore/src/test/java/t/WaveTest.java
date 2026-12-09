@@ -1265,6 +1265,54 @@ public class WaveTest {
     }
 
     @Test
+    void endGatewayAbilities() throws Exception {
+        World w = server.getWorld("world");
+        PlayerMock a = server.addPlayer("Gate");
+        PlayerMock v = server.addPlayer("GateVic");
+        server.getScheduler().performTicks(5);
+        a.teleport(new org.bukkit.Location(w, 0, 64, 0));
+        v.teleport(new org.bukkit.Location(w, 2, 64, 0));
+        ItemStack g = Items.endGateway();
+        assertTrue(kr.wave.core.module.WeaponModule.isKeepOnDeath(g), "드롭 방지");
+        assertTrue(Items.isSeasonKeep(g), "시즌이 지나도 유지");
+        assertEquals(7, g.getEnchantmentLevel(org.bukkit.enchantments.Enchantment.SHARPNESS));
+        a.getInventory().setItemInMainHand(g);
+        // Shift + 우클릭: 밀쳐내기 + 어둠, 두 번째는 쿨타임
+        a.setSneaking(true);
+        java.util.function.Supplier<org.bukkit.event.player.PlayerInteractEvent> rc = () -> new org.bukkit.event.player.PlayerInteractEvent(a, org.bukkit.event.block.Action.RIGHT_CLICK_AIR, g, null, org.bukkit.block.BlockFace.UP, org.bukkit.inventory.EquipmentSlot.HAND);
+        server.getPluginManager().callEvent(rc.get());
+        assertTrue(v.hasPotionEffect(org.bukkit.potion.PotionEffectType.DARKNESS), "어둠");
+        v.removePotionEffect(org.bukkit.potion.PotionEffectType.DARKNESS);
+        server.getPluginManager().callEvent(rc.get());
+        assertFalse(v.hasPotionEffect(org.bukkit.potion.PotionEffectType.DARKNESS), "쿨타임 60초");
+        // 우클릭: 돌진
+        a.setSneaking(false);
+        a.setVelocity(new org.bukkit.util.Vector());
+        server.getPluginManager().callEvent(rc.get());
+        assertTrue(a.getVelocity().length() > 1, "돌진");
+        // 드래곤 브레스: 확률 100%로 두고 타격
+        plugin.getConfig().set("weapons.end-gateway.breath-chance", 1.0);
+        v.setHealth(20.0);
+        var ev = new org.bukkit.event.entity.EntityDamageByEntityEvent(a, v, org.bukkit.event.entity.EntityDamageEvent.DamageCause.ENTITY_ATTACK,
+                org.bukkit.damage.DamageSource.builder(org.bukkit.damage.DamageType.PLAYER_ATTACK).withCausingEntity(a).withDirectEntity(a).build(), 0.0);
+        server.getPluginManager().callEvent(ev);
+        server.getScheduler().performTicks(65);
+        assertTrue(v.getHealth() < 20.0, "장판 피해: " + v.getHealth());
+        plugin.getConfig().set("weapons.end-gateway.breath-chance", null);
+        // 플레이어 처치 시 무적 (인벤토리에 있기만 해도), 쿨타임 30초
+        a.getInventory().setItemInMainHand(null);
+        a.getInventory().setItem(20, g);
+        var wm = plugin.module(kr.wave.core.module.WeaponModule.class);
+        var guard = kr.wave.core.module.WeaponModule.class.getDeclaredMethod("gatewayGuard", org.bukkit.entity.Player.class);
+        guard.setAccessible(true);
+        guard.invoke(wm, a);
+        var hurt = new org.bukkit.event.entity.EntityDamageEvent(a, org.bukkit.event.entity.EntityDamageEvent.DamageCause.LAVA,
+                org.bukkit.damage.DamageSource.builder(org.bukkit.damage.DamageType.LAVA).build(), 5.0);
+        server.getPluginManager().callEvent(hurt);
+        assertTrue(hurt.isCancelled(), "무적");
+    }
+
+    @Test
     void natureBootsSeasonKeepLore() {
         ItemStack b = Items.natureBoots();
         StringBuilder sb = new StringBuilder();

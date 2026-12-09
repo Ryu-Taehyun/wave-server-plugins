@@ -157,6 +157,7 @@ public class SeasonModule extends Module {
         ITEMS.put("네더 로드", "2-2");
         for (String k : new String[]{"파괴의 낫", "재앙의 서막 바지", "파멸자의 봉인된 정수", "앱솔루트 퀀텀", "오로라 퀸트라늄"}) ITEMS.put(k, "3");
         for (String k : new String[]{"공허의 속삭임", "뒤틀린 차원의 갑옷", "질풍의 깃털", "파동의 지팡이", "크로노스", "시간의 파편", "천공의 제단 이동권"}) ITEMS.put(k, "4");
+        ITEMS.put("엔드 게이트웨이", "3");
         ITEMS.put("천공의 심판자 클레이모어", "4-4");
         ITEMS.put("초승달의 서약", "4-4");
         for (String k : new String[]{"러셀의 패러독스", "아리스토텔레스의 이데아", "그림자 사슬"}) ITEMS.put(k, "5");

@@ -104,6 +104,9 @@ public class WeaponModule extends Module {
     private final Map<UUID, Integer> blockUseTick = new HashMap<>();
     private final Map<UUID, Long> repelUntil = new HashMap<>();   // 파동의 지팡이: 대상별 다시 밀릴 수 있는 시각
     private final Map<UUID, Long> sandStormUntil = new HashMap<>();
+    /** 엔드 게이트웨이: 돌진 · 밀쳐내기 · 브레스 · 무적 쿨타임, 무적 끝나는 시각 */
+    private final Map<UUID, Long> gateDashCd = new HashMap<>(), gatePushCd = new HashMap<>(), gateBreathCd = new HashMap<>(), gateGuardCd = new HashMap<>(), gateGuardUntil = new HashMap<>();
+    private static final org.bukkit.Color GATE = Fx.rgb(0x1F8A8A), GATE_L = Fx.rgb(0x8FF0E0), GATE_BREATH = Fx.rgb(0xE07BFF);
     private final Map<UUID, Boolean> lastClaymore = new HashMap<>();
 
     public WeaponModule(WaveCore plugin) {
@@ -126,7 +129,7 @@ public class WeaponModule extends Module {
     /** 사망 시 드롭되지 않고 리스폰 때 돌려받는 아이템 */
     public static boolean isKeepOnDeath(ItemStack it) {
         String n = Msg.name(it);
-        return n.contains(Items.N_CLAYMORE_SD) || n.contains(Items.N_FROST) || Items.isNewChar(n) || Items.isTrophy(it);
+        return n.contains(Items.N_CLAYMORE_SD) || n.contains(Items.N_FROST) || n.contains(Items.N_GATEWAY) || Items.isNewChar(n) || Items.isTrophy(it);
     }
 
     @Override
@@ -518,6 +521,7 @@ public class WeaponModule extends Module {
 
         if (attacker != null) {
             String tool = Msg.name(attacker.getInventory().getItemInMainHand());
+            if (tool.contains(Items.N_GATEWAY)) gatewayBreath(attacker, victim);
 
             // 고정 데미지 무기 먼저
             if (tool.contains(Items.N_CHAOS)) {
@@ -771,6 +775,7 @@ public class WeaponModule extends Module {
     public void onKill(EntityDeathEvent e) {
         Player killer = e.getEntity().getKiller();
         if (killer == null) return;
+        if (e.getEntity() instanceof Player) gatewayGuard(killer);
         // 플레이어 또는 적대 몹 (좀비/스켈레톤뿐 아니라 슬라임, 가스트, 팬텀, 셜커 등 포함)
         if (!(e.getEntity() instanceof Player) && !(e.getEntity() instanceof org.bukkit.entity.Enemy)) return;
         ItemStack tool = killer.getInventory().getItemInMainHand();
@@ -1033,7 +1038,7 @@ public class WeaponModule extends Module {
         UUID id = p.getUniqueId();
 
         boolean skillItem = n.contains(Items.N_CHAOS) || n.contains(Items.N_DARK_WAVE) || n.contains(Items.N_SEALED_SWORD)
-                || n.contains(Items.N_ETERNAL_CHRONOS) || Items.isNewChar(n) || n.contains(Items.N_GALE);
+                || n.contains(Items.N_ETERNAL_CHRONOS) || Items.isNewChar(n) || n.contains(Items.N_GALE) || n.contains(Items.N_GATEWAY);
         if (skillItem && skillBlocked(p)) {
             e.setCancelled(true);
             // 채팅이 아니라 액션바로 (연타해도 채팅이 밀리지 않게), 소리는 3초에 한 번
@@ -1118,6 +1123,9 @@ public class WeaponModule extends Module {
                 }
                 Msg.send(p, "&8&l[Chaos] &72번 스킬 &5어둠의 장막&7을 사용했습니다.");
             }
+        } else if (n.contains(Items.N_GATEWAY)) {
+            e.setCancelled(true);
+            gatewaySkill(p, now);
         } else if (n.contains(Items.N_GALE)) {
             e.setCancelled(true);
             if (flashCd.getOrDefault(id, 0L) > now) {
@@ -1281,6 +1289,94 @@ public class WeaponModule extends Module {
      * 액션바 한 칸: 이름 » [■■■□□□] 12초  /  이름 » 사용 가능 (우클릭)
      * 쿨타임이 막 끝난 순간(1초 안)에는 짧은 알림음을 낸다.
      */
+    private long gateMs(String key, double def) {
+        return (long) (plugin.getConfig().getDouble("weapons.end-gateway." + key, def) * 1000);
+    }
+
+    private boolean hasGateway(Player p) {
+        for (ItemStack it : p.getInventory().getContents()) if (Msg.nameHas(it, "엔드 게이트웨이")) return true;
+        return false;
+    }
+
+    /** 우클릭 돌진 / Shift + 우클릭 밀쳐내기 + 어둠 */
+    private void gatewaySkill(Player p, long now) {
+        UUID id = p.getUniqueId();
+        if (p.isSneaking()) {
+            if (gatePushCd.getOrDefault(id, 0L) > now) {
+                Msg.sound(p, "block.note_block.bass", 0.5f, 0.8f);
+                return;
+            }
+            gatePushCd.put(id, now + gateMs("push-cooldown-seconds", 60));
+            Location c = p.getLocation();
+            double radius = plugin.getConfig().getDouble("weapons.end-gateway.push-radius", 5);
+            int dark = (int) plugin.getConfig().getDouble("weapons.end-gateway.darkness-seconds", 5);
+            for (LivingEntity t : aoeTargets(p, c, radius)) {
+                effect(t, PotionEffectType.DARKNESS, dark, 1);
+                Vector push = t.getLocation().toVector().subtract(c.toVector()).setY(0);
+                if (push.lengthSquared() > 1e-4) t.setVelocity(push.normalize().multiply(1.3).setY(0.45));
+            }
+            Fx.implode(c.clone().add(0, 1, 0), GATE, 2.4, 8);
+            later(8, () -> {
+                Fx.shockwave(c.clone().add(0, 0.1, 0), GATE_L, radius, 12);
+                Fx.p(c.clone().add(0, 1, 0), Particle.REVERSE_PORTAL, 80, 1.2, 0.1);
+                Msg.soundAt(c, "entity.ender_dragon.growl", 0.6f, 1.2f);
+            });
+            Msg.send(p, "<gradient:#1A4A55:#8FF0E0><b>[⚡ End Gateway]</b></gradient> &7관문을 열어 주변 적을 밀쳐냈습니다.");
+            return;
+        }
+        if (gateDashCd.getOrDefault(id, 0L) > now) {
+            Msg.sound(p, "block.note_block.bass", 0.5f, 0.8f);
+            return;
+        }
+        gateDashCd.put(id, now + gateMs("dash-cooldown-seconds", 15));
+        flashFallSafe.put(id, now + 1500);
+        Vector dir = p.getLocation().getDirection().normalize().multiply(plugin.getConfig().getDouble("weapons.end-gateway.dash-power", 1.6));
+        dir.setY(Math.min(Math.max(dir.getY(), 0.2), 0.6));   // 순간이동이 아니라 속도: 벽을 뚫지 못함
+        p.setVelocity(dir);
+        Msg.soundAt(p.getLocation(), "entity.ender_dragon.flap", 0.8f, 1.3f);
+        for (int t = 0; t <= 12; t += 2) {   // 지나간 자리에 남는 파티클
+            later(t, () -> {
+                if (!p.isOnline() || p.isDead()) return;
+                Location l = p.getLocation().add(0, 0.8, 0);
+                Fx.dust(l, GATE_L, 1.2f, 6, 0.25);
+                Fx.p(l, Particle.REVERSE_PORTAL, 8, 0.2, 0.02);
+            });
+        }
+    }
+
+    /** 공격 시 확률로 드래곤 브레스 장판 */
+    private void gatewayBreath(Player attacker, LivingEntity victim) {
+        long now = System.currentTimeMillis();
+        UUID id = attacker.getUniqueId();
+        if (gateBreathCd.getOrDefault(id, 0L) > now || Math.random() >= plugin.getConfig().getDouble("weapons.end-gateway.breath-chance", 0.15)) return;
+        gateBreathCd.put(id, now + gateMs("breath-cooldown-seconds", 5));   // 장판 안의 피해로 다시 터지지 않게 먼저 걸어 둠
+        Location c = victim.getLocation();
+        double radius = plugin.getConfig().getDouble("weapons.end-gateway.breath-radius", 2.5);
+        double dmg = plugin.getConfig().getDouble("weapons.end-gateway.breath-damage", 1.0);
+        int ticks = (int) (plugin.getConfig().getDouble("weapons.end-gateway.breath-seconds", 3) * 20);
+        Msg.soundAt(c, "entity.ender_dragon.shoot", 0.7f, 1f);
+        for (int t = 0; t <= ticks; t += 10) {
+            later(t, () -> {
+                Fx.ring(c.clone().add(0, 0.15, 0), radius, 28, GATE_BREATH, 1.3f);
+                Fx.dust(c.clone().add(0, 0.4, 0), GATE_BREATH, 1.4f, 20, radius * 0.6);
+                if (!attacker.isOnline()) return;
+                for (LivingEntity t2 : aoeTargets(attacker, c, radius)) t2.damage(dmg, attacker);
+            });
+        }
+    }
+
+    /** 플레이어 처치 시 무적 (소지만 해도 발동) */
+    private void gatewayGuard(Player killer) {
+        long now = System.currentTimeMillis();
+        UUID id = killer.getUniqueId();
+        if (gateGuardCd.getOrDefault(id, 0L) > now || !hasGateway(killer)) return;
+        gateGuardCd.put(id, now + gateMs("guard-cooldown-seconds", 30));
+        gateGuardUntil.put(id, now + gateMs("guard-seconds", 3));
+        Fx.helix(killer, GATE, GATE_L, 0.9, 2.2, 20);
+        Msg.soundAt(killer.getLocation(), "block.end_portal_frame.fill", 1, 0.8f);
+        Msg.send(killer, "<gradient:#1A4A55:#8FF0E0><b>[⚡ End Gateway]</b></gradient> &7처치! <color:#FF9F7A>3초간 무적</color>&7입니다.");
+    }
+
     private static String skill(Player p, String label, Map<UUID, Long> cd, long now, long totalMs, String color, String hint, int width) {
         long end = cd.getOrDefault(p.getUniqueId(), 0L);
         long ms = end - now;
@@ -1305,6 +1401,7 @@ public class WeaponModule extends Module {
     @EventHandler
     public void onQuit(PlayerQuitEvent e) {
         lastClaymore.remove(e.getPlayer().getUniqueId());
+        for (Map<UUID, Long> m : java.util.List.of(gateDashCd, gatePushCd, gateBreathCd, gateGuardCd, gateGuardUntil)) m.remove(e.getPlayer().getUniqueId());
     }
 
     /**
@@ -1399,6 +1496,12 @@ public class WeaponModule extends Module {
     public void onFlashFall(org.bukkit.event.entity.EntityDamageEvent e) {
         if (e.getCause() == org.bukkit.event.entity.EntityDamageEvent.DamageCause.FALL && e.getEntity() instanceof Player p
                 && flashFallSafe.getOrDefault(p.getUniqueId(), 0L) > System.currentTimeMillis()) e.setCancelled(true);
+    }
+
+    /** 엔드 게이트웨이 무적: 모든 피해를 막음 */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onGatewayGuard(org.bukkit.event.entity.EntityDamageEvent e) {
+        if (!probing && e.getEntity() instanceof Player p && gateGuardUntil.getOrDefault(p.getUniqueId(), 0L) > System.currentTimeMillis()) e.setCancelled(true);
     }
 
     /* ======================= 재앙의 서막 바지: 죽음 거부 ======================= */
@@ -1605,6 +1708,9 @@ public class WeaponModule extends Module {
             } else if (Items.isNewChar(tool)) {
                 bar = skill(p, "<gradient:#1E2586:#C8B0B0><b>🌙 월광의 힘</b></gradient>", newCharCd1, now, 90_000, "&9", "우클릭", 6)
                         + "  &8│  " + skill(p, "<gradient:#FAD4D4:#C8B0B0><b>달빛 치유</b></gradient>", newCharCd2, now, 90_000, "&d", "웅크리기+우클릭", 6);
+            } else if (tool.contains(Items.N_GATEWAY)) {
+                bar = skill(p, "<gradient:#1F8A8A:#5EE6FF><b>⚡ 돌진</b></gradient>", gateDashCd, now, gateMs("dash-cooldown-seconds", 15), "&b", "우클릭", 6)
+                        + "  &8│  " + skill(p, "<gradient:#8FF0E0:#1F8A8A><b>관문 개방</b></gradient>", gatePushCd, now, gateMs("push-cooldown-seconds", 60), "&3", "Shift+우클릭", 6);
             } else if (tool.contains(Items.N_GALE)) {
                 bar = skill(p, "<gradient:#7FF7D2:#FFFFFF><b>≫ 질풍 질주</b></gradient>", flashCd, now, flashCooldown(), "&b", "우클릭", 12);
             } else if (tool.contains(Items.N_CLAYMORE_SD)) {
