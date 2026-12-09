@@ -1370,11 +1370,11 @@ public class WeaponModule extends Module {
         long now = System.currentTimeMillis();
         UUID id = killer.getUniqueId();
         if (gateGuardCd.getOrDefault(id, 0L) > now || !hasGateway(killer)) return;
-        gateGuardCd.put(id, now + gateMs("guard-cooldown-seconds", 30));
-        gateGuardUntil.put(id, now + gateMs("guard-seconds", 3));
+        gateGuardCd.put(id, now + gateMs("guard-cooldown-seconds", 0));
+        gateGuardUntil.put(id, now + gateMs("guard-seconds", 5));
         Fx.helix(killer, GATE, GATE_L, 0.9, 2.2, 20);
         Msg.soundAt(killer.getLocation(), "block.end_portal_frame.fill", 1, 0.8f);
-        Msg.send(killer, "<gradient:#1A4A55:#8FF0E0><b>[⚡ End Gateway]</b></gradient> &7처치! <color:#FF9F7A>3초간 무적</color>&7입니다.");
+        Msg.send(killer, "<gradient:#1A4A55:#8FF0E0><b>[⚡ End Gateway]</b></gradient> &7처치! <color:#FF9F7A>" + gateMs("guard-seconds", 5) / 1000 + "초간 무적</color>&7입니다.");
     }
 
     private static String skill(Player p, String label, Map<UUID, Long> cd, long now, long totalMs, String color, String hint, int width) {

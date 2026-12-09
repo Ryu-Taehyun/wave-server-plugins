@@ -1310,6 +1310,15 @@ public class WaveTest {
                 org.bukkit.damage.DamageSource.builder(org.bukkit.damage.DamageType.LAVA).build(), 5.0);
         server.getPluginManager().callEvent(hurt);
         assertTrue(hurt.isCancelled(), "무적");
+        // 쿨타임 없음: 다시 처치하면 다시 5초 무적
+        var until = kr.wave.core.module.WeaponModule.class.getDeclaredField("gateGuardUntil");
+        until.setAccessible(true);
+        ((java.util.Map<?, ?>) until.get(wm)).clear();
+        guard.invoke(wm, a);
+        var hurt2 = new org.bukkit.event.entity.EntityDamageEvent(a, org.bukkit.event.entity.EntityDamageEvent.DamageCause.LAVA,
+                org.bukkit.damage.DamageSource.builder(org.bukkit.damage.DamageType.LAVA).build(), 5.0);
+        server.getPluginManager().callEvent(hurt2);
+        assertTrue(hurt2.isCancelled(), "연속 처치도 무적");
     }
 
     @Test
