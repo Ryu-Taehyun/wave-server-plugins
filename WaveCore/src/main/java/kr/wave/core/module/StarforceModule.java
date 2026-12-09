@@ -127,11 +127,11 @@ public class StarforceModule extends Module {
         return Msg.append(head, tier(n, br), stat);
     }
 
-    /** 단계가 높을수록 눈에 띄는 색: 회색 → 흰색 → 초록 → 하늘 → 보라 → ★15 금빛 그라데이션 */
+    /** 단계가 높을수록 눈에 띄는 색: 회색 → 흰색 → 하늘 → 초록 → 보라 → ★15 금빛 그라데이션 */
     static String tier(int n, boolean broken) {
         if (broken) return "&8&l스타포스 &8+" + n;
         if (n >= 15) return "<gradient:#FFE259:#FF7A00:#FF2D55><bold:true>스타포스 +" + n + "</gradient>";
-        String c = n >= 12 ? "&d&l스타포스 &5+" : n >= 10 ? "&b&l스타포스 &3+" : n >= 5 ? "&a&l스타포스 &2+" : "&f&l스타포스 &7+";
+        String c = n >= 12 ? "&d&l스타포스 &5+" : n >= 10 ? "&a&l스타포스 &2+" : n >= 5 ? "&b&l스타포스 &3+" : "&f&l스타포스 &7+";
         return c + n;
     }
 
