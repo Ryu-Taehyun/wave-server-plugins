@@ -196,7 +196,7 @@ public class ShopModule extends Module {
     private void keyOffer(Gui g, Player p, int slot, String crateId, int amount, long price, boolean paid) {
         CrateModule cm = plugin.module(CrateModule.class);
         CrateModule.Crate c = cm == null ? null : cm.crate(crateId);
-        if (c == null) return;
+        if (c == null || cm.seasonClosed(c)) return;   // 안 열린 시즌 상자는 칸째 숨김
         String buyLine = cm.locked(c) ? "%nl%&c🔒 " + cm.lockState(c) + " &7- 지금은 판매하지 않습니다." : "%nl%&e» 좌클릭 &f구매";
         g.set(slot, cm.shopIcon(c, amount, priceLine(price, paid) + (amount >= 10 ? " &a(할인)" : "") + buyLine), e -> {
             if (!left(e)) return;

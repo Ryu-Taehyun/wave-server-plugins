@@ -3738,6 +3738,8 @@ public class WaveTest {
         assertFalse(d.seasonReportNew, "접속 중이면 바로 보여 주고 본 것으로 처리");
         String after = drain(p);
         assertTrue(after.contains("[미지의 구역] 모든 집이 빈 집이 되었습니다! 먼저 차지하세요. [지금 이동]"), after);
+        assertFalse(p.isOnline(), "시즌 초기화 뒤 실행자 외 전원 추방");
+        assertTrue(admin.isOnline(), "실행자는 남음");
         assertTrue(p.performCommand("시즌결산"));
         assertTrue(dumpChat(p, "season_report.jsonl").contains("시즌 결산"), "/시즌결산 으로 다시 보기");
         assertEquals(1, d.mailbox.stream().filter(it -> Msg.name(it).contains("부의 제왕 트로피 · 1위")).count());
@@ -6108,6 +6110,8 @@ public class WaveTest {
         p.performCommand("상점");
         click(p, 15, ClickType.LEFT);
         server.getScheduler().performTicks(2);
+        assertEquals(Material.BLACK_STAINED_GLASS_PANE, p.getOpenInventory().getTopInventory().getItem(14).getType(), "안 열린 시즌 상자 교환권은 칸째 숨김");
+        assertEquals(Material.BLACK_STAINED_GLASS_PANE, p.getOpenInventory().getTopInventory().getItem(15).getType());
         click(p, 14, ClickType.LEFT);   // Echoes 교환권 (S5)
         click(p, 10, ClickType.LEFT);   // 천공의 제단 이동권 (S4)
         assertEquals(100_000, d.exMoney, "닫힌 시즌 상품은 결제되지 않음");

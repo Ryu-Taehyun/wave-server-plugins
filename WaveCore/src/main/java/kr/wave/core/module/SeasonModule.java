@@ -452,10 +452,9 @@ public class SeasonModule extends Module {
         if (on(Part.HOUSES)) Msg.broadcast("&5[미지의 구역] &f모든 집이 &d빈 집&f이 되었습니다! 먼저 차지하세요. "
                 + "<click:run_command:'/미지의구역'><hover:show_text:'<gray>클릭하면 미지의 구역으로 이동합니다'><light_purple><u>[지금 이동]</u></light_purple></hover></click>");
         Msg.broadcast(" ");
-        for (Player p : Bukkit.getOnlinePlayers()) {
-            Msg.title(p, "<gradient:#FFD84D:#FF9F1C><b>새 시즌 시작!</b></gradient>", "&7모두 같은 출발선에서 다시 시작합니다", 10, 60, 20);
-            Msg.sound(p, "ui.toast.challenge_complete", 0.8f, 1f);
-        }
+        // 맵 · 데이터 교체를 위해 실행자를 뺀 전원 추방
+        for (Player p : new ArrayList<>(Bukkit.getOnlinePlayers()))
+            if (p != s) p.kick(Msg.c("§e§l새 시즌이 시작되었습니다!\n§7시즌 초기화가 진행되었습니다. 잠시 후 다시 접속해 주세요."));
         Msg.send(s, "&a[!] 시즌 초기화를 마쳤습니다. &7(플레이어 " + players + "명, 백업: backups/" + backup.getName() + ")");
     }
 

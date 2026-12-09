@@ -433,7 +433,7 @@ public class CrateModule extends Module {
             g.set(plugin.getConfig().getInt("crate-menu.special-theme-slot", 13), t.hide().build(), e -> later(1, () -> openTheme(p)));
         }
         for (Crate c : crates.values()) {
-            if (!c.inGui || theme.contains(c)) continue;
+            if (!c.inGui || theme.contains(c) || seasonClosed(c)) continue;
             int slot = c.slot >= 0 && c.slot < 36 ? c.slot : auto++;
             crateButton(g, p, c, slot);
         }
@@ -451,7 +451,7 @@ public class CrateModule extends Module {
                 ? plugin.getConfig().getStringList("crate-menu.special-theme") : java.util.List.of("TheEchoesOfNatural", "CatastropheOfChaos");
         for (String id : ids) {
             Crate c = crate(id);
-            if (c != null && c.inGui && !out.contains(c)) out.add(c);
+            if (c != null && c.inGui && !seasonClosed(c) && !out.contains(c)) out.add(c);   // 안 열린 시즌 상자는 숨김
         }
         return out;
     }
