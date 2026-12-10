@@ -277,7 +277,7 @@ public final class Items {
     public static ItemStack enhanceStone() {
         return It.of(Material.AMETHYST_SHARD).ench(Enchantment.INFINITY, 1).hide()
                 .name("<gradient:#FFE34D:#FFB800><italic:false><b>[★] 강화석</b></gradient>")
-                .lore("%nl%&7등급 : &9Rare%nl%%nl%&7스타포스 강화 재료입니다. &8(/강화)").build();
+                .lore("%nl%&7등급 : &dEpic%nl%%nl%&7스타포스 강화 재료입니다. &8(/강화)").build();
     }
 
     public static boolean isEnhanceStone(ItemStack it) {
