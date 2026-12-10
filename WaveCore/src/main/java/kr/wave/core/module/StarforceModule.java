@@ -99,11 +99,14 @@ public class StarforceModule extends Module {
     }
 
     /** 강화할 수 없으면 이유, 되면 null */
+    /** 강화할 수 있는 등급: Epic · Legendary · 스페셜 테마 상자(혼돈 · 대자연) */
+    private static final java.util.Set<String> GRADES = java.util.Set.of("Epic", "Legendary", "Catastrophe of Chaos", "The Echoes of Nature");
+
     public static String deny(ItemStack it) {
         if (It.isAir(it)) return "강화할 장비를 손에 들고 사용하세요.";
         String g = grade(it);
         boolean graded = g != null;
-        if (graded && !g.equals("Epic") && !g.equals("Legendary")) return "시즌 한정 · 특수 등급 장비는 강화할 수 없습니다.";
+        if (graded && !GRADES.contains(g)) return "시즌 한정 · 특수 등급 장비는 강화할 수 없습니다.";
         if (!weaponType(it.getType(), graded) && !armorType(it.getType(), graded))
             return graded ? "무기와 방어구만 강화할 수 있습니다." : "다이아 · 네더라이트 무기와 방어구, Epic · Legendary 장비만 강화할 수 있습니다.";
         if (it.getAmount() != 1) return "장비는 1개씩만 강화할 수 있습니다.";
