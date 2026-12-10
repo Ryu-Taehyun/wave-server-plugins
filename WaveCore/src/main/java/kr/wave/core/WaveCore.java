@@ -93,6 +93,7 @@ public class WaveCore extends JavaPlugin {
         modules.add(new StarforceModule(this));      // 스타포스 강화 (/강화)
         modules.add(new HotTimeModule(this));        // 핫타임 (보상 배율)
         modules.add(new JobModule(this));            // 전문 직업 (/직업)
+        modules.add(new RaidModule(this));           // 레이드 던전 '심연의 균열' (/레이드)
 
         for (Module m : modules) {
             Bukkit.getPluginManager().registerEvents(m, this);
@@ -182,7 +183,7 @@ public class WaveCore extends JavaPlugin {
             default -> {
                 Msg.send(s, "&6WaveCore 관리 명령어");
                 Msg.send(s, "&e/wave migrate &7- Skript 변수(돈, 레벨, 우편함 등)를 가져옵니다");
-                Msg.send(s, "&e/wave setwarp <spawn|protect|unknown> &7- /spawn, /보호구역, /미지의구역 도착 위치 지정");
+                Msg.send(s, "&e/wave setwarp <spawn|protect|unknown|raid> &7- /spawn, /보호구역, /미지의구역, 레이드 경기장 위치 지정");
                 Msg.send(s, "&e/wave delwarp <spawn|protect> &7- 지정 해제 (월드 스폰 사용)");
                 Msg.send(s, "&e/wave boss &7- 보스 '천공의 심판자' 관리");
                 Msg.send(s, "&e/wave reload &7- config.yml 다시 불러오기");

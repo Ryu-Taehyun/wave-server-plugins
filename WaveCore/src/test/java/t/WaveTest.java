@@ -1379,6 +1379,49 @@ public class WaveTest {
     }
 
     @Test
+    void raid() {
+        PlayerMock a = server.addPlayer(), b = server.addPlayer();
+        var raid = plugin.module(kr.wave.core.module.RaidModule.class);
+        assertTrue(raid.start(a).contains("장소"), "경기장 미설정");
+        World w = server.getWorld("world");
+        plugin.store().global().setWarp("raid", new org.bukkit.Location(w, 100, 10, 100));
+        assertTrue(raid.start(a).contains("팀원"), "기본 최소 2명");
+        plugin.getConfig().set("raid.min-players", 1);
+        PlayerData d = plugin.store().get(a);
+        long money0 = d.money;
+        assertNull(raid.start(a));
+        assertEquals(100, a.getLocation().getBlockX());
+        assertTrue(raid.start(b).contains("도전 중"), "한 번에 한 파티");
+        // 1~3웨이브 → 중간 보스 → 최종 보스
+        for (int st = 0; st < 5; st++) {
+            raid.secondTick();
+            assertTrue(raid.mobCount() > 0, "단계 " + st);
+            raid.killAll();
+        }
+        raid.secondTick();
+        assertFalse(raid.running());
+        assertEquals(money0 + 30_000, d.money);
+        assertEquals(1, d.stat("raid"));
+        int stones = 0;
+        for (ItemStack it : a.getInventory().getStorageContents()) if (Items.isEnhanceStone(it)) stones += it.getAmount();
+        assertEquals(3, stones);
+        // 두 번째: 사망 → 실패, 몹 정리, 아이템 유지
+        a.getInventory().addItem(new ItemStack(Material.DIAMOND, 5));
+        assertNull(raid.start(a));
+        raid.secondTick();
+        assertTrue(raid.mobCount() > 0);
+        var ev = new org.bukkit.event.entity.PlayerDeathEvent(a, org.bukkit.damage.DamageSource.builder(org.bukkit.damage.DamageType.GENERIC).build(),
+                new java.util.ArrayList<>(java.util.List.of(new ItemStack(Material.DIAMOND, 5))), 10, null);
+        server.getPluginManager().callEvent(ev);
+        assertTrue(ev.getKeepInventory() && ev.getDrops().isEmpty(), "레이드 안에서 죽어도 아이템 유지");
+        raid.secondTick();
+        assertFalse(raid.running());
+        assertEquals(0, w.getLivingEntities().stream().filter(e -> !(e instanceof org.bukkit.entity.Player) && e.isValid()).count(), "남은 몹 제거");
+        // 하루 2회
+        assertTrue(raid.start(a).contains("입장 횟수"));
+    }
+
+    @Test
     void starforceEnhance() throws Exception {
         var SF = kr.wave.core.module.StarforceModule.class;
         // 대상: Epic · Legendary 무기 · 방어구, 바닐라 다이아 · 네더라이트

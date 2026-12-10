@@ -527,3 +527,16 @@ boss:
       - {material: ENCHANTED_GOLDEN_APPLE, min: 1, max: 1, weight: 4}
       - {special: mending_book, min: 1, max: 1, weight: 4}
       - {material: NETHERITE_INGOT, min: 1, max: 1, weight: 2}
+
+# 레이드 던전 '심연의 균열' (/레이드). 경기장은 /wave setwarp raid (서 있는 위치가 중심)
+# (이미 서버에 config.yml 이 있으면 이 칸은 자동으로 추가되지 않지만, 없어도 아래 기본값으로 동작)
+raid:
+  enabled: true
+  min-players: 2          # 나 + 반경 15칸 안 팀원
+  max-players: 4
+  daily-limit: 2          # 하루 입장 횟수 (자정 초기화)
+  time-limit-minutes: 10
+  reward-money: 30000
+  reward-stones: 3
+  mid-boss-health: 150.0  # 균열의 파수꾼 (2인 기준, 1명당 ±25%)
+  boss-health: 400.0      # 심연의 군주

@@ -260,7 +260,7 @@ public class BossModule extends Module {
         for (Entity en : e.getEntities()) relink(en);
     }
 
-    private static Attribute attr(String... keys) {
+    static Attribute attr(String... keys) {
         for (String k : keys) {
             Attribute a = Registry.ATTRIBUTE.get(NamespacedKey.minecraft(k));
             if (a != null) return a;
@@ -268,7 +268,7 @@ public class BossModule extends Module {
         return null;
     }
 
-    private static void setAttr(LivingEntity e, double value, String... keys) {
+    static void setAttr(LivingEntity e, double value, String... keys) {
         Attribute a = attr(keys);
         if (a == null) return;
         AttributeInstance ai = e.getAttribute(a);

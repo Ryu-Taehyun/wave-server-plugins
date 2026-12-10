@@ -24,6 +24,9 @@ public class PlayerData {
     /** 도박 하루 베팅 누적 (betDay 날짜 기준, 날짜가 바뀌면 0부터) */
     public String betDay = "";
     public long betToday;
+    /** 레이드 하루 입장 횟수 (raidDay 날짜 기준) */
+    public String raidDay = "";
+    public int raidToday;
 
     /* 레벨 */
     public int level = 1;
@@ -148,6 +151,8 @@ public class PlayerData {
         exMoneyTotal = y.getLong("exmoney-total");
         betDay = y.getString("bet-day", "");
         betToday = y.getLong("bet-today");
+        raidDay = y.getString("raid-day", "");
+        raidToday = y.getInt("raid-today");
         level = Math.max(1, y.getInt("level", 1));
         exp = y.getLong("exp");
         nickColor = y.getInt("nick-color");
@@ -248,6 +253,8 @@ public class PlayerData {
         y.set("exmoney-total", exMoneyTotal);
         y.set("bet-day", betDay);
         y.set("bet-today", betToday);
+        y.set("raid-day", raidDay);
+        y.set("raid-today", raidToday);
         y.set("level", level);
         y.set("exp", exp);
         y.set("nick-color", nickColor);
