@@ -18,6 +18,8 @@ public final class Items {
     }
 
     private static final String LEGENDARY = "%nl%&7등급 : <gradient:#29FF00:#EEEEEE><bold:true>Legendary</gradient>%nl%%nl%";
+    /** 등급 바로 아래 회색 획득처 안내 (스페셜 상자 무기 · 방어구) */
+    private static final String LEGENDARY_SPECIAL = "%nl%&7등급 : <gradient:#29FF00:#EEEEEE><bold:true>Legendary</gradient>%nl%&7스페셜 상자에서만 획득할 수 있는 아이템입니다.%nl%%nl%";
     private static final String SEASON_KEEP = "%nl%%nl%&c&l해당 아이템은 시즌이 지나도 유지됩니다.";
 
     /** 시즌이 지나도 남는 아이템인지 (설명에 "시즌이 지나도" 문구가 있는 아이템 전부) */
@@ -574,25 +576,25 @@ public final class Items {
     public static ItemStack voidBow() {
         return It.of(Material.BOW).unbreakable().ench(Enchantment.POWER, 7).ench(Enchantment.FLAME, 1).ench(Enchantment.INFINITY, 1)
                 .name("<b><gradient:#F9F9F9:#C2C2C2:#404247><italic:false>[Void] [Lv.✕] 공허의 속삭임</gradient></b>")
-                .lore(LEGENDARY + "<b><gradient:#404247:#C2C2C2><italic:false>[Lv.Unknown 특성]</gradient></b>%nl%&8&l>> &7무기가 &f부서지지 않습니다%nl%&8&l>> &7적중 시 <color:#88F4FF>구속 II</color>&7를 부여합니다%nl%&8&l>> &7적중 시 일정 확률로 &c데미지의 1.5배&7를 입힙니다" + SEASON_KEEP).build();
+                .lore(LEGENDARY_SPECIAL + "<b><gradient:#404247:#C2C2C2><italic:false>[Lv.Unknown 특성]</gradient></b>%nl%&8&l>> &7무기가 &f부서지지 않습니다%nl%&8&l>> &7적중 시 <color:#88F4FF>구속 II</color>&7를 부여합니다%nl%&8&l>> &7적중 시 일정 확률로 &c데미지의 1.5배&7를 입힙니다" + SEASON_KEEP).build();
     }
 
     public static ItemStack voidChest() {
         return It.of(Material.NETHERITE_CHESTPLATE).unbreakable().ench(Enchantment.PROTECTION, 5)
                 .name("<b><gradient:#F9F9F9:#C2C2C2:#404247><italic:false>[Void] [Lv.✕] 뒤틀린 차원의 갑옷</gradient></b>")
-                .lore(LEGENDARY + "<b><gradient:#404247:#C2C2C2><italic:false>[Lv.Unknown 특성]</gradient></b>%nl%&8&l>> &7방어구가 &f부서지지 않습니다%nl%&8&l>> &7장착 시 <color:#88F4FF>힘 I</color>&7이 부여됩니다%nl%&8&l>> &7공격받을 시 일정 확률로 &e데미지를 반사&7합니다" + SEASON_KEEP).build();
+                .lore(LEGENDARY_SPECIAL + "<b><gradient:#404247:#C2C2C2><italic:false>[Lv.Unknown 특성]</gradient></b>%nl%&8&l>> &7방어구가 &f부서지지 않습니다%nl%&8&l>> &7장착 시 <color:#88F4FF>힘 I</color>&7이 부여됩니다%nl%&8&l>> &7공격받을 시 일정 확률로 &e데미지를 반사&7합니다" + SEASON_KEEP).build();
     }
 
     public static ItemStack russellHelmet() {
         return It.of(Material.NETHERITE_HELMET).unbreakable().ench(Enchantment.PROTECTION, 5).ench(Enchantment.RESPIRATION, 5)
                 .name("<b><gradient:#2193b0:#E7F0F2><italic:false>[Philosophy] [Lv.✕] 러셀의 패러독스</gradient></b>")
-                .lore(LEGENDARY + "<b><gradient:#2193b0:#E7F0F2><italic:false>[Lv.Unknown 특성]</gradient></b>%nl%&8&l>> &7방어구가 &f부서지지 않습니다%nl%&8&l>> &7장착 시 <color:#5CC8E6>성급함 III</color>&7가 부여됩니다%nl%&8&l>> &7일정 확률로 &e받는 데미지를 무효화&7합니다" + SEASON_KEEP).build();
+                .lore(LEGENDARY_SPECIAL + "<b><gradient:#2193b0:#E7F0F2><italic:false>[Lv.Unknown 특성]</gradient></b>%nl%&8&l>> &7방어구가 &f부서지지 않습니다%nl%&8&l>> &7장착 시 <color:#5CC8E6>성급함 III</color>&7가 부여됩니다%nl%&8&l>> &7일정 확률로 &e받는 데미지를 무효화&7합니다" + SEASON_KEEP).build();
     }
 
     public static ItemStack aristotlePickaxe() {
         return It.of(Material.NETHERITE_PICKAXE).unbreakable().ench(Enchantment.EFFICIENCY, 7).ench(Enchantment.FORTUNE, 5)
                 .name("<b><gradient:#2193b0:#E7F0F2><italic:false>[Philosophy] [Lv.✕] 아리스토텔레스의 이데아</gradient></b>")
-                .lore(LEGENDARY + "<b><gradient:#2193b0:#E7F0F2><italic:false>[Lv.Unknown 특성]</gradient></b>%nl%&8&l>> &7곡괭이가 &f부서지지 않습니다%nl%&8&l>> &7기본으로 <color:#5CC8E6>효율 VII</color>&7 · <color:#5CC8E6>행운 V</color>&7가 부여되어 있습니다" + SEASON_KEEP).build();
+                .lore(LEGENDARY_SPECIAL + "<b><gradient:#2193b0:#E7F0F2><italic:false>[Lv.Unknown 특성]</gradient></b>%nl%&8&l>> &7곡괭이가 &f부서지지 않습니다%nl%&8&l>> &7기본으로 <color:#5CC8E6>효율 VII</color>&7 · <color:#5CC8E6>행운 V</color>&7가 부여되어 있습니다" + SEASON_KEEP).build();
     }
 
     public static ItemStack quantumSword() {
@@ -616,25 +618,25 @@ public final class Items {
     public static ItemStack ruinerScythe() {
         return It.of(Material.NETHERITE_HOE).unbreakable().ench(Enchantment.INFINITY, 1)
                 .name("<italic:false><b><gradient:#FF0000:#530427>[Ruiner] [Lv.✕] 파괴의 낫</gradient></b>")
-                .lore(LEGENDARY + "<gradient:#FF0000:#DC051F><italic:false><bold:true>[Lv.Unknown 특성]</gradient>%nl%&8&l>> &7무기 기본 데미지가 &c6&7으로 고정됩니다%nl%&8&l>> &7타격 시 <color:#E0464E>구속 I</color>&7을 부여합니다%nl%&8&l>> &7일정 확률로 &c적의 체력을 흡수&7합니다" + SEASON_KEEP).build();
+                .lore(LEGENDARY_SPECIAL + "<gradient:#FF0000:#DC051F><italic:false><bold:true>[Lv.Unknown 특성]</gradient>%nl%&8&l>> &7무기 기본 데미지가 &c6&7으로 고정됩니다%nl%&8&l>> &7타격 시 <color:#E0464E>구속 I</color>&7을 부여합니다%nl%&8&l>> &7일정 확률로 &c적의 체력을 흡수&7합니다" + SEASON_KEEP).build();
     }
 
     public static ItemStack ruinerPants() {
         return It.of(Material.NETHERITE_LEGGINGS).unbreakable().ench(Enchantment.PROTECTION, 5)
                 .name("<italic:false><b><gradient:#FF0000:#530427>[Ruiner] [Lv.✕] 재앙의 서막 바지</gradient></b>")
-                .lore(LEGENDARY + "<gradient:#FF0000:#DC051F><italic:false><bold:true>[Lv.Unknown 특성]</gradient>%nl%&8&l>> &7방어구가 &f부서지지 않습니다%nl%&8&l>> &7장착 시 &e낙하 피해&7와 &e화염 피해&7가 &f20%&7 감소합니다%nl%&8&l>> &7체력이 &f25% 이하&7일 때 <color:#E0464E>힘 II</color>&7가 부여됩니다%nl%&8&l>> &7일정 확률로 &e죽음을 거부&7하고 체력의 &a절반&7으로 되돌아옵니다" + SEASON_KEEP).build();
+                .lore(LEGENDARY_SPECIAL + "<gradient:#FF0000:#DC051F><italic:false><bold:true>[Lv.Unknown 특성]</gradient>%nl%&8&l>> &7방어구가 &f부서지지 않습니다%nl%&8&l>> &7장착 시 &e낙하 피해&7와 &e화염 피해&7가 &f20%&7 감소합니다%nl%&8&l>> &7체력이 &f25% 이하&7일 때 <color:#E0464E>힘 II</color>&7가 부여됩니다%nl%&8&l>> &7일정 확률로 &e죽음을 거부&7하고 체력의 &a절반&7으로 되돌아옵니다" + SEASON_KEEP).build();
     }
 
     public static ItemStack sealedWings() {
         return It.of(Material.ELYTRA).unbreakable().ench(Enchantment.UNBREAKING, 10)
                 .name("<gradient:#00B3FF:#DFDFDF><italic:false><bold:true>[Sealed]</gradient> <gradient:#D1D1D1:#DBDBDB><italic:false><bold:true>[Lv.✕]</gradient> <gradient:#DFDFDF:#919191><italic:false><bold:true>얼어붙은 제왕의 날개</gradient>")
-                .lore(LEGENDARY + "<gradient:#00DDFF:#FFD8D8><gradient:#00DDFF:#FFFFFF><italic:false><bold:true>[Lv.Unknown 특성]</gradient>%nl%&8&l>> &7겉날개가 &f부서지지 않습니다" + SEASON_KEEP).build();
+                .lore(LEGENDARY_SPECIAL + "<gradient:#00DDFF:#FFD8D8><gradient:#00DDFF:#FFFFFF><italic:false><bold:true>[Lv.Unknown 특성]</gradient>%nl%&8&l>> &7겉날개가 &f부서지지 않습니다" + SEASON_KEEP).build();
     }
 
     public static ItemStack sealedSword() {
         return It.of(Material.DIAMOND_SWORD).unbreakable().ench(Enchantment.SHARPNESS, 6)
                 .name("<gradient:#00B3FF:#DFDFDF><italic:false><bold:true>[Sealed]</gradient> <gradient:#D1D1D1:#DBDBDB><italic:false><bold:true>[Lv.✕]</gradient> <gradient:#DFDFDF:#919191><italic:false><bold:true>얼어붙은 제왕의 검</gradient>")
-                .lore(LEGENDARY + "<gradient:#00DDFF:#FFD8D8><gradient:#00DDFF:#FFFFFF><italic:false><bold:true>[Lv.Unknown 특성]</gradient>%nl%&8&l>> &7무기가 &f부서지지 않습니다%nl%&8&l>> &7무기를 들고 있으면 &e받는 데미지&7가 감소합니다 &8(0.9x)%nl%&8&l>> &7타격 시 일정 확률로 &c데미지의 1.3배&7를 입힙니다%nl%&8&l>> &7우클릭 시 &f6초&7간 타격이 주변 적에게 튀어 &c피해 1칸 &8(쿨타임 40초)" + SEASON_KEEP).build();
+                .lore(LEGENDARY_SPECIAL + "<gradient:#00DDFF:#FFD8D8><gradient:#00DDFF:#FFFFFF><italic:false><bold:true>[Lv.Unknown 특성]</gradient>%nl%&8&l>> &7무기가 &f부서지지 않습니다%nl%&8&l>> &7무기를 들고 있으면 &e받는 데미지&7가 감소합니다 &8(0.9x)%nl%&8&l>> &7타격 시 일정 확률로 &c데미지의 1.3배&7를 입힙니다%nl%&8&l>> &7우클릭 시 &f6초&7간 타격이 주변 적에게 튀어 &c피해 1칸 &8(쿨타임 40초)" + SEASON_KEEP).build();
     }
 
     public static ItemStack thunderAxe() {
