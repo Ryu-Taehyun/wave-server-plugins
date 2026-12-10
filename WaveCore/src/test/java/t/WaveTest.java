@@ -1469,20 +1469,31 @@ public class WaveTest {
         PlayerMock a = server.addPlayer(), b = server.addPlayer();
         var er = plugin.module(kr.wave.core.module.EndRushModule.class);
         er.hit(a, 50);
-        assertNull(er.finish(), "시작 전에는 기록 안 함");
+        assertFalse(er.egg(a), "시작 전에는 우승 없음");
         assertTrue(er.start());
         assertFalse(er.start());
         er.hit(a, 30);
         er.hit(b, 80);
-        er.hit(a, 20);
         long ma = plugin.store().get(a).money, mb = plugin.store().get(b).money;
-        assertEquals(b.getUniqueId(), er.finish());
-        assertFalse(er.running());
-        assertEquals(mb + 20_000, plugin.store().get(b).money);
+        er.finish();
+        assertTrue(er.running(), "알을 주울 때까지 진행");
+        assertEquals(mb + 20_000, plugin.store().get(b).money, "피해를 준 모두 참가 보상");
         assertEquals(ma + 20_000, plugin.store().get(a).money);
-        var mail = plugin.store().get(b).mailbox;
-        assertTrue(mail.stream().anyMatch(i -> Msg.name(i).equals(Items.N_GATEWAY)), "1위는 엔드 게이트웨이");
-        assertFalse(plugin.store().get(a).mailbox.stream().anyMatch(i -> Msg.name(i).equals(Items.N_GATEWAY)));
+        assertFalse(plugin.store().get(b).mailbox.stream().anyMatch(i -> Msg.name(i).equals(Items.N_GATEWAY)), "피해 1위여도 게이트웨이 없음");
+        // 드래곤 알을 처음 주운 사람이 우승 (피해가 적어도)
+        var egg = a.getWorld().dropItem(a.getLocation(), new ItemStack(Material.DRAGON_EGG));
+        server.getPluginManager().callEvent(new org.bukkit.event.entity.EntityPickupItemEvent(a, egg, 0));
+        assertFalse(er.running(), "드래곤 처치 + 알 → 종료");
+        assertTrue(plugin.store().get(a).mailbox.stream().anyMatch(i -> Msg.name(i).equals(Items.N_GATEWAY)), "알을 주운 사람이 엔드 게이트웨이");
+        assertEquals(1, plugin.store().get(a).stat("endrush_win"));
+        assertFalse(er.egg(b), "두 번째는 없음");
+        // 알을 먼저 주우면 드래곤이 죽을 때 종료
+        assertTrue(er.start());
+        assertTrue(er.egg(b));
+        assertFalse(er.egg(a));
+        assertTrue(er.running());
+        er.finish();
+        assertFalse(er.running());
         assertEquals(1, plugin.store().get(b).stat("endrush_win"));
     }
 
