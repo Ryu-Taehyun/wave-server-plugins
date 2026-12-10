@@ -525,7 +525,7 @@ public class WeaponModule extends Module {
 
             // 고정 데미지 무기 먼저
             if (tool.contains(Items.N_CHAOS)) {
-                e.setDamage(plugin.getConfig().getDouble("weapons.chaos.damage", 6.5));
+                e.setDamage(plugin.getConfig().getDouble("weapons.chaos.damage", 6.5) + StarforceModule.attackBonus(attacker.getInventory().getItemInMainHand()));   // 고정 + 스타포스
                 effect(victim, PotionEffectType.SLOWNESS, 2.5, 2);
                 Location mid = vl.clone().add(0, 1, 0);
                 Fx.p(mid, Particle.SOUL_FIRE_FLAME, 40, 0.8, 0.05);
