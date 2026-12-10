@@ -92,6 +92,7 @@ public class WaveCore extends JavaPlugin {
         modules.add(new OpenEventModule(this));      // 서비스 오픈 기념 탭 (/오픈기념)
         modules.add(new StarforceModule(this));      // 스타포스 강화 (/강화)
         modules.add(new HotTimeModule(this));        // 핫타임 (보상 배율)
+        modules.add(new JobModule(this));            // 전문 직업 (/직업)
 
         for (Module m : modules) {
             Bukkit.getPluginManager().registerEvents(m, this);

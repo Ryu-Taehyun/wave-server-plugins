@@ -1325,6 +1325,60 @@ public class WaveTest {
     }
 
     @Test
+    void jobs() {
+        PlayerMock p = server.addPlayer();
+        var job = plugin.module(kr.wave.core.module.JobModule.class);
+        job.roll = () -> 0.0;   // 확률 효과 항상 발동
+        PlayerData d = plugin.store().get(p);
+        assertEquals(1, kr.wave.core.module.JobModule.level(0));
+        assertEquals(2, kr.wave.core.module.JobModule.level(kr.wave.core.module.JobModule.need(1)));
+        // 채광: 자연 광석은 경험치 + 조각, 직접 설치한 광석은 무시
+        World w = server.getWorld("world");
+        Block b = w.getBlockAt(0, 10, 0);
+        b.setType(Material.COAL_ORE);
+        server.getPluginManager().callEvent(new BlockBreakEvent(b, p));
+        assertEquals(2, d.stat("job_mine"));
+        assertEquals(1, w.getEntitiesByClass(org.bukkit.entity.Item.class).stream().filter(i -> Items.isStoneShard(i.getItemStack())).count());
+        Block c = w.getBlockAt(1, 10, 0);
+        c.setType(Material.COAL_ORE);
+        server.getPluginManager().callEvent(new org.bukkit.event.block.BlockPlaceEvent(c, c.getState(), w.getBlockAt(1, 9, 0), new ItemStack(Material.COAL_ORE), p, true, org.bukkit.inventory.EquipmentSlot.HAND));
+        server.getPluginManager().callEvent(new BlockBreakEvent(c, p));
+        assertEquals(2, d.stat("job_mine"), "설치한 광석은 경험치 없음");
+        // 농사: 다 자란 작물만
+        Block f = w.getBlockAt(2, 10, 0);
+        f.setType(Material.WHEAT);
+        server.getPluginManager().callEvent(new BlockBreakEvent(f, p));
+        assertEquals(0, d.stat("job_farm"), "덜 자란 작물은 무시");
+        org.bukkit.block.data.Ageable a = (org.bukkit.block.data.Ageable) f.getBlockData();
+        a.setAge(a.getMaximumAge());
+        f.setBlockData(a);
+        server.getPluginManager().callEvent(new BlockBreakEvent(f, p));
+        assertEquals(2, d.stat("job_farm"));
+        // 30레벨: 보상 + 칭호
+        long money0 = d.money;
+        long total = 0;
+        for (int lv = 1; lv < 30; lv++) total += kr.wave.core.module.JobModule.need(lv);
+        job.add(p, kr.wave.core.module.JobModule.Job.FISH, total);
+        assertEquals(30, job.level(p, kr.wave.core.module.JobModule.Job.FISH));
+        assertEquals(money0 + 140_000, d.money, "10 · 20 · 30레벨 보상");
+        assertTrue(d.titles.contains("job_fish"));
+        assertNotNull(kr.wave.core.module.MenuModule.titlePrefix("job_fish"));
+        // 조각 9개 → 강화석 1개 (남은 조각은 그대로)
+        p.getInventory().clear();
+        p.getInventory().addItem(Items.stoneShard().asQuantity(20));
+        assertEquals(2, job.exchange(p));
+        int shards = 0, stones = 0;
+        for (ItemStack it : p.getInventory().getStorageContents()) {
+            if (Items.isStoneShard(it)) shards += it.getAmount();
+            if (Items.isEnhanceStone(it)) stones += it.getAmount();
+        }
+        assertEquals(2, shards);
+        assertEquals(2, stones);
+        assertTrue(p.performCommand("직업"));
+        assertEquals("전문 직업", title(p));
+    }
+
+    @Test
     void starforceEnhance() throws Exception {
         var SF = kr.wave.core.module.StarforceModule.class;
         // 대상: Epic · Legendary 무기 · 방어구, 바닐라 다이아 · 네더라이트

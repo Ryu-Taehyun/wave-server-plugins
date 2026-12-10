@@ -166,9 +166,14 @@ public class LevelModule extends Module {
         };
     }
 
+    /** 설치를 기억하는 광석 (레벨 경험치 광석 + 채광 직업 광석) */
+    private static boolean ore(Material m) {
+        return m == Material.ANCIENT_DEBRIS || m.name().endsWith("_ORE");
+    }
+
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlace(org.bukkit.event.block.BlockPlaceEvent e) {
-        if (!xpOre(e.getBlockPlaced().getType())) return;
+        if (!ore(e.getBlockPlaced().getType())) return;
         placedOres.add(key(e.getBlockPlaced()) ^ e.getBlockPlaced().getWorld().getName().hashCode());
         if (placedOres.size() > 100_000) {
             var it = placedOres.iterator();
@@ -180,7 +185,8 @@ public class LevelModule extends Module {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onMine(BlockBreakEvent e) {
         Player p = e.getPlayer();
-        if (xpOre(e.getBlock().getType()) && placedOres.remove(key(e.getBlock()) ^ e.getBlock().getWorld().getName().hashCode())) return;
+        if (ore(e.getBlock().getType()) && placedOres.remove(key(e.getBlock()) ^ e.getBlock().getWorld().getName().hashCode())) return;
+        JobModule.mined(plugin, p, e.getBlock());
         switch (e.getBlock().getType()) {
             case DIAMOND_ORE, DEEPSLATE_DIAMOND_ORE -> {
                 gain(p, 50, 75, "&e다이아몬드 채굴");

@@ -138,7 +138,7 @@ public final class Items {
                 Items::auroraBoots, Items::natureBoots, Items::thunderAxe, Items::galePlume, Items::repelStick,
                 Items::emberBrand, Items::umbralChain, Items::echoBell, Items::timePiecerWind,
                 () -> melon(1), Items::newbiePass, Items::legendVoucher, Items::mythicVoucher, Items::altarTicket,
-                Items::timeShard, Items::enhanceStone, Items::quantumMatter, Items::vibranium, Items::ruinerEssence));
+                Items::timeShard, Items::enhanceStone, Items::stoneShard, Items::quantumMatter, Items::vibranium, Items::ruinerEssence));
         for (int i = 0; i <= 6; i++) {
             final int st = i;
             all.add(() -> chronos(st));
@@ -282,6 +282,19 @@ public final class Items {
 
     public static boolean isEnhanceStone(ItemStack it) {
         return Msg.nameIs(it, N_STONE);
+    }
+
+    public static final String N_SHARD = "[★] 강화석 조각";
+
+    /** 채광 직업에서 나오는 조각. 9개 = 강화석 1개 (/직업) */
+    public static ItemStack stoneShard() {
+        return It.of(Material.PRISMARINE_SHARD).ench(Enchantment.INFINITY, 1).hide()
+                .name("<gradient:#FFE34D:#FFB800><italic:false><b>[★] 강화석 조각</b></gradient>")
+                .lore("%nl%&7등급 : &bRare%nl%%nl%&79개를 모으면 강화석 1개로 바꿀 수 있습니다. &8(/직업)").build();
+    }
+
+    public static boolean isStoneShard(ItemStack it) {
+        return Msg.nameIs(it, N_SHARD);
     }
 
     public static ItemStack timeShard() {

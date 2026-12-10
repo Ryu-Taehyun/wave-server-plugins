@@ -505,6 +505,9 @@ public class MenuModule extends Module {
             {25, "glacier", "<b><italic:false><gradient:#39C7FF:#C2FFF5><italic:false>[❆] 빙하의 군주</gradient></b>", "&7획득 방법 :%nl%&7Glacier Storm 컬렉션의 모든 아이템을 수집하세요.", "\"<b><gradient:#39C7FF:#C2FFF5>[❆] 빙하의 군주</gradient></b>\""},
             {27, "open", OpenEventModule.TITLE, "&7획득 방법 :%nl%&7서비스 오픈 기념 기간에 14일 접속하기", "\"" + OpenEventModule.TITLE + "\""},
             {26, "overlord", OverlordModule.OVERLORD_TITLE, "&7획득 방법 : OVER LORD ★7 보상", "\"" + OverlordModule.OVERLORD_TITLE + "\""},
+            {28, "job_fish", JobModule.Job.FISH.title, "&7획득 방법 :%nl%&7낚시 직업 Lv.30 달성 (/직업)", "\"" + JobModule.Job.FISH.title + "\""},
+            {29, "job_mine", JobModule.Job.MINE.title, "&7획득 방법 :%nl%&7채광 직업 Lv.30 달성 (/직업)", "\"" + JobModule.Job.MINE.title + "\""},
+            {30, "job_farm", JobModule.Job.FARM.title, "&7획득 방법 :%nl%&7농사 직업 Lv.30 달성 (/직업)", "\"" + JobModule.Job.FARM.title + "\""},
     };
 
     /** 칭호 키 → LuckPerms 접두사 인자 (따옴표 포함일 수 있음). 표에 없으면 null */
@@ -532,6 +535,7 @@ public class MenuModule extends Module {
             case "supreme" -> 40;
             case "ace" -> 35;
             case "open" -> 30;
+            case "job_fish", "job_mine", "job_farm" -> 25;
             case "7days" -> 20;
             default -> 10;
         };
