@@ -1328,7 +1328,7 @@ public class WeaponModule extends Module {
             Msg.sound(p, "block.note_block.bass", 0.5f, 0.8f);
             return;
         }
-        gateDashCd.put(id, now + gateMs("dash-cooldown-seconds", 10));
+        gateDashCd.put(id, now + gateMs("dash-cooldown-seconds", 7));
         flashFallSafe.put(id, now + 1500);
         Vector dir = p.getLocation().getDirection().normalize().multiply(plugin.getConfig().getDouble("weapons.end-gateway.dash-power", 1.6));
         dir.setY(Math.min(Math.max(dir.getY(), 0.2), 0.6));   // 순간이동이 아니라 속도: 벽을 뚫지 못함
@@ -1711,7 +1711,7 @@ public class WeaponModule extends Module {
                 bar = skill(p, "<gradient:#1E2586:#C8B0B0><b>🌙 월광의 힘</b></gradient>", newCharCd1, now, 90_000, "&9", "우클릭", 6)
                         + "  &8│  " + skill(p, "<gradient:#FAD4D4:#C8B0B0><b>달빛 치유</b></gradient>", newCharCd2, now, 90_000, "&d", "웅크리기+우클릭", 6);
             } else if (tool.contains(Items.N_GATEWAY)) {
-                bar = skill(p, "<gradient:#1F8A8A:#5EE6FF><b>⚡ 돌진</b></gradient>", gateDashCd, now, gateMs("dash-cooldown-seconds", 10), "&b", "우클릭", 6)
+                bar = skill(p, "<gradient:#1F8A8A:#5EE6FF><b>⚡ 돌진</b></gradient>", gateDashCd, now, gateMs("dash-cooldown-seconds", 7), "&b", "우클릭", 6)
                         + "  &8│  " + skill(p, "<gradient:#8FF0E0:#1F8A8A><b>관문 개방</b></gradient>", gatePushCd, now, gateMs("push-cooldown-seconds", 60), "&3", "Shift+우클릭", 6);
             } else if (tool.contains(Items.N_GALE)) {
                 bar = skill(p, "<gradient:#7FF7D2:#FFFFFF><b>≫ 질풍 질주</b></gradient>", flashCd, now, flashCooldown(), "&b", "우클릭", 12);

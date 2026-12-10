@@ -51,7 +51,7 @@ public class StarforceModule extends Module {
         return switch (g) {
             case "Epic" -> new double[]{1.5, 1};
             case "Legendary" -> new double[]{2, 1.5};
-            case "Catastrophe of Chaos", "The Echoes of Nature" -> new double[]{3, 2};
+            case "Catastrophe of Chaos", "The Echoes of Nature", "Glacier Storm", "Dragon Ascendant" -> new double[]{3, 2};
             default -> new double[]{1, 1};
         };
     }
@@ -120,7 +120,7 @@ public class StarforceModule extends Module {
 
     /** 강화할 수 없으면 이유, 되면 null */
     /** 강화할 수 있는 등급: Epic · Legendary · 스페셜 테마 상자(혼돈 · 대자연) */
-    private static final java.util.Set<String> GRADES = java.util.Set.of("Epic", "Legendary", "Catastrophe of Chaos", "The Echoes of Nature");
+    private static final java.util.Set<String> GRADES = java.util.Set.of("Epic", "Legendary", "Catastrophe of Chaos", "The Echoes of Nature", "Glacier Storm", "Dragon Ascendant");
 
     public static String deny(ItemStack it) {
         if (It.isAir(it)) return "강화할 장비를 손에 들고 사용하세요.";

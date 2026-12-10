@@ -750,7 +750,7 @@ public final class Items {
     public static final String GATEWAY_LORE = "%nl%&7등급 : <gradient:#1A4A55:#1F8A8A:#8FF0E0><italic:false><b>Dragon Ascendant</b></gradient>%nl%&7엔드 러시 우승자 단 1명에게만 지급되며, 시즌이 지나도 아이템이 사라지지 않습니다.%nl%%nl%<gradient:#1A4A55:#1F8A8A:#8FF0E0><italic:false><b>[관문의 권능]</b></gradient>"
             + "%nl%<color:#2FBFB0><b>>></b><gray> 공격 시 일정 확률로 <color:#E07BFF>드래곤 브레스</color> 장판을 남깁니다</gray></color>"
             + "%nl%<color:#2FBFB0><b>>></b><gray> 플레이어 처치 시 5초간 <color:#FF9F7A>무적</color> 상태가 됩니다</gray></color>"
-            + "%nl%<color:#2FBFB0><b>>></b><gray> 우클릭 시 바라보는 방향으로 <color:#5EE6FF>돌진</color>합니다 <dark_gray>(쿨타임 10초)</dark_gray></gray></color>"
+            + "%nl%<color:#2FBFB0><b>>></b><gray> 우클릭 시 바라보는 방향으로 <color:#5EE6FF>돌진</color>합니다 <dark_gray>(쿨타임 7초)</dark_gray></gray></color>"
             + "%nl%<color:#2FBFB0><b>>></b><gray> Shift + 우클릭 시 주변 적을 밀쳐내고 <red>어둠</red>을 부여합니다 <dark_gray>(쿨타임 60초)</dark_gray></gray></color>"
             + "%nl%%nl%&c&l드롭 방지가 적용되며, 사망해도 아이템이 드롭되지 않습니다.";
 

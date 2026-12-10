@@ -1473,9 +1473,9 @@ public class WaveTest {
         assertNull(SF.getMethod("deny", ItemStack.class).invoke(null, Items.ruinerScythe()), "Legendary 낫(괭이)");
         assertNull(SF.getMethod("deny", ItemStack.class).invoke(null, Items.quantumSword()), "Epic");
         assertNull(SF.getMethod("deny", ItemStack.class).invoke(null, new ItemStack(Material.NETHERITE_CHESTPLATE)));
-        for (ItemStack ok : new ItemStack[]{Items.chaosApocalypse(), Items.chaosHelmet(), Items.natureBoots()})
+        for (ItemStack ok : new ItemStack[]{Items.chaosApocalypse(), Items.chaosHelmet(), Items.natureBoots(), Items.frostGrave(), Items.endGateway()})
             assertNull(SF.getMethod("deny", ItemStack.class).invoke(null, ok), "스페셜 테마 " + Msg.name(ok));
-        for (ItemStack no : new ItemStack[]{Items.claymoreSd(), Items.frostGrave(), Items.endGateway(), Items.chronos(0), Items.aristotlePickaxe(),
+        for (ItemStack no : new ItemStack[]{Items.claymoreSd(), Items.chronos(0), Items.aristotlePickaxe(),
                 Items.sealedWings(), new ItemStack(Material.IRON_SWORD), new ItemStack(Material.DIAMOND_PICKAXE)})
             assertNotNull(SF.getMethod("deny", ItemStack.class).invoke(null, no), "강화 불가: " + no.getType() + " " + Msg.name(no));
 
