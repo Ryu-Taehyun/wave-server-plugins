@@ -126,6 +126,7 @@ public class StarforceModule extends Module {
                 : weapon ? "&7공격력 &f+" + fmt(n * ATK) : "&7방어 &f+" + fmt(n * DEF) + "&7, 방어 강도 &f+" + fmt(n * DEF));
         List<Component> keep = pullKeep(head);
         List<Component> res = Msg.append(head, tier(n, br), stat);
+        if (head.isEmpty()) res.add(0, Msg.item(""));   // 설명 없는 일반 장비: 마법부여 줄과 한 줄 띄움
         if (!keep.isEmpty()) {   // "시즌이 지나도 유지" 같은 안내는 스타포스 줄 아래 맨 끝으로
             res.add(Msg.item(""));
             res.addAll(keep);

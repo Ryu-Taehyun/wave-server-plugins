@@ -1415,6 +1415,12 @@ public class WaveTest {
         write.invoke(null, chest, 3, false, 0);
         assertTrue(chest.getItemMeta().getAttributeModifiers(org.bukkit.attribute.Attribute.ARMOR).stream()
                 .anyMatch(m -> m.getKey().equals(kr.wave.core.module.StarforceModule.MOD) && Math.abs(m.getAmount() - 0.3) < 1e-9));
+        // 설명 없는 일반 장비: 빈 줄 하나 띄우고 스타포스 줄, 다시 강화해도 빈 줄이 쌓이지 않음
+        write.invoke(null, chest, 4, false, 0);
+        var cl = chest.getItemMeta().lore();
+        assertTrue(Msg.plain(cl.get(0)).isBlank(), String.valueOf(cl));
+        assertEquals("스타포스 +4", Msg.plain(cl.get(1)));
+        assertEquals(3, cl.size());
         assertTrue(p.performCommand("강화"));
     }
 
