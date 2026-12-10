@@ -1376,6 +1376,15 @@ public class WaveTest {
         assertEquals(1, h.getItemMeta().lore().stream().filter(c -> Msg.plain(c).contains("시즌이 지나도")).count(), "안내 하나만");
         assertEquals(lr, h.getItemMeta().lore(), "갱신해도 순서 그대로");
 
+        // 등급별 비용 배수 (기본 표 ★14→15: 225,000원 · 강화석 10개)
+        assertEquals(225_000L, kr.wave.core.module.StarforceModule.money(new ItemStack(Material.DIAMOND_SWORD), 14));
+        assertEquals(337_500L, kr.wave.core.module.StarforceModule.money(Items.quantumSword(), 14), "Epic ×1.5");
+        assertEquals(450_000L, kr.wave.core.module.StarforceModule.money(Items.sealedSword(), 14), "Legendary ×2");
+        assertEquals(675_000L, kr.wave.core.module.StarforceModule.money(Items.chaosApocalypse(), 14), "스페셜 ×3");
+        assertEquals(10, kr.wave.core.module.StarforceModule.stoneCost(Items.quantumSword(), 14));
+        assertEquals(2, kr.wave.core.module.StarforceModule.stoneCost(Items.sealedSword(), 5), "1 × 1.5 → 올림 2");
+        assertEquals(20, kr.wave.core.module.StarforceModule.stoneCost(Items.chaosApocalypse(), 14));
+
         // 강화석 부족: ★5 는 1개 필요
         write.invoke(null, h, 5, false, 0);
         long before = d.money;

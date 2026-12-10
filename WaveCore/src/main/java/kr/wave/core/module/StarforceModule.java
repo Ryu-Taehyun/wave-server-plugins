@@ -40,9 +40,29 @@ public class StarforceModule extends Module {
             MOD_T = new NamespacedKey("wavecore", "starforce_tough");   // 같은 키를 두 속성에 쓰면 Paper 가 거부함
     public static final int MAX = 15;
     /** 단계별 {성공 %, 파괴 %, 돈, 강화석} */
-    static final int[][] TABLE = {{70, 0, 5_000, 0}, {66, 0, 10_000, 0}, {62, 0, 15_000, 0}, {58, 0, 20_000, 0}, {54, 0, 30_000, 0},
-            {50, 0, 40_000, 1}, {46, 0, 60_000, 1}, {42, 0, 80_000, 2}, {38, 0, 100_000, 2}, {34, 0, 130_000, 3},
-            {30, 1, 170_000, 4}, {26, 2, 220_000, 5}, {22, 3, 280_000, 6}, {18, 4, 350_000, 8}, {14, 5, 450_000, 10}};
+    static final int[][] TABLE = {{70, 0, 2_500, 0}, {66, 0, 5_000, 0}, {62, 0, 7_500, 0}, {58, 0, 10_000, 0}, {54, 0, 15_000, 0},
+            {50, 0, 20_000, 1}, {46, 0, 30_000, 1}, {42, 0, 40_000, 2}, {38, 0, 50_000, 2}, {34, 0, 65_000, 3},
+            {30, 1, 85_000, 4}, {26, 2, 110_000, 5}, {22, 3, 140_000, 6}, {18, 4, 175_000, 8}, {14, 5, 225_000, 10}};
+
+    /** 등급별 {돈 배수, 강화석 배수}: 일반 ×1 · Epic ×1.5/×1 · Legendary ×2/×1.5 · 스페셜 테마 ×3/×2 */
+    static double[] mult(ItemStack it) {
+        String g = It.isAir(it) ? null : grade(it);
+        if (g == null) return new double[]{1, 1};
+        return switch (g) {
+            case "Epic" -> new double[]{1.5, 1};
+            case "Legendary" -> new double[]{2, 1.5};
+            case "Catastrophe of Chaos", "The Echoes of Nature" -> new double[]{3, 2};
+            default -> new double[]{1, 1};
+        };
+    }
+
+    public static long money(ItemStack it, int n) {
+        return Math.round(TABLE[n][2] * mult(it)[0]);
+    }
+
+    public static int stoneCost(ItemStack it, int n) {
+        return (int) Math.ceil(TABLE[n][3] * mult(it)[1]);   // 1개 × 1.5 → 2개
+    }
     static final double ATK = 0.2, DEF = 0.1;
     static final String TAG = "<gradient:#FFE34D:#FFB800><b>[★ 스타포스]</b></gradient> ";
     private java.util.function.DoubleSupplier roll = Math::random;
@@ -288,8 +308,8 @@ public class StarforceModule extends Module {
                         "&7성공 확률 : &a" + (chance ? 100 : r[0]) + "%" + (chance ? " &6(찬스 타임)" : ""),
                         "&7실패 시 : " + (n >= 10 ? "&c1성 하락" : "&f단계 유지"),
                         "&7파괴 확률 : " + (r[1] > 0 && !chance ? "&4" + r[1] + "%" : "&80%"), "",
-                        "&7필요 비용 : &f" + Msg.num(r[2]) + "원",
-                        "&7필요 강화석 : &d" + r[3] + "개 &8(보유 " + stones(p) + "개)");
+                        "&7필요 비용 : &f" + Msg.num(money(hand, n)) + "원",
+                        "&7필요 강화석 : &d" + stoneCost(hand, n) + "개 &8(보유 " + stones(p) + "개)");
                 btn.name("&e&l★ 강화하기").lore("", "&e» 좌클릭 &f강화하기");
             }
             g.set(22, info.build());
@@ -303,7 +323,7 @@ public class StarforceModule extends Module {
         g.set(40, It.of(Material.EMERALD).name("&a보유 돈").lore("", "&f" + Msg.num(data(p).money) + "원").build());
         List<String> table = new ArrayList<>(List.of("", "&7단계 &8| &7성공 &8| &7파괴 &8| &7비용"));
         for (int i = 0; i < MAX; i++)
-            table.add("&e★" + i + "→" + (i + 1) + " &8| &a" + TABLE[i][0] + "% &8| " + (TABLE[i][1] > 0 ? "&4" + TABLE[i][1] + "%" : "&8-") + " &8| &f" + Msg.num(TABLE[i][2]) + "원" + (TABLE[i][3] > 0 ? " &d+" + TABLE[i][3] : ""));
+            table.add("&e★" + i + "→" + (i + 1) + " &8| &a" + TABLE[i][0] + "% &8| " + (TABLE[i][1] > 0 ? "&4" + TABLE[i][1] + "%" : "&8-") + " &8| &f" + Msg.num(money(hand, i)) + "원" + (stoneCost(hand, i) > 0 ? " &d+" + stoneCost(hand, i) : ""));
         table.addAll(List.of("", "&7★10 이상은 실패하면 &c1성 하락&7합니다.", "&7파괴된 장비는 사라지지 않고, 돈을 내면 &e★12&7로 복구됩니다.", "&62번 연속 하락하면 다음 강화는 100% 성공합니다."));
         g.set(42, It.of(Material.BOOK).name("&f확률표").lore(table.toArray(new String[0])).build());
         g.open(p);
@@ -341,17 +361,19 @@ public class StarforceModule extends Module {
             return;
         }
         int[] r = TABLE[n];
-        if (stones(p) < r[3]) {
-            Msg.send(p, TAG + "&c강화석이 부족합니다. &7(" + stones(p) + " / " + r[3] + "개)");
+        long cost = money(hand, n);
+        int need = stoneCost(hand, n);
+        if (stones(p) < need) {
+            Msg.send(p, TAG + "&c강화석이 부족합니다. &7(" + stones(p) + " / " + need + "개)");
             Gui.denySound(p);
             return;
         }
-        if (!eco.take(p, r[2], false, "스타포스 강화 ★" + n)) {
-            Msg.send(p, TAG + "&c돈이 부족합니다. &7(" + Msg.num(r[2]) + "원 필요)");
+        if (!eco.take(p, cost, false, "스타포스 강화 ★" + n)) {
+            Msg.send(p, TAG + "&c돈이 부족합니다. &7(" + Msg.num(cost) + "원 필요)");
             Gui.denySound(p);
             return;
         }
-        takeStones(p, r[3]);
+        takeStones(p, need);
         int drops = data(hand);
         double x = roll.getAsDouble() * 100;
         if (drops >= 2 || x < r[0]) {
