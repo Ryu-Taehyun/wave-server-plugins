@@ -540,3 +540,8 @@ raid:
   reward-stones: 3
   mid-boss-health: 150.0  # 균열의 파수꾼 (2인 기준, 1명당 ±25%)
   boss-health: 400.0      # 심연의 군주
+
+# 엔드 러시 (/엔드러시 시작 · 종료, 관리자). 엔더 드래곤에게 가장 큰 피해를 준 1명이 엔드 게이트웨이 획득
+end-rush:
+  reward-money: 20000   # 피해를 준 참가자 전원 (1위 포함)
+  reward-stones: 2

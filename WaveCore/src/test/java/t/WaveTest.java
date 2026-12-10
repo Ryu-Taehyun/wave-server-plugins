@@ -1465,6 +1465,28 @@ public class WaveTest {
     }
 
     @Test
+    void endRush() {
+        PlayerMock a = server.addPlayer(), b = server.addPlayer();
+        var er = plugin.module(kr.wave.core.module.EndRushModule.class);
+        er.hit(a, 50);
+        assertNull(er.finish(), "시작 전에는 기록 안 함");
+        assertTrue(er.start());
+        assertFalse(er.start());
+        er.hit(a, 30);
+        er.hit(b, 80);
+        er.hit(a, 20);
+        long ma = plugin.store().get(a).money, mb = plugin.store().get(b).money;
+        assertEquals(b.getUniqueId(), er.finish());
+        assertFalse(er.running());
+        assertEquals(mb + 20_000, plugin.store().get(b).money);
+        assertEquals(ma + 20_000, plugin.store().get(a).money);
+        var mail = plugin.store().get(b).mailbox;
+        assertTrue(mail.stream().anyMatch(i -> Msg.name(i).equals(Items.N_GATEWAY)), "1위는 엔드 게이트웨이");
+        assertFalse(plugin.store().get(a).mailbox.stream().anyMatch(i -> Msg.name(i).equals(Items.N_GATEWAY)));
+        assertEquals(1, plugin.store().get(b).stat("endrush_win"));
+    }
+
+    @Test
     void starforceEnhance() throws Exception {
         var SF = kr.wave.core.module.StarforceModule.class;
         // 대상: Epic · Legendary 무기 · 방어구, 바닐라 다이아 · 네더라이트
