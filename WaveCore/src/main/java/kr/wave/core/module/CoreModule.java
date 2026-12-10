@@ -1073,7 +1073,7 @@ public class CoreModule extends Module {
             e.setMaxPlayers(0);
             e.motd(Msg.c("            &c&l[ 🛑 SERVER MAINTENANCE ]               <gradient:#FF1313:#DD9595><b>현재 서버 내부 데이터 점검 중입니다. 잠시 후 접속해주세요."));
         } else {
-            e.motd(Msg.c("       &e&l&m&r &b&l>> <gradient:#0077B6:#90E0EF><italic:false><b>Wave O</b></gradient><gradient:#90E0EF:#CAF0F8><italic:false><b>nli</b><b>ne</b></gradient> &b&l<< &7[1.20-1.21.11]%nl%   <gradient:#48CAE4:#ADE8F4><italic:false><b>반야생 약탈</b></gradient> &8| &c&l⚔ 레이드 &8· &a&l⛏ 직업 &8· <gradient:#FFE259:#FF2D55><b>★ 스타포스</b></gradient>"));
+            e.motd(Msg.c("       &e&l&m&r &b&l>> <gradient:#0077B6:#90E0EF><italic:false><b>Wave O</b></gradient><gradient:#90E0EF:#CAF0F8><italic:false><b>nli</b><b>ne</b></gradient> &b&l<< &7[1.20-1.21.11]%nl%      <gradient:#48CAE4:#ADE8F4><italic:false><b>반야생 약탈</b></gradient> &8| &c&l⚔ 레이드 &8· &a&l⛏ 직업 &8· <gradient:#FFE259:#FF2D55><b>★ 스타포스</b></gradient>"));
         }
     }
 

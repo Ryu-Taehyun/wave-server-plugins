@@ -84,6 +84,11 @@ public class MailModule extends Module {
             blockTrophy(p, p.getInventory().getItemInMainHand().clone(), "전송 불가", "다른 플레이어에게 보낼 수 없습니다.");
             return true;
         }
+        if (Items.containsGateway(p.getInventory().getItemInMainHand())) {
+            Msg.send(p, "&c[📬] 엔드 게이트웨이는 다른 플레이어에게 보낼 수 없습니다.");
+            Gui.denySound(p);
+            return true;
+        }
         long left = SEND_COOLDOWN - (System.currentTimeMillis() - sendAt.getOrDefault(p.getUniqueId(), 0L));
         if (left > 0) {
             Msg.send(p, "&c[📬] 아이템은 15초에 한 번 보낼 수 있습니다. &7(" + (left + 999) / 1000 + "초 남음)");

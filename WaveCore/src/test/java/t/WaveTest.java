@@ -1287,7 +1287,7 @@ public class WaveTest {
         assertTrue(v.hasPotionEffect(org.bukkit.potion.PotionEffectType.DARKNESS), "어둠");
         v.removePotionEffect(org.bukkit.potion.PotionEffectType.DARKNESS);
         server.getPluginManager().callEvent(rc.get());
-        assertFalse(v.hasPotionEffect(org.bukkit.potion.PotionEffectType.DARKNESS), "쿨타임 60초");
+        assertFalse(v.hasPotionEffect(org.bukkit.potion.PotionEffectType.DARKNESS), "쿨타임 45초");
         // 우클릭: 돌진
         a.setSneaking(false);
         a.setVelocity(new org.bukkit.util.Vector());
@@ -5013,6 +5013,18 @@ public class WaveTest {
         assertTrue(Items.isTrophy(owner.getInventory().getItemInMainHand()), "손에 그대로");
         GuiSnapshot.save(owner, "trophy_block.json");
         owner.closeInventory();
+        var box = new ItemStack(Material.SHULKER_BOX);
+        var bm = (org.bukkit.inventory.meta.BlockStateMeta) box.getItemMeta();
+        var sb = (org.bukkit.block.ShulkerBox) bm.getBlockState();
+        sb.getInventory().addItem(Items.endGateway());
+        bm.setBlockState(sb); box.setItemMeta(bm);
+        for (ItemStack gw : java.util.List.of(Items.endGateway(), box)) {
+            owner.getInventory().setItemInMainHand(gw);
+            assertTrue(owner.performCommand("메일 보내기 R1"));
+            assertEquals(otherMail, plugin.store().get(other).mailbox.size(), "게이트웨이 우편 불가");
+            assertEquals(gw.getType(), owner.getInventory().getItemInMainHand().getType(), "손에 그대로");
+        }
+        owner.getInventory().setItemInMainHand(trophy.clone());
         int auctions = plugin.store().global().auctions.size(), market = plugin.store().global().market.size();
         assertTrue(owner.performCommand("경매 등록 1000"));
         assertTrue(title(owner).contains("등록 불가"), "경매: " + title(owner));
