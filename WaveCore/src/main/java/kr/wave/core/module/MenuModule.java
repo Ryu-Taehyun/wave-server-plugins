@@ -82,13 +82,13 @@ public class MenuModule extends Module {
 
     /** 서버 메뉴: 내 머리 칸 · 오른쪽 버튼들이 차례로 놓이는 칸 (3줄 x 6칸) */
     static final int MENU_HEAD = 19;
-    static final int[] MENU_RIGHT = {12, 13, 14, 15, 16, 17, 21, 22, 23, 24, 25, 26, 30, 31, 32, 33, 34, 35};
+    static final int[] MENU_RIGHT = {12, 13, 14, 15, 16, 17, 21, 22, 23, 24, 25, 26, 30, 31, 32, 33, 34, 35, 39, 40, 41, 42, 43, 44};
 
     public void menu(Player p) {
         if (blocked(p)) return;
         tutorial(p, "menu");
         PlayerData d = data(p);
-        Gui g = new Gui(5, "&8&l서버 메뉴");
+        Gui g = new Gui(6, "&8&l서버 메뉴");
         // 왼쪽 한 칸에 내 머리, 오른쪽(3~8열)에 나머지 버튼을 차례로 모음
         g.set(MENU_HEAD, infoHead(p));
         java.util.function.IntSupplier next = new java.util.function.IntSupplier() {
@@ -155,6 +155,17 @@ public class MenuModule extends Module {
                     .lore("&8거래%nl%&7기한 안에 가장 높게 부른 사람이 가져갑니다.").build(), e -> run(p, "경매"));
         g.set(next.getAsInt(), It.of(Material.BEACON).name("<b><gradient:#FFE259:#FFA751><italic:false>랭킹</gradient></b>")
                 .lore("&8경쟁%nl%&7부의 제왕 · 킬의 제왕 · 결투의 제왕 순위와%nl%&7시즌 종료 보상을 확인합니다.").build(), e -> run(p, "순위"));
+        // 4줄: 레이드 · 전문 직업
+        RaidModule raid = plugin.module(RaidModule.class);
+        if (raid != null && plugin.getConfig().getBoolean("raid.enabled", true)) {
+            int left = Math.max(0, plugin.getConfig().getInt("raid.daily-limit", 2) - raid.used(d));
+            It ri = It.of(Material.CRYING_OBSIDIAN).name(RaidModule.NAME)
+                    .lore("&8레이드%nl%&7" + plugin.getConfig().getInt("raid.min-players", 2) + "~" + plugin.getConfig().getInt("raid.max-players", 4) + "인 파티로 웨이브와 보스를 처치합니다.%nl%%nl%&7오늘 남은 입장 : &f" + left + "회" + (raid.running() ? "%nl%&c지금 다른 파티가 도전 중" : ""));
+            g.set(next.getAsInt(), ri.build(), e -> run(p, "레이드"));
+        }
+        if (plugin.module(JobModule.class) != null)
+            g.set(next.getAsInt(), It.of(Material.IRON_PICKAXE).name("<b><gradient:#7CFF6B:#2ECC71><italic:false>전문 직업</gradient></b>")
+                    .lore("&8성장%nl%&7낚시 · 채광 · 농사 레벨과 강화석 조각 교환").hide().build(), e -> run(p, "직업"));
         if (!d.tutorialFinished) {   // 오른쪽 18칸이 다 차서 내 머리 아래에 둠
             g.set(MENU_HEAD + 9, It.of(Material.WRITABLE_BOOK).name("<gradient:#A1FF52:#45FFF6><b>튜토리얼</b></gradient>").lore("&7서버 기능을 따라 해 보고", "&7보상을 받으세요.", "", "&e클릭하여 열기").build(),
                     e -> later(1, () -> plugin.module(TutorialModule.class).open(p)));

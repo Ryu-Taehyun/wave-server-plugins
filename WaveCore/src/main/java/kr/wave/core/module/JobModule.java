@@ -118,7 +118,7 @@ public class JobModule extends Module {
         Msg.send(p, "   &7Lv." + lv + " 보상 : &e" + Msg.num(money) + "원 &7+ &d강화석 " + stones + "개");
         if (lv == MAX && d.titles.add(j.key)) {
             Msg.send(p, "   &6칭호 획득 : " + j.title + " &7(/메뉴 → 칭호)");
-            Msg.broadcast(TAG + "&f" + p.getName() + "&7님이 " + j.color + j.name + " &7Lv.30 을 달성해 칭호 " + j.title + "&7를 얻었습니다!");
+            Msg.broadcast(TAG + "&f" + p.getName() + "&7님이 " + j.color + j.name + " &7Lv.30을 달성해 칭호 " + j.title + "&7를 얻었습니다!");
         }
     }
 

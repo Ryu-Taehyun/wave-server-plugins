@@ -1419,6 +1419,11 @@ public class WaveTest {
         assertEquals(0, w.getLivingEntities().stream().filter(e -> !(e instanceof org.bukkit.entity.Player) && e.isValid()).count(), "남은 몹 제거");
         // 하루 2회
         assertTrue(raid.start(a).contains("입장 횟수"));
+        // 서버 메뉴에 레이드 · 직업 버튼
+        assertTrue(a.performCommand("메뉴"));
+        String menu = allText(a.getOpenInventory().getTopInventory());
+        assertTrue(menu.contains("심연의 균열") && menu.contains("오늘 남은 입장 : 0회"), menu);
+        assertTrue(menu.contains("전문 직업"));
     }
 
     @Test

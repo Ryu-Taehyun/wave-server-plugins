@@ -292,7 +292,7 @@ public class RaidModule extends Module {
             if (title) Msg.send(m, "   &6칭호 획득 : " + TITLE + " &7(/메뉴 → 칭호)");
             Msg.sound(m, "ui.toast.challenge_complete", 0.7f, 1f);
         }
-        if (win && !names.isEmpty()) Msg.broadcast(TAG + "&f" + String.join(", ", names) + " &7파티가 " + NAME + " &7을 클리어했습니다!");
+        if (win && !names.isEmpty()) Msg.broadcast(TAG + "&f" + String.join(", ", names) + " &7파티가 " + NAME + "&7을 클리어했습니다!");
     }
 
     /* ======================= 이벤트 ======================= */
