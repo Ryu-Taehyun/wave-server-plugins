@@ -1427,6 +1427,22 @@ public class WaveTest {
     }
 
     @Test
+    void crateSpecials() throws Exception {
+        // 상자 기본 파일의 Special 은 모두 서버 아이템이어야 함 (오타면 미리보기 아이템이 지급됨)
+        for (String n : new String[]{"Sealedp", "TheRuiner", "chronos", "TheEchoesOfNatural", "combat", "enderpearl", "CatastropheOfChaos"}) {
+            var y = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(new java.io.InputStreamReader(plugin.getResource("crates/" + n + ".yml"), java.nio.charset.StandardCharsets.UTF_8));
+            var prizes = y.getConfigurationSection("Crate.Prizes");
+            assertNotNull(prizes, n);
+            for (String k : prizes.getKeys(false)) {
+                String sp = prizes.getString(k + ".Special");
+                if (sp != null) assertNotNull(Items.special(sp), n + " " + k + " " + sp);
+            }
+        }
+        assertEquals(Msg.name(Items.sealedSword()), Msg.name(Items.special("sealed_sword")));
+        assertEquals(Msg.name(Items.chronos(0)), Msg.name(Items.special("chronos")));
+    }
+
+    @Test
     void starforceEnhance() throws Exception {
         var SF = kr.wave.core.module.StarforceModule.class;
         // 대상: Epic · Legendary 무기 · 방어구, 바닐라 다이아 · 네더라이트

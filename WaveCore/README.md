@@ -221,6 +221,8 @@ mvn package
 - 오타 수정 (휙득 -> 획득, 명렁어 -> 명령어, 헤제 -> 해제) - 메뉴/메시지 기준, 이미 지급된 아이템 설명은 그대로
 
 ## 상자(아이템 뽑기) 시스템 - CrazyCrates 대체
+- 테마 아이템 보상은 `Special` 키로 서버 최신 아이템을 지급 · 미리보기 (예전 `Items`/`DisplayLore` 고정 데이터는 설명이 옛날 그대로 남아서 바꿈): `sealed_sword` `sealed_wings` `ruiner_scythe` `ruiner_pants` `ruiner_essence` `chronos` `time_shard` `melon` `quantum_matter`
+- 서버의 `plugins/WaveCore/crates/*.yml` 은 처음 한 번만 만들어지므로, 바뀐 기본 파일은 직접 덮어쓰고 `/상자 reload`
 - 설정: `plugins/WaveCore/crates/*.yml` (CrazyCrates 상자 파일 형식 그대로). 처음 실행 시 combat, enderpearl, Sealedp, TheRuiner, chronos, TheEchoesOfNatural 생성
 - `/상자` (`/crate`, `/뽑기상자`): 상자 메뉴. 좌클릭 = 1회(룰렛), Shift+좌클릭 = 10회(하나씩 공개, 키가 모자라면 가진 만큼), 우클릭 = 구성품
 - 연출 중 [스킵] 버튼으로 바로 결과 확인. 상자 화면의 유리판은 바깥 테두리에만 검은색

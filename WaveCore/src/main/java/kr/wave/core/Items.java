@@ -414,6 +414,12 @@ public final class Items {
             case "chaos_sword", "chaos" -> chaosApocalypse();
             case "darkness_wave" -> darknessWave();
             case "chaos_helmet" -> chaosHelmet();
+            case "sealed_sword" -> sealedSword();
+            case "sealed_wings" -> sealedWings();
+            case "ruiner_scythe" -> ruinerScythe();
+            case "ruiner_pants" -> ruinerPants();
+            case "ruiner_essence" -> ruinerEssence();
+            case "chronos" -> chronos(0);
             default -> null;
         };
     }

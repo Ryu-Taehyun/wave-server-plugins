@@ -268,19 +268,9 @@ Crate:
       DisplayAmount: 1
       Weight: 1.0
     '4':
-      DisplayName: <bold><!italic><bold><#D4AF37>[</#D4AF37><#D7B444>Q</#D7B444><#DABA51>u</#DABA51><#DDBF5F>a</#DDBF5F><#E0C56C>n</#E0C56C><#E3CA79>t</#E3CA79><#E6D086>u</#E6D086><#E9D594>m</#E9D594><#EBDAA1>]</#EBDAA1><#EEE0AE>
-        </#EEE0AE><#F1E5BB>양</#F1E5BB><#F4EBC8>자</#F4EBC8><#F7F0D6> </#F7F0D6><#FAF6E3>물</#FAF6E3><#FDFBF0>질
-      DisplayLore:
-      - ''
-      - <!italic><!underlined><!strikethrough><!bold><!obfuscated><gray>서버 스폰의 미스터리
-        상점에서 사용할 수 있습니다.
-      Items:
-      - Data:H4sIAAAAAAAA/3XSQWvUQBQH8LfdrW4jKkjrOeBdUjbJdr2UZJPcvXgRKbPJdDc0mZHJhLrH2j0s7cHtQS2ipYeiCAsWQfDgN8r0OzgRNslATS6Z+f3n5b0QDaAN9zzE0QvMspgSgEe7XViLI9hMY4JDhvb5sylOEnq4F01xG9ZDmhMOAJoGWkjT15RgwrMNeFDnE8qwJiNrXSivFtyJOUriUD5pOYkwS2Q0kqvOiCYRdMui8gx0xgxNZYaO9vMsRPxf5n7GWXyA+YTRfDyR4Q7HbzgEYva5+DnTxcnVzbtr8eVcL378Lhez6+LrUhfHR+JyIT4uZEwXb5fi0/eb95e6mJ/r4mIuTn4Vp/Pi9OopaPC4bhyTcIIIT8uJ2s0vkJMRw+ggJuNycnlv1RbmGafpHkEp3oB12RtD5fCteuzm9sNq2rtPPNMJev3VRK2X0LS+a5pmZc8Vc1zH2q4sV8xzAyuoDDXNN4aWPayMKNYbOv1BZVwx2zN27Nvf5w88a1D3mSrmeo5T9/lKMd83HL8yvWnBtm+57sra4sOZoqbvDndqvVgo2g8Mz/5PXSew/V51slj+UdQL3MCo636br/7Q1moTbtkB+AukgraiRQMAAA==
-      DisplayData: H4sIAAAAAAAA/3XSQWvUQBQH8LfdrW4jKkjrOeBdUjbJdr2UZJPcvXgRKbPJdDc0mZHJhLrH2j0s7cHtQS2ipYeiCAsWQfDgN8r0OzgRNslATS6Z+f3n5b0QDaAN9zzE0QvMspgSgEe7XViLI9hMY4JDhvb5sylOEnq4F01xG9ZDmhMOAJoGWkjT15RgwrMNeFDnE8qwJiNrXSivFtyJOUriUD5pOYkwS2Q0kqvOiCYRdMui8gx0xgxNZYaO9vMsRPxf5n7GWXyA+YTRfDyR4Q7HbzgEYva5+DnTxcnVzbtr8eVcL378Lhez6+LrUhfHR+JyIT4uZEwXb5fi0/eb95e6mJ/r4mIuTn4Vp/Pi9OopaPC4bhyTcIIIT8uJ2s0vkJMRw+ggJuNycnlv1RbmGafpHkEp3oB12RtD5fCteuzm9sNq2rtPPNMJev3VRK2X0LS+a5pmZc8Vc1zH2q4sV8xzAyuoDDXNN4aWPayMKNYbOv1BZVwx2zN27Nvf5w88a1D3mSrmeo5T9/lKMd83HL8yvWnBtm+57sra4sOZoqbvDndqvVgo2g8Mz/5PXSew/V51slj+UdQL3MCo636br/7Q1moTbtkB+AukgraiRQMAAA==
+      Special: quantum_matter   # 서버 최신 아이템으로 지급 · 미리보기
       DisplayItem: yellow_dye
       DisplayAmount: 10
-      DisplayEnchantments:
-      - unbreaking:10
       Weight: 1.0
     '5':
       DisplayName: <!italic><bold><#FF0000>[<!italic><bold><#FF0F03>✦</#FF0F03></bold></!italic><!italic><bold><#FF1D06>]</#FF1D06></bold></!italic><!italic><bold><#FF2C09>

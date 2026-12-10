@@ -222,109 +222,29 @@ Crate:
     - <bold><green>Basic Crate</bold>
   Prizes:
     '1':
-      DisplayName: <!italic><bold><#BFA66E>[</#BFA66E><#C5AC79>T</#C5AC79><#CBB184>i</#CBB184><#D1B78F>m</#D1B78F><#D7BD9A>e</#D7BD9A><#DDC3A5>]</#DDC3A5><#E4C8B0>
-        </#E4C8B0><#EACEBB>[</#EACEBB><#F0D4C6>L</#F0D4C6></bold><bold><#F6D9D1>v</#F6D9D1><#FCDFDC>.</#FCDFDC><#FBE1E0>↗</#FBE1E0></bold><bold><#F4E0DC>]</#F4E0DC><#EDDFD8>
-        </#EDDFD8><#E5DED3>크</#E5DED3><#DEDDCF>로</#DEDDCF><#D7DCCB>노</#D7DCCB><#CFDBC7>스</#CFDBC7><#C8D9C3>의</#C8D9C3><#C1D8BE>
-        </#C1D8BE><#B9D7BA>칼</#B9D7BA><#B2D6B6>날</#B2D6B6></bold></!italic> <!italic><!underlined><!strikethrough><!bold><!obfuscated><gray>(+0)
-      DisplayLore:
-      - ''
-      - '<!italic><!underlined><!strikethrough><!bold><!obfuscated><gray>등급 : <gold>Upgrade'
-      - <!italic><!underlined><!strikethrough><!bold><!obfuscated><gray>업그레이드 시 특수한
-        능력이 추가됩니다.
-      - ''
-      - <!italic><!underlined><!strikethrough><!bold><!obfuscated><gray>성장 진도 (0/6)
-      - <!italic><!underlined><!strikethrough><bold><!obfuscated><dark_gray>>> <!bold><gray>날카로움
-        5
-      - <!italic><!underlined><!strikethrough><bold><!obfuscated><dark_gray>>> <!bold><gray>네더라이트화
-      - <!italic><!underlined><!strikethrough><bold><!obfuscated><dark_gray>>> <!bold><gray>타격
-        이펙트 (나약함 I)
-      - <!italic><!underlined><!strikethrough><bold><!obfuscated><dark_gray>>> <!bold><gray>날카로움
-        6
-      - <!italic><!underlined><!strikethrough><bold><!obfuscated><dark_gray>>> <!bold><gray>타격
-        이펙트 (확률적으로 추가 데미지 1.25x)
-      - <!italic><!underlined><!strikethrough><bold><!obfuscated><dark_gray>>> <!bold><gray>???
-      Items:
-      - Data:H4sIAAAAAAAA/82VUU/TUBSA7+yQrUQeIOqbaeILxAQ32LqNB5a1t0tMfFRfjCHdWljD1pK2U3wbOAyOoCawAHGYmbAgiYlgiI4E/4yPu+1/8A6k7Y1DQGOyPXX97jnnu+e0tzQAFOiDoik+knVD0VQABpIBcEWRwM2CospZXZwyxyVFLGiqNGk803SJAj1ZraiaAAAfDeisVpjVVFk1DRpcd0OKakaXxRkxk5dBEPS7IK/pMo1j+wKg/fOBq4op5pUsvqKLqiTrebxUwv/8GS0vgUC7Go4B/mldfB4EPfKcqYvtBD4PwisDwG9iBnofzuKVktzOp2WmikZWNI/zXTNMXZmRzZyuFadz4HR9EK3ut5qvmHHmki4XzB+31hdb35qovmRtHaDVGmMt1xi7cmgtbdjVGoMqDVRvYMRYX9daeyX0dhctL6Hl7RHwNw26oNSgVd633jcYa6eM3pSZodBddvi8Sm6/g5Koz0z+aR7HJqd+JyX70ULdOjxAH2rWuxITveh4qImJcwfzj2YDqLyNVtbQ1hEeg11p2ptrXWR3y35Ran3ZZdpurzexHjOEFjas6ne7+pG5N9xFpuSE2S4yS/zeQ3uzihp1qz5v1Y6w8a+3j0Ere+hz09opMeGR0ehcN7WXSiaTl9KhwQ332JXVbE5UzUL7oKbAoAuMnKjPqrJhYAM/IM7wbNEwtcKkKhZkrydFSLubPnNN0NlY720unWJZ4dTT9xh4GB9N8bGEwx4QjOPC8YjDFC+DYS4WTzusQLAYBxMph8kEg/xYKuqwJ14mRPg4F3IYQ7AUL3Bc5z2kQzDCsw677xn+yS1A9skbysIEDDuhT4m0PExD3mEjBOOEsOCoUj9erp9TlPYGR4SQJzHZA4iLxs/oQRQKcMwpas9/IjqLQ3lnIhR+wciZQJ7nXLrYJCadhhwfc6hV2SZoHCZ4t661tUHQMIxzQmdjLoGfhZQbeXhE0FHIcqzrtFDv0MTOV6Bd6L98pv1Dd0LDnloA/ARgNuxjsAkAAA==
-      DisplayData: H4sIAAAAAAAA/82VUU/TUBSA7+yQrUQeIOqbaeILxAQ32LqNB5a1t0tMfFRfjCHdWljD1pK2U3wbOAyOoCawAHGYmbAgiYlgiI4E/4yPu+1/8A6k7Y1DQGOyPXX97jnnu+e0tzQAFOiDoik+knVD0VQABpIBcEWRwM2CospZXZwyxyVFLGiqNGk803SJAj1ZraiaAAAfDeisVpjVVFk1DRpcd0OKakaXxRkxk5dBEPS7IK/pMo1j+wKg/fOBq4op5pUsvqKLqiTrebxUwv/8GS0vgUC7Go4B/mldfB4EPfKcqYvtBD4PwisDwG9iBnofzuKVktzOp2WmikZWNI/zXTNMXZmRzZyuFadz4HR9EK3ut5qvmHHmki4XzB+31hdb35qovmRtHaDVGmMt1xi7cmgtbdjVGoMqDVRvYMRYX9daeyX0dhctL6Hl7RHwNw26oNSgVd633jcYa6eM3pSZodBddvi8Sm6/g5Koz0z+aR7HJqd+JyX70ULdOjxAH2rWuxITveh4qImJcwfzj2YDqLyNVtbQ1hEeg11p2ptrXWR3y35Ran3ZZdpurzexHjOEFjas6ne7+pG5N9xFpuSE2S4yS/zeQ3uzihp1qz5v1Y6w8a+3j0Ere+hz09opMeGR0ehcN7WXSiaTl9KhwQ332JXVbE5UzUL7oKbAoAuMnKjPqrJhYAM/IM7wbNEwtcKkKhZkrydFSLubPnNN0NlY720unWJZ4dTT9xh4GB9N8bGEwx4QjOPC8YjDFC+DYS4WTzusQLAYBxMph8kEg/xYKuqwJ14mRPg4F3IYQ7AUL3Bc5z2kQzDCsw677xn+yS1A9skbysIEDDuhT4m0PExD3mEjBOOEsOCoUj9erp9TlPYGR4SQJzHZA4iLxs/oQRQKcMwpas9/IjqLQ3lnIhR+wciZQJ7nXLrYJCadhhwfc6hV2SZoHCZ4t661tUHQMIxzQmdjLoGfhZQbeXhE0FHIcqzrtFDv0MTOV6Bd6L98pv1Dd0LDnloA/ARgNuxjsAkAAA==
+      Special: chronos   # 서버 최신 아이템으로 지급 · 미리보기
       DisplayItem: diamond_sword
       DisplayAmount: 1
-      DisplayEnchantments:
-      - sharpness:4
       Weight: 1.0
     '2':
-      DisplayName: <!italic><bold><#BFA66E>[</#BFA66E><#CAB081>T</#CAB081><#D4BA95>i</#D4BA95><#DFC4A8>m</#DFC4A8><#EACEBB>e</#EACEBB><#F4D8CF>]</#F4D8CF><#FFE2E2>
-        </#FFE2E2><#F2E0DB>시</#F2E0DB><#E5DED3>간</#E5DED3><#D9DCCC>의</#D9DCCC><#CCDAC5>
-        </#CCDAC5><#BFD8BD>파</#BFD8BD><#B2D6B6>편
-      DisplayLore:
-      - ''
-      - '<!italic><!underlined><!strikethrough><!bold><!obfuscated><gray>등급 : <light_purple>Epic'
-      - ''
-      - <!italic><!underlined><!strikethrough><!bold><!obfuscated><gray>크로노스의 칼날 업그레이드
-        재료
-      Items:
-      - Data:H4sIAAAAAAAA/53ST2/TMBQA8BeaQRsYh0mgHSNxRhqlrbpdpsROPsHEBaHKS9zWIrErx9HYkYlJ/Km47MAOLRqC4w4gIVEkPlGTfQfSoTqJxAGRk+Pfe8/PL7EAGnAbE0WeUJkwwQG29ptwg4WwHTNOA0mGam8UiaNECU4HYZqoBmwEIuUKAAwLrEDEk4K4Slpwt8yJhKRWEWI2YfUYcJMpErGgWFkpD6mMitCweDMPRRRCc1W0yAFzJMlxCzboCyXJqoCh6U7ERmM1mKRyEtEmmKqIAdOb/CkqDodpEhB1XXQzUZI9p2osRToawzq4lZ19Wy7e2Hs2/E9b/3jKw6uXl9mnWXa6yN9+yefndv7zV3ZyYecfTpc/FtnF63z+PTub2fnHy+zzFCy4X46N8mBMuIpX82zAVgmMDxln6vi6aQvulRIU30TEA05iWptbebfq9qa+0q0Hru/0et66beMpVAw57k7/kbaDquGO6+x2tbGa+ajj9LXFVfMc5LmuNlo1v4P7yNf2rGa+1/ba2uyatb0drGs28nez2old7OHHWpdfX9V63cUIoTJ3fl6bAMIO6v79VNfHfRfrzKvptKZt3HN7pb5frH8oY70JUK4AfgO2J9fvhwMAAA==
-      DisplayData: H4sIAAAAAAAA/53ST2/TMBQA8BeaQRsYh0mgHSNxRhqlrbpdpsROPsHEBaHKS9zWIrErx9HYkYlJ/Km47MAOLRqC4w4gIVEkPlGTfQfSoTqJxAGRk+Pfe8/PL7EAGnAbE0WeUJkwwQG29ptwg4WwHTNOA0mGam8UiaNECU4HYZqoBmwEIuUKAAwLrEDEk4K4Slpwt8yJhKRWEWI2YfUYcJMpErGgWFkpD6mMitCweDMPRRRCc1W0yAFzJMlxCzboCyXJqoCh6U7ERmM1mKRyEtEmmKqIAdOb/CkqDodpEhB1XXQzUZI9p2osRToawzq4lZ19Wy7e2Hs2/E9b/3jKw6uXl9mnWXa6yN9+yefndv7zV3ZyYecfTpc/FtnF63z+PTub2fnHy+zzFCy4X46N8mBMuIpX82zAVgmMDxln6vi6aQvulRIU30TEA05iWptbebfq9qa+0q0Hru/0et66beMpVAw57k7/kbaDquGO6+x2tbGa+ajj9LXFVfMc5LmuNlo1v4P7yNf2rGa+1/ba2uyatb0drGs28nez2old7OHHWpdfX9V63cUIoTJ3fl6bAMIO6v79VNfHfRfrzKvptKZt3HN7pb5frH8oY70JUK4AfgO2J9fvhwMAAA==
+      Special: time_shard   # 서버 최신 아이템으로 지급 · 미리보기
       DisplayItem: glowstone_dust
       DisplayAmount: 1
-      DisplayEnchantments:
-      - infinity:1
       Weight: 1.0
     '3':
-      DisplayName: <!italic><bold><#BFA66E>[</#BFA66E><#CAB081>T</#CAB081><#D4BA95>i</#D4BA95><#DFC4A8>m</#DFC4A8><#EACEBB>e</#EACEBB><#F4D8CF>]</#F4D8CF><#FFE2E2>
-        </#FFE2E2><#F2E0DB>시</#F2E0DB><#E5DED3>간</#E5DED3><#D9DCCC>의</#D9DCCC><#CCDAC5>
-        </#CCDAC5><#BFD8BD>파</#BFD8BD><#B2D6B6>편
-      DisplayLore:
-      - ''
-      - '<!italic><!underlined><!strikethrough><!bold><!obfuscated><gray>등급 : <light_purple>Epic'
-      - ''
-      - <!italic><!underlined><!strikethrough><!bold><!obfuscated><gray>크로노스의 칼날 업그레이드
-        재료
-      Items:
-      - Data:H4sIAAAAAAAA/53ST2/TMBQA8Nc1gzYwDpNAHCNxnrSVtup2QYmdfAK0C0KVl7itRWJXjiPYEcQk/lRcdmCHFm2C4w4gIa2T9oma7DssHaqTSBwQOTn+vff8/BIToA73MFFkn8qYCQ6w+awBayyAxxHj1JdkoPaGoXgdK8FpP0hiVYd1XyRcAcCaCaYvonFOXMVNeFDkhEJSMw8xGrB8anCHKRIyP1+ZCQ+oDPPQIH8zDkQYQGNZNM8BYyjJYRPW6RslybJATdP9kA1Hqj9O5DikDTBUHgOGO/5TVBwMktgn6rboRqwke0XVSIpkOIJVcDM9/rWYf7T2LPiftv7xlK3rt+fp2TQ9mmeffmSzEyu7vErfnVrZ16PFxTw9/ZDNfqfHUyv7dp5+n4AJj4qxUe6PCFfRcp512CyA8QHjTB3eNm3Cw0L8/JuIqM9JRCtzK+5W3t7QV7r7xPHsbtddtV17ASVDtrPd29H2vGy47di7HW2sYh5q2z1tUdlcG7mOo42WzWvjHvK0vayY57bcljarYi13G+ua9ezztHJiB7v4qdbFz/eVXncxQqjInZ1UJoCwjTp/P9XxcM/BOvN6MqloC3edbqFf5qsfqrbaBChWADcxEmq9hwMAAA==
-      DisplayData: H4sIAAAAAAAA/53ST2/TMBQA8Nc1gzYwDpNAHCNxnrSVtup2QYmdfAK0C0KVl7itRWJXjiPYEcQk/lRcdmCHFm2C4w4gIa2T9oma7DssHaqTSBwQOTn+vff8/BIToA73MFFkn8qYCQ6w+awBayyAxxHj1JdkoPaGoXgdK8FpP0hiVYd1XyRcAcCaCaYvonFOXMVNeFDkhEJSMw8xGrB8anCHKRIyP1+ZCQ+oDPPQIH8zDkQYQGNZNM8BYyjJYRPW6RslybJATdP9kA1Hqj9O5DikDTBUHgOGO/5TVBwMktgn6rboRqwke0XVSIpkOIJVcDM9/rWYf7T2LPiftv7xlK3rt+fp2TQ9mmeffmSzEyu7vErfnVrZ16PFxTw9/ZDNfqfHUyv7dp5+n4AJj4qxUe6PCFfRcp512CyA8QHjTB3eNm3Cw0L8/JuIqM9JRCtzK+5W3t7QV7r7xPHsbtddtV17ASVDtrPd29H2vGy47di7HW2sYh5q2z1tUdlcG7mOo42WzWvjHvK0vayY57bcljarYi13G+ua9ezztHJiB7v4qdbFz/eVXncxQqjInZ1UJoCwjTp/P9XxcM/BOvN6MqloC3edbqFf5qsfqrbaBChWADcxEmq9hwMAAA==
+      Special: time_shard   # 서버 최신 아이템으로 지급 · 미리보기
       DisplayItem: glowstone_dust
       DisplayAmount: 2
-      DisplayEnchantments:
-      - infinity:1
       Weight: 1.0
     '4':
-      DisplayName: <!italic><bold><#BFA66E>[</#BFA66E><#CAB081>T</#CAB081><#D4BA95>i</#D4BA95><#DFC4A8>m</#DFC4A8><#EACEBB>e</#EACEBB><#F4D8CF>]</#F4D8CF><#FFE2E2>
-        </#FFE2E2><#F2E0DB>시</#F2E0DB><#E5DED3>간</#E5DED3><#D9DCCC>의</#D9DCCC><#CCDAC5>
-        </#CCDAC5><#BFD8BD>파</#BFD8BD><#B2D6B6>편
-      DisplayLore:
-      - ''
-      - '<!italic><!underlined><!strikethrough><!bold><!obfuscated><gray>등급 : <light_purple>Epic'
-      - ''
-      - <!italic><!underlined><!strikethrough><!bold><!obfuscated><gray>크로노스의 칼날 업그레이드
-        재료
-      Items:
-      - Data:H4sIAAAAAAAA/53ST4vTQBQA8Feb1Ta6HhYUjwHPwlrb0t2LJDPJJxAvImU2mbaDyUyZTFj3qLjgn+JlD+6hlRU97kFBsIKfqMl+B6crnSTgQcxpMr/33rx5iQ3QhOuYKPKYypQJDrDzsAVXWAR3EsZpKMlI7Y9jcZgqwekwylLVhK1QZFyBzrXBDkUy1cRV2oabZU4sJLV1iNWC9dOAq0yRmIV6ZWc8ojLWoZF+sw5EHEFrXVTngDWW5KgNW/S5kmRdoGHoRszGEzWcZnIa0xZYSseA5U//FBUHoywNibosup0qyZ5RNZEiG09gE9zOT76tlm+cfQf+p61/POXexYvz/NM8P14Wb78Ui1On+Pkrf3nmFB+OVz+W+dnrYvE9P5k7xcfz/PMMbLhdjo3ycEK4StbzbMJOCYyPGGfq6LJpG26VEupvIpIhJwmtza28W3V721zp2l0vcPt9f9N24wlUDLne7uC+sUdVw13P3esZYzULUNcdGEuq5rvI9zxjtGpBFw9QYOxpzQK/43eMOTXr+LvY1GwW7+a1E3vYxw+Mrr6+qvW6hxFCZe7itDYBhF3U+/upXoAHHjaZF7NZTTu47/VLfb/c/FCNzSZAuQL4DXMDLjqHAwAA
-      DisplayData: H4sIAAAAAAAA/53ST4vTQBQA8Feb1Ta6HhYUjwHPwlrb0t2LJDPJJxAvImU2mbaDyUyZTFj3qLjgn+JlD+6hlRU97kFBsIKfqMl+B6crnSTgQcxpMr/33rx5iQ3QhOuYKPKYypQJDrDzsAVXWAR3EsZpKMlI7Y9jcZgqwekwylLVhK1QZFyBzrXBDkUy1cRV2oabZU4sJLV1iNWC9dOAq0yRmIV6ZWc8ojLWoZF+sw5EHEFrXVTngDWW5KgNW/S5kmRdoGHoRszGEzWcZnIa0xZYSseA5U//FBUHoywNibosup0qyZ5RNZEiG09gE9zOT76tlm+cfQf+p61/POXexYvz/NM8P14Wb78Ui1On+Pkrf3nmFB+OVz+W+dnrYvE9P5k7xcfz/PMMbLhdjo3ycEK4StbzbMJOCYyPGGfq6LJpG26VEupvIpIhJwmtza28W3V721zp2l0vcPt9f9N24wlUDLne7uC+sUdVw13P3esZYzULUNcdGEuq5rvI9zxjtGpBFw9QYOxpzQK/43eMOTXr+LvY1GwW7+a1E3vYxw+Mrr6+qvW6hxFCZe7itDYBhF3U+/upXoAHHjaZF7NZTTu47/VLfb/c/FCNzSZAuQL4DXMDLjqHAwAA
+      Special: time_shard   # 서버 최신 아이템으로 지급 · 미리보기
       DisplayItem: glowstone_dust
       DisplayAmount: 3
-      DisplayEnchantments:
-      - infinity:1
       Weight: 1.0
     '5':
-      DisplayName: <!italic><bold><#FF0000>[</#FF0000><#F30003>✦</#F30003><#E60106>]</#E60106><#DA0108>
-        </#DA0108><#CE010B>파</#CE010B><#C2010E>멸</#C2010E><#B50211>자</#B50211><#A90214>의</#A90214><#9D0216>
-        </#9D0216><#900319>봉</#900319><#84031C>인</#84031C><#78031F>된</#78031F><#6C0321>
-        </#6C0321><#5F0424>정</#5F0424><#530427>수
-      DisplayLore:
-      - ''
-      - '<!italic><!underlined><!strikethrough><!bold><!obfuscated><gray>등급 : <bold><#29FF00>L</#29FF00><#42FD1E>e</#42FD1E><#5AFB3C>g</#5AFB3C><#73F959>e</#73F959><#8CF777>n</#8CF777><#A4F495>d</#A4F495><#BDF2B3>a</#BDF2B3><#D5F0D0>r</#D5F0D0><#EEEEEE>y'
-      - ''
-      - <!italic><!underlined><!strikethrough><!bold><!obfuscated><gray>우클릭 시 업그레이드
-        창이 열립니다.
-      Items:
-      - Data:H4sIAAAAAAAA/52Tz2sTQRTHX9xEkxUVBX8cA95lfyWb7UWSbPbk2YtI2OxOkqXJTtidUHv0IKSkh0IRi6TSgxQ8CBUC5tJ/xmM3/R98W+jsrKYgzmlmPu/XvPcdGUCCu7bL3NckigMaAjx6WYZbgQ/PxkFIvMjtsy0SekM3ZMTv9ijdlqDk0WnIAKAgg+zR8YSGJGRxBe5nPiMaERlNimVIVwFuB8wdBR7u5Gnok2iEpj6eij068qGcBkUfKA4id7cCJfKORW4aoHDjocKd7jzXLMdRlDIUGWIovAKBGZpjqx3OiMhqTaeltzkbiMzUHatmbfZrtB3TNDkLRdY0HMOqceaLrGU7WkvnzBWZXXMUO3tDJLLO1eJs97pxhesrgGyHLaa9/jT2XHbV4nsxi4JtwoYRnQ6G3LCSHP64WO1Vt6rwP0P6xyza+vPZ5ftlcvq9up4vqutPHy5+rpKT2fp4mRzi+ewcd3iNFufJfJbMv74AGZ78pb5xKjEJnmYg3iFkEoSDLvEHBMsvSfA4o/0gIl03nhAvbYkkwUNRnJShYypPzCU4edOY0XE3dMcka8aNAnwgDCiVnyDAN+LwHB0RH7r0a3GaG21dUZU693ybk0QTWYOzqsjaHWQtHvVyfz9HNaRcMFLybZWTYU3RVJXT9ZeDnIAtpEZGj49EatlI65trsvCdqpVlXe7lPo2BtC3EzdVkNpA6me/BQqT1tqJr6uas+G8MTaj35GOO6kjNjM6Ocl/lz28E8Bv3NQuPFQUAAA==
-      DisplayData: H4sIAAAAAAAA/52Tz2sTQRTHX9xEkxUVBX8cA95lfyWb7UWSbPbk2YtI2OxOkqXJTtidUHv0IKSkh0IRi6TSgxQ8CBUC5tJ/xmM3/R98W+jsrKYgzmlmPu/XvPcdGUCCu7bL3NckigMaAjx6WYZbgQ/PxkFIvMjtsy0SekM3ZMTv9ijdlqDk0WnIAKAgg+zR8YSGJGRxBe5nPiMaERlNimVIVwFuB8wdBR7u5Gnok2iEpj6eij068qGcBkUfKA4id7cCJfKORW4aoHDjocKd7jzXLMdRlDIUGWIovAKBGZpjqx3OiMhqTaeltzkbiMzUHatmbfZrtB3TNDkLRdY0HMOqceaLrGU7WkvnzBWZXXMUO3tDJLLO1eJs97pxhesrgGyHLaa9/jT2XHbV4nsxi4JtwoYRnQ6G3LCSHP64WO1Vt6rwP0P6xyza+vPZ5ftlcvq9up4vqutPHy5+rpKT2fp4mRzi+ewcd3iNFufJfJbMv74AGZ78pb5xKjEJnmYg3iFkEoSDLvEHBMsvSfA4o/0gIl03nhAvbYkkwUNRnJShYypPzCU4edOY0XE3dMcka8aNAnwgDCiVnyDAN+LwHB0RH7r0a3GaG21dUZU693ybk0QTWYOzqsjaHWQtHvVyfz9HNaRcMFLybZWTYU3RVJXT9ZeDnIAtpEZGj49EatlI65trsvCdqpVlXe7lPo2BtC3EzdVkNpA6me/BQqT1tqJr6uas+G8MTaj35GOO6kjNjM6Ocl/lz28E8Bv3NQuPFQUAAA==
+      Special: ruiner_essence   # 서버 최신 아이템으로 지급 · 미리보기
       DisplayItem: enchanted_book
       DisplayAmount: 1
-      DisplayEnchantments:
-      - sweeping_edge:5
-      - fire_aspect:3
-      - looting:4
       Weight: 1.0
     '6':
       DisplayName: <!italic><bold><#FF0000>[<!italic><bold><#FF0F03>✦</#FF0F03></bold></!italic><!italic><bold><#FF1D06>]</#FF1D06></bold></!italic><!italic><bold><#FF2C09>
@@ -343,15 +263,9 @@ Crate:
       DisplayAmount: 1
       Weight: 1.0
     '7':
-      DisplayName: <!italic><!underlined><!strikethrough><bold><!obfuscated><light_purple>최고급
-        수박 조각
-      Items:
-      - Data:H4sIAAAAAAAA/02OMU7EMBBFJ2RBkYEGCbbdc9DQcAbayGvPbizsmcgeS7R0cAAkCgq4QSSExJlCDoFNs5Sj//68rwBaOL3Vou8wJscEcHHTwZGzcBkcoYl6J9cBPVOfvDPYwrHhTAIAjQJlOIxMSJIUXB0KSGbQJKEGLawPgcVRhj5JdBZj/QHqv8jkJBx60gEbOHGii7IymQruC2bLtdqyt01Xh3iOcObdfpB+zHH0paV4u8vJaPljz6vqHmWInPcDdLASfBBYL19v8+f7/P28WZ5ef6aXzfIxzdNjWfQLrtLwTBIBAAA=
-      DisplayData: H4sIAAAAAAAA/02OMU7EMBBFJ2RBkYEGCbbdc9DQcAbayGvPbizsmcgeS7R0cAAkCgq4QSSExJlCDoFNs5Sj//68rwBaOL3Vou8wJscEcHHTwZGzcBkcoYl6J9cBPVOfvDPYwrHhTAIAjQJlOIxMSJIUXB0KSGbQJKEGLawPgcVRhj5JdBZj/QHqv8jkJBx60gEbOHGii7IymQruC2bLtdqyt01Xh3iOcObdfpB+zHH0paV4u8vJaPljz6vqHmWInPcDdLASfBBYL19v8+f7/P28WZ5ef6aXzfIxzdNjWfQLrtLwTBIBAAA=
+      Special: melon   # 서버 최신 아이템으로 지급 · 미리보기
       DisplayItem: melon_slice
       DisplayAmount: 1
-      DisplayEnchantments:
-      - depth_strider:1
       Weight: 1.0
     '8':
       Items:
