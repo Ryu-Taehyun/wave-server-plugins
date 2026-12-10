@@ -487,6 +487,9 @@ mvn package
 - 강화석 `[★] 강화석`: 적대 몹 처치 시 `starforce.stone-drop-chance`(기본 3%), 천공의 심판자 처치 참여자 전원 `starforce.boss-stones-min~max`(기본 3~6개, 주사위 전리품과 별개), 출석 `starforce.attendance-stones`(기본 1·1·1·2·2·2·5개), 관리자 `/아이템 강화석`. 보스 전리품 pool 에 `special: enhance_stone` 도 쓸 수 있음. 가방이 꽉 차면 우편으로
 - 단계 · 연속 하락 · 파괴 여부는 아이템 데이터에 저장되고, 접속 시 설명 갱신에도 별 줄이 유지됨
 
+## MOTD
+- 서버 목록 둘째 줄: `반야생 약탈 | ⚔ 레이드 · ⛏ 직업 · ★ 스타포스` (`CoreModule` 서버 목록 핑, 점검 중 문구는 그대로)
+
 ## 서비스 오픈 기념 탭 (`/오픈기념`)
 
 - config `open-event.start: "2026-12-20"` 부터 `open-event.days`(기본 14)일 동안만. 비워 두면 꺼짐 (날짜는 `hot-time.timezone` 기준)
