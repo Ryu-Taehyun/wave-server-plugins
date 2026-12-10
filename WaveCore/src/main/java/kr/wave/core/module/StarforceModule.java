@@ -150,7 +150,7 @@ public class StarforceModule extends Module {
         List<Component> keep = pullKeep(head);
         List<Component> res = Msg.append(head, tier(n, br), stat);
         if (head.isEmpty()) res.add(0, Msg.item(""));   // 설명 없는 일반 장비: 마법부여 줄과 한 줄 띄움
-        if (!keep.isEmpty()) {   // "시즌이 지나도 유지됩니다" 안내는 스타포스 줄 아래 맨 끝으로
+        if (!keep.isEmpty()) {   // 시즌 유지 · 드롭 방지 안내는 스타포스 줄 아래 맨 끝으로
             res.add(Msg.item(""));
             res.addAll(keep);
         }
@@ -178,12 +178,13 @@ public class StarforceModule extends Module {
         return null;
     }
 
-    /** 맨 아래에 붙는 공통 안내 "해당 아이템은 시즌이 지나도 유지됩니다." 만. 등급 아래 설명 문장("…시즌이 지나도 아이템이 사라지지 않습니다.")은 제자리 */
+    /** 맨 아래로 옮기는 안내: "해당 아이템은 시즌이 지나도 유지됩니다." · "드롭 방지가 적용되며…". 등급 아래 설명 문장("…시즌이 지나도 아이템이 사라지지 않습니다.")은 제자리 */
     private static boolean keepLine(Component c) {
-        return Msg.plain(c).contains("시즌이 지나도 유지");
+        String t = Msg.plain(c);
+        return t.contains("시즌이 지나도 유지") || t.startsWith("드롭 방지가 적용되며");
     }
 
-    /** 시즌 유지 안내 줄(과 바로 위 빈 줄)을 빼서 돌려줌 */
+    /** 시즌 유지 · 드롭 방지 안내 줄(과 바로 위 빈 줄)을 빼서 돌려줌 */
     private static List<Component> pullKeep(List<Component> lines) {
         List<Component> keep = new ArrayList<>();
         for (int i = lines.size() - 1; i >= 0; i--) {

@@ -1552,7 +1552,10 @@ public class WaveTest {
         write.invoke(null, gw, 12, false, 0);
         var gl = gw.getItemMeta().lore();
         assertTrue(Msg.plain(gl.get(2)).contains("엔드 러시 우승자"), Msg.plain(gl.get(2)));
-        assertTrue(Msg.plain(gl.get(gl.size() - 1)).contains("공격력 +2.4"), Msg.plain(gl.get(gl.size() - 1)));
+        assertTrue(Msg.plain(gl.get(gl.size() - 3)).contains("공격력 +2.4"), Msg.plain(gl.get(gl.size() - 3)));
+        assertTrue(Msg.plain(gl.get(gl.size() - 2)).isBlank());
+        assertTrue(Msg.plain(gl.get(gl.size() - 1)).startsWith("드롭 방지가 적용되며"), "드롭 방지 문구는 맨 아래");
+        assertEquals(1, gl.stream().filter(c -> Msg.plain(c).startsWith("드롭 방지")).count());
         assertEquals(lr, h.getItemMeta().lore(), "갱신해도 순서 그대로");
 
         // 등급별 비용 배수 (기본 표 ★14→15: 225,000원 · 강화석 10개)
