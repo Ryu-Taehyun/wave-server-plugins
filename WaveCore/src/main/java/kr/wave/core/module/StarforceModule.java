@@ -145,7 +145,7 @@ public class StarforceModule extends Module {
         List<Component> head = br ? Msg.lore("&8&l[파괴된 장비] &7/강화 에서 &e★12&7로 복구할 수 있습니다") : new ArrayList<>();
         head.addAll(out);
         boolean weapon = !armorType(type.getType(), true);
-        String stat = "&8&l>> " + (br ? "&8파괴되어 보너스가 적용되지 않습니다"
+        String stat = arrow(out) + (br ? "&8파괴되어 보너스가 적용되지 않습니다"
                 : weapon ? "&7공격력 &f+" + fmt(n * ATK) : "&7방어 &f+" + fmt(n * DEF) + "&7, 방어 강도 &f+" + fmt(n * DEF));
         List<Component> keep = pullKeep(head);
         List<Component> res = Msg.append(head, tier(n, br), stat);
@@ -155,6 +155,27 @@ public class StarforceModule extends Module {
             res.addAll(keep);
         }
         return res;
+    }
+
+    /** 아이템 특성란 첫 ">>" 화살표와 같은 색 (없으면 회색) */
+    static String arrow(List<Component> lines) {
+        for (Component c : lines) {
+            if (!Msg.plain(c).startsWith(">>")) continue;
+            net.kyori.adventure.text.format.TextColor col = arrowColor(c, null);
+            if (col != null) return "<color:" + col.asHexString() + "><b>>></b></color> ";
+        }
+        return "&8&l>> ";
+    }
+
+    private static net.kyori.adventure.text.format.TextColor arrowColor(Component c, net.kyori.adventure.text.format.TextColor inherited) {
+        net.kyori.adventure.text.format.TextColor col = c.color() != null ? c.color() : inherited;
+        if (c instanceof net.kyori.adventure.text.TextComponent t && t.content().contains(">")) return col;
+        if (c instanceof net.kyori.adventure.text.TextComponent t && !t.content().isBlank()) return null;   // 화살표 앞에 다른 글자
+        for (Component ch : c.children()) {
+            if (Msg.plain(ch).isBlank()) continue;
+            return arrowColor(ch, col);
+        }
+        return null;
     }
 
     private static boolean keepLine(Component c) {

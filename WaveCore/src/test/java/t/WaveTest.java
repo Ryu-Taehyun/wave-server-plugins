@@ -1443,6 +1443,28 @@ public class WaveTest {
     }
 
     @Test
+    void starforceArrowColor() throws Exception {
+        var w = kr.wave.core.module.StarforceModule.class.getDeclaredMethod("write", ItemStack.class, int.class, boolean.class, int.class);
+        w.setAccessible(true);
+        for (ItemStack it : new ItemStack[]{Items.natureBoots(), Items.chaosHelmet()}) {
+            var want = it.lore().stream().filter(c -> Msg.plain(c).startsWith(">>")).findFirst().orElseThrow();
+            w.invoke(null, it, 12, false, 0);
+            var stat = it.lore().stream().filter(c -> Msg.plain(c).startsWith(">> 방어")).findFirst().orElseThrow();
+            String a = net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection().serialize(want);
+            String b = net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection().serialize(stat);
+            assertEquals(a.substring(0, a.indexOf(">>")), b.substring(0, b.indexOf(">>")), "특성란 화살표와 같은 색");
+        }
+        // 특성란이 없는 일반 장비는 회색
+        ItemStack v = new ItemStack(Material.DIAMOND_SWORD);
+        w.invoke(null, v, 3, false, 0);
+        assertTrue(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection().serialize(v.lore().get(v.lore().size() - 1)).startsWith("§8§l>>"));
+        // Fate's Call: 상자 Special 로 지급
+        ItemStack f = Items.special("fates_call");
+        assertEquals("[✦] [Special] Fate's Call", Msg.name(f));
+        assertEquals(3, ((org.bukkit.inventory.meta.PotionMeta) f.getItemMeta()).getCustomEffects().size());
+    }
+
+    @Test
     void starforceEnhance() throws Exception {
         var SF = kr.wave.core.module.StarforceModule.class;
         // 대상: Epic · Legendary 무기 · 방어구, 바닐라 다이아 · 네더라이트

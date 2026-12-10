@@ -221,7 +221,8 @@ mvn package
 - 오타 수정 (휙득 -> 획득, 명렁어 -> 명령어, 헤제 -> 해제) - 메뉴/메시지 기준, 이미 지급된 아이템 설명은 그대로
 
 ## 상자(아이템 뽑기) 시스템 - CrazyCrates 대체
-- 테마 아이템 보상은 `Special` 키로 서버 최신 아이템을 지급 · 미리보기 (예전 `Items`/`DisplayLore` 고정 데이터는 설명이 옛날 그대로 남아서 바꿈): `sealed_sword` `sealed_wings` `ruiner_scythe` `ruiner_pants` `ruiner_essence` `chronos` `time_shard` `melon` `quantum_matter`
+- 테마 아이템 보상은 `Special` 키로 서버 최신 아이템을 지급 · 미리보기 (예전 `Items`/`DisplayLore` 고정 데이터는 설명이 옛날 그대로 남아서 바꿈): `sealed_sword` `sealed_wings` `ruiner_scythe` `ruiner_pants` `ruiner_essence` `chronos` `time_shard` `melon` `quantum_matter` `fates_call`
+- `[✦] [Special] Fate's Call`: 서버 아이템 (물약, 저항 V 30초 · 즉시 회복 V · 힘 III 30초, 예전 상자 데이터와 같음)
 - 서버의 `plugins/WaveCore/crates/*.yml` 은 처음 한 번만 만들어지므로, 바뀐 기본 파일은 직접 덮어쓰고 `/상자 reload`
 - 설정: `plugins/WaveCore/crates/*.yml` (CrazyCrates 상자 파일 형식 그대로). 처음 실행 시 combat, enderpearl, Sealedp, TheRuiner, chronos, TheEchoesOfNatural 생성
 - `/상자` (`/crate`, `/뽑기상자`): 상자 메뉴. 좌클릭 = 1회(룰렛), Shift+좌클릭 = 10회(하나씩 공개, 키가 모자라면 가진 만큼), 우클릭 = 구성품
@@ -473,6 +474,7 @@ mvn package
 - 수치: config `weapons.end-gateway.*` (breath-chance, breath-damage, breath-radius, breath-seconds, breath-cooldown-seconds, guard-seconds, guard-cooldown-seconds, dash-power, dash-cooldown-seconds, push-radius, darkness-seconds, push-cooldown-seconds)
 
 ## 스타포스 강화 (`/강화`)
+- 능력치 줄의 `>>` 화살표는 아이템 특성란 첫 `>>` 와 같은 색 (특성란 없는 장비는 회색)
 
 - 손에 든 장비를 ★0 → ★15 까지 강화. 창에서 모루를 좌클릭
 - 성공 확률: ★0→1 70%, 한 단계마다 4%씩 낮아짐 (★14→15 14%)

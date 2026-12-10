@@ -273,18 +273,7 @@ Crate:
       DisplayAmount: 10
       Weight: 1.0
     '5':
-      DisplayName: <!italic><bold><#FF0000>[<!italic><bold><#FF0F03>✦</#FF0F03></bold></!italic><!italic><bold><#FF1D06>]</#FF1D06></bold></!italic><!italic><bold><#FF2C09>
-        </#FF2C09></bold></!italic><!italic><bold><#FF3A0C>[</#FF3A0C></bold></!italic><!italic><bold><#FF490F>S</#FF490F></bold></!italic><!italic><bold><#FF5812>p</#FF5812></bold></!italic><!italic><bold><#FF6615>e</#FF6615></bold></!italic><!italic><bold><#FF7518>c</#FF7518></bold></!italic><!italic><bold><#FF831B>i</#FF831B></bold></!italic><!italic><bold><#FF921E>a</#FF921E></bold></!italic><!italic><bold><#FFA021>l</#FFA021></bold></!italic><!italic><bold><#FFAF24>]
-        </#FFAF24></bold></!italic><!italic><bold><#FCB435>F</#FCB435></bold></!italic><!italic><bold><#FAB847>a</#FAB847></bold></!italic><!italic><bold><#F7BD58>t</#F7BD58></bold></!italic><!italic><bold><#F4C26A>e</#F4C26A></bold></!italic><!italic><bold><#F2C77B>'</#F2C77B></bold></!italic><!italic><bold><#EFCB8D>s</#EFCB8D></bold></!italic><!italic><bold><#EDD09E>
-        </#EDD09E></bold></!italic><!italic><bold><#EAD5B0>C</#EAD5B0></bold></!italic><!italic><bold><#E7DAC1>a</#E7DAC1></bold></!italic><!italic><bold><#E5DED3>l</#E5DED3></bold></!italic><!italic><bold><#E2E3E4>l
-      DisplayLore:
-      - ''
-      - <!italic><gray>등급 :</gray></!italic><!italic> </!italic><!italic><light_purple>Epic
-      - ''
-      - <!italic><bold><red>이제 운명을 뒤바꿀 차례입니다.
-      Items:
-      - Data:H4sIAAAAAAAA/5XUTYvTQBgH8CdNVtO6iCyKeit48CBIkiZNuhdJ8/IFBBFkKWM6bQfSJCRTX07uwQVlb+pJdheFRcTTCnvw5nfxuMmHcLpdGrUP7Jrj9Df/JP9n0haADFd8wskjmhcsTQA2HqjQYEO4NmUJjXIy4ptZysVPMqxF6SzhACC1oBWl0yxNaMKLJlytbZzmtCWIosL8asIafcFzMl+SJbjEOIlZBCooXKyDWr7/fvLjbXtTnYeLvaCMc/ISVqXURhaVIGPRcut6zMYTPshmeRbTpQFYPMnq7nvV/nH1aa9dfTwuv+1U+6/b5bvD8ujDyc/tdnX0tfy8XR3slLtvyt3D+xIoT9N4KC1vJud0CC24/W9LgyhN+LwVGdajWcHT6WCx4dmrA1HU2RIdjWjEi9NWZFCHs5zw0/YbjyVoFpP0+YCJIGkxiuv1TXJasIKTJKLCkWkWsxGjuQLnh9yqQ1gyj+CDCSUxn/xv0EYdVPCcJuO/IxogarlRm7M3TsiU1iP481jcXJ2M/Gvvy0rjl++EoRZqHexwbKFa97UuepRQbXhaD9NPUN1xNQ/TD1Ft9rQQ0xmqLUc3ME1R3e3qFqYjVNuW7mCaodrp6H1ME1T3DD3AdIxqVzN0RDe28PG4oWFi4SGmvb7ZQUtBH9ztO6aNaY5pu+9baIXoeEzP6LqYvotpw7NttPAC0YF4Tce/6AEPfF/roePxMO36Vl+7aIOB7bseNkx09IHlBz76GaPaCDqBed7nqIlL/Jf8Bv+JSQ7QBgAA
-      DisplayData: H4sIAAAAAAAA/5XUTYvTQBgH8CdNVtO6iCyKeit48CBIkiZNuhdJ8/IFBBFkKWM6bQfSJCRTX07uwQVlb+pJdheFRcTTCnvw5nfxuMmHcLpdGrUP7Jrj9Df/JP9n0haADFd8wskjmhcsTQA2HqjQYEO4NmUJjXIy4ptZysVPMqxF6SzhACC1oBWl0yxNaMKLJlytbZzmtCWIosL8asIafcFzMl+SJbjEOIlZBCooXKyDWr7/fvLjbXtTnYeLvaCMc/ISVqXURhaVIGPRcut6zMYTPshmeRbTpQFYPMnq7nvV/nH1aa9dfTwuv+1U+6/b5bvD8ujDyc/tdnX0tfy8XR3slLtvyt3D+xIoT9N4KC1vJud0CC24/W9LgyhN+LwVGdajWcHT6WCx4dmrA1HU2RIdjWjEi9NWZFCHs5zw0/YbjyVoFpP0+YCJIGkxiuv1TXJasIKTJKLCkWkWsxGjuQLnh9yqQ1gyj+CDCSUxn/xv0EYdVPCcJuO/IxogarlRm7M3TsiU1iP481jcXJ2M/Gvvy0rjl++EoRZqHexwbKFa97UuepRQbXhaD9NPUN1xNQ/TD1Ft9rQQ0xmqLUc3ME1R3e3qFqYjVNuW7mCaodrp6H1ME1T3DD3AdIxqVzN0RDe28PG4oWFi4SGmvb7ZQUtBH9ztO6aNaY5pu+9baIXoeEzP6LqYvotpw7NttPAC0YF4Tce/6AEPfF/roePxMO36Vl+7aIOB7bseNkx09IHlBz76GaPaCDqBed7nqIlL/Jf8Bv+JSQ7QBgAA
+      Special: fates_call   # 서버 최신 아이템으로 지급 · 미리보기
       DisplayItem: potion
       DisplayAmount: 1
       Weight: 1.0

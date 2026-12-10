@@ -137,7 +137,7 @@ public final class Items {
                 Items::voidBow, Items::voidChest, Items::russellHelmet, Items::aristotlePickaxe, Items::quantumSword,
                 Items::auroraBoots, Items::natureBoots, Items::thunderAxe, Items::galePlume, Items::repelStick,
                 Items::emberBrand, Items::umbralChain, Items::echoBell, Items::timePiecerWind,
-                () -> melon(1), Items::newbiePass, Items::legendVoucher, Items::mythicVoucher, Items::altarTicket,
+                () -> melon(1), Items::newbiePass, Items::legendVoucher, Items::mythicVoucher, Items::altarTicket, Items::fatesCall,
                 Items::timeShard, Items::enhanceStone, Items::stoneShard, Items::quantumMatter, Items::vibranium, Items::ruinerEssence));
         for (int i = 0; i <= 6; i++) {
             final int st = i;
@@ -420,8 +420,22 @@ public final class Items {
             case "ruiner_pants" -> ruinerPants();
             case "ruiner_essence" -> ruinerEssence();
             case "chronos" -> chronos(0);
+            case "fates_call" -> fatesCall();
             default -> null;
         };
+    }
+
+    /** [Special] Fate's Call: 예전 상자 데이터 그대로 (저항 V 30초 · 즉시 회복 V · 힘 III 30초) */
+    public static ItemStack fatesCall() {
+        ItemStack it = It.of(Material.POTION).name("<b><gradient:#FF0000:#FFAF24:#E2E3E4><italic:false>[✦] [Special] Fate's Call</gradient></b>")
+                .lore("%nl%&7등급 : &dEpic%nl%%nl%&c&l이제 운명을 뒤바꿀 차례입니다.").build();
+        org.bukkit.inventory.meta.PotionMeta pm = (org.bukkit.inventory.meta.PotionMeta) it.getItemMeta();
+        pm.setColor(org.bukkit.Color.fromRGB(0x767F9E));
+        pm.addCustomEffect(new org.bukkit.potion.PotionEffect(org.bukkit.potion.PotionEffectType.RESISTANCE, 600, 4), true);
+        pm.addCustomEffect(new org.bukkit.potion.PotionEffect(org.bukkit.potion.PotionEffectType.INSTANT_HEALTH, 1, 4), true);
+        pm.addCustomEffect(new org.bukkit.potion.PotionEffect(org.bukkit.potion.PotionEffectType.STRENGTH, 600, 2), true);
+        it.setItemMeta(pm);
+        return it;
     }
 
     /** 천공의 제단 이동권: 우클릭 또는 /천공의제단 으로 사용 */
