@@ -1547,6 +1547,12 @@ public class WaveTest {
         assertEquals(nm, Msg.plain(h.getItemMeta().displayName()));
         assertEquals(1, h.getItemMeta().lore().stream().filter(c -> Msg.plain(c).startsWith("스타포스 +")).count(), "블록 하나만");
         assertEquals(1, h.getItemMeta().lore().stream().filter(c -> Msg.plain(c).contains("시즌이 지나도")).count(), "안내 하나만");
+        // 등급 아래 설명 문장(시즌이 지나도 사라지지 않습니다)은 제자리, 스타포스 블록이 맨 끝
+        ItemStack gw = Items.endGateway();
+        write.invoke(null, gw, 12, false, 0);
+        var gl = gw.getItemMeta().lore();
+        assertTrue(Msg.plain(gl.get(2)).contains("엔드 러시 우승자"), Msg.plain(gl.get(2)));
+        assertTrue(Msg.plain(gl.get(gl.size() - 1)).contains("공격력 +2.4"), Msg.plain(gl.get(gl.size() - 1)));
         assertEquals(lr, h.getItemMeta().lore(), "갱신해도 순서 그대로");
 
         // 등급별 비용 배수 (기본 표 ★14→15: 225,000원 · 강화석 10개)
