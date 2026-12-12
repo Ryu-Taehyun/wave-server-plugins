@@ -91,6 +91,7 @@ public class WaveCore extends JavaPlugin {
         modules.add(new HouseModule(this));          // 집전 월드 집 구매 · 철문 (/집)
         modules.add(new OpenEventModule(this));      // 서비스 오픈 기념 탭 (/오픈기념)
         modules.add(new StarforceModule(this));      // 스타포스 강화 (/강화)
+        modules.add(new PotentialModule(this));      // 잠재능력 큐브 (/잠재능력)
         modules.add(new HotTimeModule(this));        // 핫타임 (보상 배율)
         modules.add(new JobModule(this));            // 전문 직업 (/직업)
         modules.add(new EndRushModule(this));        // 엔드 러시 (/엔드러시)

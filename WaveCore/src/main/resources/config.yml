@@ -540,6 +540,7 @@ raid:
   time-limit-minutes: 10
   reward-money: 30000
   reward-stones: 3
+  reward-cubes: 1            # 레이드 클리어 시 잠재능력 큐브
   mid-boss-health: 150.0  # 균열의 파수꾼 (2인 기준, 1명당 ±25%)
   boss-health: 400.0      # 심연의 군주
 

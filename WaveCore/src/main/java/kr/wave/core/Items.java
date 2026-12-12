@@ -138,7 +138,7 @@ public final class Items {
                 Items::auroraBoots, Items::natureBoots, Items::thunderAxe, Items::galePlume, Items::repelStick,
                 Items::emberBrand, Items::umbralChain, Items::echoBell, Items::timePiecerWind,
                 () -> melon(1), Items::newbiePass, Items::legendVoucher, Items::mythicVoucher, Items::altarTicket, Items::fatesCall,
-                Items::timeShard, Items::enhanceStone, Items::stoneShard, Items::quantumMatter, Items::vibranium, Items::ruinerEssence));
+                Items::timeShard, Items::enhanceStone, Items::stoneShard, Items::cube, Items::quantumMatter, Items::vibranium, Items::ruinerEssence));
         for (int i = 0; i <= 6; i++) {
             final int st = i;
             all.add(() -> chronos(st));
@@ -282,6 +282,19 @@ public final class Items {
 
     public static boolean isEnhanceStone(ItemStack it) {
         return Msg.nameIs(it, N_STONE);
+    }
+
+    public static final String N_CUBE = "[◆] 잠재능력 큐브";
+
+    /** 잠재능력 재설정 (/잠재능력) */
+    public static ItemStack cube() {
+        return It.of(Material.ECHO_SHARD).ench(Enchantment.INFINITY, 1).hide()
+                .name("<gradient:#C77DFF:#7B2CBF><italic:false><b>[◆] 잠재능력 큐브</b></gradient>")
+                .lore("%nl%&7등급 : &dEpic%nl%%nl%&7손에 든 장비의 잠재능력을 새로 뽑습니다. &8(/잠재능력)").build();
+    }
+
+    public static boolean isCube(ItemStack it) {
+        return Msg.nameIs(it, N_CUBE);
     }
 
     public static final String N_SHARD = "[★] 강화석 조각";
@@ -430,6 +443,7 @@ public final class Items {
             case "ruiner_essence" -> ruinerEssence();
             case "chronos" -> chronos(0);
             case "fates_call" -> fatesCall();
+            case "cube" -> cube();
             default -> null;
         };
     }

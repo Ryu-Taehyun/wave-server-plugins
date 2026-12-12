@@ -1628,6 +1628,61 @@ public class WaveTest {
     }
 
     @Test
+    void potentialCube() throws Exception {
+        var pm = plugin.module(kr.wave.core.module.PotentialModule.class);
+        PlayerMock p = server.addPlayer("Cube");
+        server.getScheduler().performTicks(5);
+        ItemStack sword = Items.sealedSword();
+        p.getInventory().setItemInMainHand(sword);
+        assertTrue(p.performCommand("잠재능력"));
+        assertTrue(title(p).contains("잠재능력"), title(p));
+        click(p, 15, ClickType.LEFT);   // 큐브 없음
+        server.getScheduler().performTicks(2);
+        assertEquals(-1, kr.wave.core.module.PotentialModule.tier(p.getInventory().getItemInMainHand()));
+        p.getInventory().addItem(Items.cube().asQuantity(3));
+        pm.roll = () -> 0.0;   // 등급 상승 · 첫 능력
+        click(p, 15, ClickType.LEFT);
+        server.getScheduler().performTicks(2);
+        ItemStack h = p.getInventory().getItemInMainHand();
+        assertEquals(0, kr.wave.core.module.PotentialModule.tier(h), "처음엔 레어");
+        assertEquals(2, java.util.Arrays.stream(p.getInventory().getStorageContents()).filter(Items::isCube).mapToInt(ItemStack::getAmount).sum(), "큐브 1개 사용");
+        var mods = h.getItemMeta().getAttributeModifiers(org.bukkit.attribute.Attribute.ATTACK_DAMAGE);
+        assertTrue(mods != null && mods.stream().anyMatch(m -> m.getKey().getKey().equals("pot_0") && m.getAmount() == 0.5), String.valueOf(mods));
+        click(p, 15, ClickType.LEFT);   // 0.0 → 에픽으로 상승, 2줄
+        server.getScheduler().performTicks(2);
+        h = p.getInventory().getItemInMainHand();
+        assertEquals(1, kr.wave.core.module.PotentialModule.tier(h));
+        var lr = h.getItemMeta().lore().stream().map(Msg::plain).toList();
+        int at = lr.indexOf("잠재능력 [에픽]");
+        assertTrue(at > 0, String.valueOf(lr));
+        assertEquals("공격력 +1", lr.get(at + 1).replace(">> ", ""), String.valueOf(lr));
+        assertTrue(lr.get(lr.size() - 1).contains("시즌이 지나도"), "시즌 유지 안내는 맨 아래");
+        // 스타포스 강화 후에도 · 접속 갱신 후에도 잠재능력 유지, 블록 하나씩
+        var write = kr.wave.core.module.StarforceModule.class.getDeclaredMethod("write", ItemStack.class, int.class, boolean.class, int.class);
+        write.setAccessible(true);
+        write.invoke(null, h, 3, false, 0);
+        plugin.module(kr.wave.core.module.WeaponModule.class).refresh(h);
+        lr = h.getItemMeta().lore().stream().map(Msg::plain).toList();
+        assertEquals(1, lr.stream().filter(l -> l.startsWith("잠재능력 [")).count(), String.valueOf(lr));
+        assertEquals(1, lr.stream().filter(l -> l.startsWith("스타포스 +")).count(), String.valueOf(lr));
+        assertTrue(lr.indexOf("스타포스 +3") < lr.indexOf("잠재능력 [에픽]"), "스타포스 아래에 잠재능력");
+        assertTrue(lr.get(lr.size() - 1).contains("시즌이 지나도"));
+        assertEquals(1, kr.wave.core.module.PotentialModule.tier(h));
+        assertTrue(h.getItemMeta().getAttributeModifiers(org.bukkit.attribute.Attribute.ATTACK_DAMAGE).stream().anyMatch(m -> m.getKey().getKey().equals("pot_0")), "속성도 유지");
+        // 다시 뽑으면 이전 속성은 지워짐, 방어구는 방어구 능력만
+        ItemStack chest = new ItemStack(Material.DIAMOND_CHESTPLATE);
+        p.getInventory().setItemInMainHand(chest);
+        pm.roll = () -> 0.99;
+        pm.open(p);
+        click(p, 15, ClickType.LEFT);
+        server.getScheduler().performTicks(2);
+        h = p.getInventory().getItemInMainHand();
+        assertEquals(0, kr.wave.core.module.PotentialModule.tier(h));
+        assertNull(h.getItemMeta().getAttributeModifiers(org.bukkit.attribute.Attribute.ATTACK_DAMAGE), "방어구엔 공격력 없음");
+        assertEquals("cube", Items.special("cube") != null ? "cube" : null);
+    }
+
+    @Test
     void starforceEnhance() throws Exception {
         var SF = kr.wave.core.module.StarforceModule.class;
         // 대상: Epic · Legendary 무기 · 방어구, 바닐라 다이아 · 네더라이트

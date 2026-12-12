@@ -283,12 +283,15 @@ public class RaidModule extends Module {
             d.money += money;
             d.moneyTotal += money;
             d.stats.merge("raid", 1L, Long::sum);
-            for (ItemStack left : m.getInventory().addItem(Items.enhanceStone().asQuantity(stones)).values())
+            int cubes = cfgInt("reward-cubes", 1);
+            List<ItemStack> give = new ArrayList<>(List.of(Items.enhanceStone().asQuantity(stones)));
+            if (cubes > 0) give.add(Items.cube().asQuantity(cubes));
+            for (ItemStack left : m.getInventory().addItem(give.toArray(new ItemStack[0])).values())
                 plugin.module(MailModule.class).send(id, left);   // 가방이 꽉 차면 우편으로
             boolean title = d.stat("raid") >= 10 && d.titles.add("raid");
             plugin.store().save(d);
             Msg.title(m, "<gradient:#B388FF:#FFFFFF><b>레이드 클리어!</b></gradient>", "&e" + Msg.num(money) + "원 &7+ &d강화석 " + stones + "개", 5, 60, 15);
-            Msg.send(m, TAG + "&a클리어! &7보상 &e" + Msg.num(money) + "원 &7+ &d강화석 " + stones + "개 &8(누적 클리어 " + d.stat("raid") + "회)");
+            Msg.send(m, TAG + "&a클리어! &7보상 &e" + Msg.num(money) + "원 &7+ &d강화석 " + stones + "개" + (cubes > 0 ? " &7+ &5잠재능력 큐브 " + cubes + "개" : "") + " &8(누적 클리어 " + d.stat("raid") + "회)");
             if (title) Msg.send(m, "   &6칭호 획득 : " + TITLE + " &7(/메뉴 → 칭호)");
             Msg.sound(m, "ui.toast.challenge_complete", 0.7f, 1f);
         }

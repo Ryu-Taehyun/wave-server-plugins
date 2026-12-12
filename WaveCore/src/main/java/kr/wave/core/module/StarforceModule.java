@@ -143,7 +143,8 @@ public class StarforceModule extends Module {
     public static List<Component> decorate(ItemMeta m, ItemStack type, List<Component> base) {
         PersistentDataContainer pdc = m.getPersistentDataContainer();
         List<Component> out = strip(base);
-        if (!pdc.has(STAR)) return out;
+        List<Component> pot = PotentialModule.lore(m, type);
+        if (!pdc.has(STAR) && pot.isEmpty()) return out;
         int n = pdc.getOrDefault(STAR, PersistentDataType.INTEGER, 0);
         boolean br = pdc.has(BROKEN);
         List<Component> head = br ? Msg.lore("&8&l[파괴된 장비] &7/강화 에서 &e★12&7로 복구할 수 있습니다") : new ArrayList<>();
@@ -152,7 +153,11 @@ public class StarforceModule extends Module {
         String stat = arrow(out) + (br ? "&8파괴되어 보너스가 적용되지 않습니다"
                 : weapon ? "&7공격력 &f+" + fmt(n * ATK) : "&7방어 &f+" + fmt(n * DEF) + "&7, 방어 강도 &f+" + fmt(n * DEF));
         List<Component> keep = pullKeep(head);
-        List<Component> res = Msg.append(head, tier(n, br), stat);
+        List<Component> res = pdc.has(STAR) ? Msg.append(head, tier(n, br), stat) : Msg.append(head);
+        if (!pot.isEmpty()) {   // 잠재능력은 스타포스 블록 아래
+            if (!res.isEmpty()) res.add(Msg.item(""));
+            res.addAll(pot);
+        }
         if (head.isEmpty()) res.add(0, Msg.item(""));   // 설명 없는 일반 장비: 마법부여 줄과 한 줄 띄움
         if (!keep.isEmpty()) {   // 시즌 유지 · 드롭 방지 안내는 스타포스 줄 아래 맨 끝으로
             res.add(Msg.item(""));
@@ -233,8 +238,9 @@ public class StarforceModule extends Module {
             String first = Msg.plain(out.get(0));
             if (first.matches("^[★☆ ]+$") || first.startsWith("[파괴된 장비]")) out.remove(0);
         }
-        for (int i = out.size() - 1; i >= 0; i--) {
-            if (Msg.plain(out.get(i)).startsWith("스타포스 +")) {
+        for (int i = 0; i < out.size(); i++) {   // 스타포스 · 잠재능력 블록 중 먼저 나오는 줄부터 끝까지
+            String pl = Msg.plain(out.get(i));
+            if (pl.startsWith("스타포스 +") || pl.startsWith("잠재능력 [")) {
                 int from = i > 0 && Msg.plain(out.get(i - 1)).isBlank() ? i - 1 : i;
                 List<Component> tail = out.subList(from, out.size());
                 List<Component> keep = tail.stream().filter(StarforceModule::keepLine).toList();   // 아래로 옮겨 둔 시즌 유지 안내는 살림
@@ -258,14 +264,7 @@ public class StarforceModule extends Module {
         if (br) pdc.set(BROKEN, PersistentDataType.BYTE, (byte) 1);
         else pdc.remove(BROKEN);
         boolean armor = armorType(it.getType(), true);
-        // 직접 붙인 능력치가 하나라도 생기면 바닐라 기본값이 사라지므로 먼저 옮겨 둠
-        if (!m.hasAttributeModifiers()) {
-            try {
-                m.setAttributeModifiers(it.getType().getDefaultAttributeModifiers());
-            } catch (RuntimeException testServer) {
-                // shortcut: 테스트용 가짜 서버는 기본값을 모름. 실제 Paper 에서는 항상 읽힘
-            }
-        }
+        ensureDefaults(m, it);
         for (Attribute a : List.of(Attribute.ATTACK_DAMAGE, Attribute.ARMOR, Attribute.ARMOR_TOUGHNESS)) {
             var old = m.getAttributeModifiers(a);
             if (old != null) for (AttributeModifier am : List.copyOf(old)) if (am.getKey().equals(MOD) || am.getKey().equals(MOD_T)) m.removeAttributeModifier(a, am);
@@ -283,6 +282,16 @@ public class StarforceModule extends Module {
         Component t = title(m, it, m.displayName());
         if (t != null) m.displayName(t);
         it.setItemMeta(m);
+    }
+
+    /** 직접 붙인 능력치가 하나라도 생기면 바닐라 기본값이 사라지므로 먼저 옮겨 둠 (스타포스 · 잠재능력) */
+    static void ensureDefaults(ItemMeta m, ItemStack it) {
+        if (m.hasAttributeModifiers()) return;
+        try {
+            m.setAttributeModifiers(it.getType().getDefaultAttributeModifiers());
+        } catch (RuntimeException testServer) {
+            // shortcut: 테스트용 가짜 서버는 기본값을 모름. 실제 Paper 에서는 항상 읽힘
+        }
     }
 
     /* ======================= 강화 창 ======================= */
