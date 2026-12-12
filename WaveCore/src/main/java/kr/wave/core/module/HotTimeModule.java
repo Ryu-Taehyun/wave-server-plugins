@@ -118,7 +118,6 @@ public class HotTimeModule extends Module {
         if (c.getBoolean("hot-time.boost.pass-xp", true)) out.add("패스 퀘스트 XP");
         if (c.getBoolean("hot-time.boost.sell", true)) out.add("상점 판매가");
         if (c.getBoolean("hot-time.boost.quiz", true)) out.add("퀴즈 보상");
-        if (c.getBoolean("hot-time.boost.starforce", true)) out.add("스타포스 성공 +" + c.getInt("hot-time.starforce-bonus", 10) + "%");
         return String.join(" · ", out);
     }
 

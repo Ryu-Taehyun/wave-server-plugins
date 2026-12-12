@@ -1519,8 +1519,12 @@ public class WaveTest {
         assertEquals(1, SF.getMethod("fails", ItemStack.class).invoke(null, h), "실패 1회");
         assertEquals(72, sf.odds(h, 0)[0], "70 + 실패 누적 2");
         var ht = plugin.module(kr.wave.core.module.HotTimeModule.class);
+        while (p.nextMessage() != null) { }
         ht.start(60_000, 2);
         assertEquals(82, sf.odds(h, 0)[0], "+ 핫타임 10");
+        String applied = "";
+        for (String m; (m = p.nextMessage()) != null; ) if (m.contains("적용")) applied = Msg.plainOf(m);
+        assertEquals(1, applied.split("스타포스 성공", -1).length - 1, "공지에 한 번만: " + applied);
         ht.end(true);
         setFails.invoke(null, h, 50);
         assertEquals(90, sf.odds(h, 0)[0], "실패 누적은 최대 +20");
