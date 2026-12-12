@@ -23,7 +23,7 @@ import java.util.List;
 /**
  * 잠재능력 (/잠재능력, /큐브): 잠재능력 큐브 1개로 손에 든 장비의 추가 능력 줄을 다시 뽑음.
  * 등급 레어(1줄) → 에픽(2줄) → 유니크(3줄) → 레전더리(3줄, 수치 최고). 큐브를 쓸 때마다 확률로 등급이 오름 (내려가지 않음).
- * 능력치는 바닐라 속성으로만 붙음 (공격력 · 공격 속도 · 이동 속도 · 최대 체력 · 방어 · 방어 강도 · 밀치기 저항).
+ * 능력치는 바닐라 속성으로만 붙음 (무기: 공격력 · 공격 속도, 방어구: 방어 · 방어 강도 · 밀치기 저항).
  * 대상은 스타포스로 강화할 수 있는 장비와 같음. 설명 줄은 StarforceModule.decorate 가 PDC 값으로 그림.
  */
 public class PotentialModule extends Module {
@@ -41,14 +41,10 @@ public class PotentialModule extends Module {
 
     static final List<Stat> WEAPON = List.of(
             new Stat("atk", "공격력", Attribute.ATTACK_DAMAGE, false, new double[]{0.5, 1.0, 1.5, 2.5}),
-            new Stat("aspd", "공격 속도", Attribute.ATTACK_SPEED, true, new double[]{0.03, 0.05, 0.08, 0.12}),
-            new Stat("spd", "이동 속도", Attribute.MOVEMENT_SPEED, true, new double[]{0.02, 0.03, 0.05, 0.07}),
-            new Stat("hp", "최대 체력", Attribute.MAX_HEALTH, false, new double[]{1, 2, 3, 4}));
+            new Stat("aspd", "공격 속도", Attribute.ATTACK_SPEED, true, new double[]{0.03, 0.05, 0.08, 0.12}));
     static final List<Stat> ARMOR = List.of(
             new Stat("def", "방어", Attribute.ARMOR, false, new double[]{0.5, 1.0, 1.5, 2.0}),
             new Stat("tough", "방어 강도", Attribute.ARMOR_TOUGHNESS, false, new double[]{0.5, 1.0, 1.5, 2.0}),
-            new Stat("hp", "최대 체력", Attribute.MAX_HEALTH, false, new double[]{1, 2, 3, 4}),
-            new Stat("spd", "이동 속도", Attribute.MOVEMENT_SPEED, true, new double[]{0.01, 0.02, 0.03, 0.04}),
             new Stat("kb", "밀치기 저항", Attribute.KNOCKBACK_RESISTANCE, true, new double[]{0.02, 0.04, 0.06, 0.10}));
 
     public java.util.function.DoubleSupplier roll = Math::random;
@@ -120,12 +116,11 @@ public class PotentialModule extends Module {
         ItemMeta m = it.getItemMeta();
         boolean ar = armor(it);
         StarforceModule.ensureDefaults(m, it);
-        for (int i = 0; i < 3; i++) {
-            NamespacedKey k = new NamespacedKey("wavecore", "pot_" + i);
-            for (Stat s : ar ? ARMOR : WEAPON) {
-                var old = m.getAttributeModifiers(s.attr);
-                if (old != null) for (AttributeModifier am : List.copyOf(old)) if (am.getKey().equals(k)) m.removeAttributeModifier(s.attr, am);
-            }
+        // 예전에 있던 능력(최대 체력 · 이동 속도)까지 모든 속성에서 잠재능력 키를 지움
+        for (Attribute a : List.of(Attribute.ATTACK_DAMAGE, Attribute.ATTACK_SPEED, Attribute.MOVEMENT_SPEED, Attribute.MAX_HEALTH,
+                Attribute.ARMOR, Attribute.ARMOR_TOUGHNESS, Attribute.KNOCKBACK_RESISTANCE)) {
+            var old = m.getAttributeModifiers(a);
+            if (old != null) for (AttributeModifier am : List.copyOf(old)) if (am.getKey().getKey().startsWith("pot_")) m.removeAttributeModifier(a, am);
         }
         EquipmentSlotGroup g = ar ? EquipmentSlotGroup.ARMOR : EquipmentSlotGroup.MAINHAND;
         for (int i = 0; i < ids.size(); i++) {
@@ -145,7 +140,8 @@ public class PotentialModule extends Module {
         if (!fresh && t < 3 && roll.getAsDouble() < UP[t]) t++;
         List<Stat> pool = new ArrayList<>(armor(it) ? ARMOR : WEAPON);
         List<String> ids = new ArrayList<>();
-        for (int i = 0; i < Math.min(3, t + 1); i++) ids.add(pool.remove((int) Math.min(pool.size() - 1, roll.getAsDouble() * pool.size())).id);
+        int n = Math.min(Math.min(3, t + 1), pool.size());   // 무기는 능력이 2종이라 최대 2줄
+        for (int i = 0; i < n; i++) ids.add(pool.remove((int) Math.min(pool.size() - 1, roll.getAsDouble() * pool.size())).id);
         int before = tier(it);
         write(it, t, ids);
         return new int[]{before, t};
@@ -185,7 +181,7 @@ public class PotentialModule extends Module {
                 info.addAll(l.subList(1, l.size()));
             }
             info.addAll(List.of("", "&7큐브를 쓰면 능력 줄을 &f새로 뽑습니다&7.", t < 0 ? "&7처음 쓰면 &b레어 &7등급 1줄이 붙습니다." : t < 3 ? "&7다음 등급으로 오를 확률 : &a" + pct(UP[t]) : "&a최고 등급입니다.",
-                    "&8등급은 내려가지 않습니다. 레어 1줄 · 에픽 2줄 · 유니크 3줄 · 레전더리 3줄"));
+                    "&8등급은 내려가지 않습니다. 레어 1줄 · 에픽 2줄 · 유니크 · 레전더리 3줄 (무기는 2줄)"));
             g.set(13, It.of(Material.ENCHANTED_BOOK).name("&d&l잠재능력 정보").lore(info.toArray(new String[0])).build());
             int have = cubes(p);
             g.set(15, It.of(have > 0 ? Material.ECHO_SHARD : Material.GRAY_DYE).name(have > 0 ? "&d&l큐브 사용" : "&7큐브가 없습니다")
@@ -195,7 +191,7 @@ public class PotentialModule extends Module {
                 later(1, () -> open(p));
             });
         }
-        g.set(31, It.of(Material.BOOK).name("&f능력 목록").lore("", "&7무기 : 공격력 · 공격 속도 · 이동 속도 · 최대 체력", "&7방어구 : 방어 · 방어 강도 · 최대 체력 · 이동 속도 · 밀치기 저항",
+        g.set(31, It.of(Material.BOOK).name("&f능력 목록").lore("", "&7무기 : 공격력 · 공격 속도 &8(최대 2줄)", "&7방어구 : 방어 · 방어 강도 · 밀치기 저항",
                 "", "&7등급 상승 확률 (큐브 1개)", "&b레어 &7→ &d에픽 &a" + pct(UP[0]), "&d에픽 &7→ &6유니크 &a" + pct(UP[1]), "&6유니크 &7→ &a레전더리 &a" + pct(UP[2])).build());
         g.open(p);
     }

@@ -1692,6 +1692,25 @@ public class WaveTest {
         assertEquals(0, kr.wave.core.module.PotentialModule.tier(h));
         assertNull(h.getItemMeta().getAttributeModifiers(org.bukkit.attribute.Attribute.ATTACK_DAMAGE), "방어구엔 공격력 없음");
         assertEquals("cube", Items.special("cube") != null ? "cube" : null);
+        // 무기 레전더리: 공격력 · 공격 속도 2줄만, 예전 최대 체력 능력은 다시 뽑으면 지워짐
+        ItemStack ws = new ItemStack(Material.DIAMOND_SWORD);
+        var meta = ws.getItemMeta();
+        meta.addAttributeModifier(org.bukkit.attribute.Attribute.MAX_HEALTH, new org.bukkit.attribute.AttributeModifier(new org.bukkit.NamespacedKey("wavecore", "pot_2"), 4,
+                org.bukkit.attribute.AttributeModifier.Operation.ADD_NUMBER, org.bukkit.inventory.EquipmentSlotGroup.MAINHAND));
+        meta.getPersistentDataContainer().set(kr.wave.core.module.PotentialModule.KEY, org.bukkit.persistence.PersistentDataType.STRING, "3;atk;aspd;hp");
+        ws.setItemMeta(meta);
+        p.getInventory().setItemInMainHand(ws);
+        p.getInventory().addItem(Items.cube());
+        pm.roll = () -> 0.0;
+        pm.open(p);
+        click(p, 15, ClickType.LEFT);
+        server.getScheduler().performTicks(2);
+        h = p.getInventory().getItemInMainHand();
+        assertEquals(3, kr.wave.core.module.PotentialModule.tier(h));
+        lr = h.getItemMeta().lore().stream().map(Msg::plain).toList();
+        assertEquals(2, lr.stream().filter(l -> l.startsWith(">> ")).count(), String.valueOf(lr));
+        assertFalse(lr.stream().anyMatch(l -> l.contains("최대 체력") || l.contains("이동 속도")), String.valueOf(lr));
+        assertNull(h.getItemMeta().getAttributeModifiers(org.bukkit.attribute.Attribute.MAX_HEALTH), "예전 최대 체력 속성 삭제");
     }
 
     @Test
