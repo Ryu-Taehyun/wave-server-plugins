@@ -104,6 +104,12 @@ public class HotTimeModule extends Module {
         return m == Math.floor(m) ? String.valueOf((long) m) : String.valueOf(m);
     }
 
+    /** 배율과 따로 더해지는 스타포스 성공 확률 (꺼져 있으면 빈 문자열) */
+    private String starText() {
+        var c = plugin.getConfig();
+        return c.getBoolean("hot-time.boost.starforce", true) ? " &7· &f스타포스 성공 &a+" + c.getInt("hot-time.starforce-bonus", 10) + "%" : "";
+    }
+
     /** 무엇이 몇 배인지 한 줄 */
     private String boostList() {
         List<String> out = new ArrayList<>();
@@ -112,6 +118,7 @@ public class HotTimeModule extends Module {
         if (c.getBoolean("hot-time.boost.pass-xp", true)) out.add("패스 퀘스트 XP");
         if (c.getBoolean("hot-time.boost.sell", true)) out.add("상점 판매가");
         if (c.getBoolean("hot-time.boost.quiz", true)) out.add("퀴즈 보상");
+        if (c.getBoolean("hot-time.boost.starforce", true)) out.add("스타포스 성공 +" + c.getInt("hot-time.starforce-bonus", 10) + "%");
         return String.join(" · ", out);
     }
 
@@ -233,7 +240,7 @@ public class HotTimeModule extends Module {
         for (int m : c.getIntegerList("hot-time.notice-minutes").isEmpty() ? List.of(10, 5, 1) : c.getIntegerList("hot-time.notice-minutes")) {
             String key = n + "|" + m;
             if (sec <= m * 60L && sec > m * 60L - 60 && noticed.add(key)) {
-                Msg.broadcast(TAG + "&f" + m + "분 뒤 핫타임이 시작됩니다! &7(" + boostList() + " &6x" + fmt(c.getDouble("hot-time.multiplier", 2.0)) + "&7)");
+                Msg.broadcast(TAG + "&f" + m + "분 뒤 핫타임이 시작됩니다! &7(" + boostList() + " &6x" + fmt(c.getDouble("hot-time.multiplier", 2.0)) + starText() + "&7)");
                 for (Player p : Bukkit.getOnlinePlayers()) Msg.sound(p, "block.note_block.pling", 0.6f, 1.4f);
             }
         }
@@ -250,7 +257,7 @@ public class HotTimeModule extends Module {
         long min = Math.round(millis / 60000.0);
         Msg.broadcast(" ");
         Msg.broadcast(TAG + "&f지금부터 &e" + min + "분&f 동안 &6&l보상 x" + fmt(mult) + "&f!");
-        Msg.broadcast("&7  적용 : &f" + boostList());
+        Msg.broadcast("&7  적용 : &f" + boostList() + starText());
         Msg.broadcast(" ");
         for (Player p : Bukkit.getOnlinePlayers()) {
             Msg.title(p, "<b><gradient:#FF9A3C:#FF3D3D>🔥 HOT TIME 🔥</gradient></b>", "&f" + min + "분 동안 보상 &6&lx" + fmt(mult), 10, 60, 20);
@@ -311,7 +318,7 @@ public class HotTimeModule extends Module {
         if (bar != null) bar.addPlayer(p);
         later(60, () -> {
             if (p.isOnline() && active())
-                Msg.send(p, TAG + "&f지금 핫타임 진행 중! &6x" + fmt(mult) + " &7(" + boostList() + ") &8남은 시간 " + clock((endsAt - System.currentTimeMillis()) / 1000));
+                Msg.send(p, TAG + "&f지금 핫타임 진행 중! &6x" + fmt(mult) + " &7(" + boostList() + starText() + "&7) &8남은 시간 " + clock((endsAt - System.currentTimeMillis()) / 1000));
         });
     }
 
@@ -353,7 +360,7 @@ public class HotTimeModule extends Module {
         }
         Msg.send(s, " ");
         Msg.send(s, TAG + statusLine());
-        Msg.send(s, "&7  적용 : &f" + boostList() + " &6x" + fmt(active() ? mult : plugin.getConfig().getDouble("hot-time.multiplier", 2.0)));
+        Msg.send(s, "&7  적용 : &f" + boostList() + " &6x" + fmt(active() ? mult : plugin.getConfig().getDouble("hot-time.multiplier", 2.0)) + starText());
         List<Slot> sc = schedule();
         if (plugin.getConfig().getBoolean("hot-time.enabled", true) && !sc.isEmpty()) {
             Msg.send(s, "&7  일정 :");

@@ -37,7 +37,8 @@ public class StarforceModule extends Module {
 
     public static final NamespacedKey STAR = new NamespacedKey("wavecore", "starforce"), BROKEN = new NamespacedKey("wavecore", "starforce_broken"),
             DROPS = new NamespacedKey("wavecore", "starforce_drops"), MOD = new NamespacedKey("wavecore", "starforce"),
-            MOD_T = new NamespacedKey("wavecore", "starforce_tough");   // 같은 키를 두 속성에 쓰면 Paper 가 거부함
+            MOD_T = new NamespacedKey("wavecore", "starforce_tough"),
+            FAILS = new NamespacedKey("wavecore", "starforce_fails");   // 같은 키를 두 속성에 쓰면 Paper 가 거부함
     public static final int MAX = 15;
     /** 단계별 {성공 %, 파괴 %, 돈, 강화석} */
     static final int[][] TABLE = {{70, 0, 2_500, 0}, {66, 0, 5_000, 0}, {62, 0, 7_500, 0}, {58, 0, 10_000, 0}, {54, 0, 15_000, 0},
@@ -325,12 +326,15 @@ public class StarforceModule extends Module {
                 info.lore("&7현재 &e★" + n, "", "&6최대 단계입니다.");
                 btn.name("&7최대 단계");
             } else {
-                int[] r = TABLE[n];
+                int[] r = TABLE[n], o = odds(hand, n);
                 boolean chance = data(hand) >= 2;
+                int pity = pity(hand), hot = hot();
+                String extra = chance ? " &6(찬스 타임)" : pity + hot == 0 ? "" : " &8(기본 " + r[0] + "%" + (pity > 0 ? " &e+실패 누적 " + pity + "%" : "") + (hot > 0 ? " &6+🔥핫타임 " + hot + "%" : "") + "&8)";
                 info.lore("&7현재 &e★" + n + " &7→ 다음 &e★" + (n + 1), "",
-                        "&7성공 확률 : &a" + (chance ? 100 : r[0]) + "%" + (chance ? " &6(찬스 타임)" : ""),
+                        "&7성공 확률 : &a" + (chance ? 100 : o[0]) + "%" + extra,
                         "&7실패 시 : " + (n >= 10 ? "&c1성 하락" : "&f단계 유지"),
-                        "&7파괴 확률 : " + (r[1] > 0 && !chance ? "&4" + r[1] + "%" : "&80%"), "",
+                        "&7파괴 확률 : " + (o[1] > 0 && !chance ? "&4" + o[1] + "%" : "&80%"),
+                        "&7연속 실패 : &f" + fails(hand) + "회 &8(실패할 때마다 성공 +" + plugin.getConfig().getInt("starforce.fail-bonus", 2) + "%, 최대 +" + plugin.getConfig().getInt("starforce.fail-bonus-max", 20) + "%)", "",
                         "&7필요 비용 : &f" + Msg.num(money(hand, n)) + "원",
                         "&7필요 강화석 : &d" + stoneCost(hand, n) + "개 &8(보유 " + stones(p) + "개)");
                 btn.name("&e&l★ 강화하기").lore("", "&e» 좌클릭 &f강화하기");
@@ -347,9 +351,40 @@ public class StarforceModule extends Module {
         List<String> table = new ArrayList<>(List.of("", "&7단계 &8| &7성공 &8| &7파괴 &8| &7비용"));
         for (int i = 0; i < MAX; i++)
             table.add("&e★" + i + "→" + (i + 1) + " &8| &a" + TABLE[i][0] + "% &8| " + (TABLE[i][1] > 0 ? "&4" + TABLE[i][1] + "%" : "&8-") + " &8| &f" + Msg.num(money(hand, i)) + "원" + (stoneCost(hand, i) > 0 ? " &d+" + stoneCost(hand, i) : ""));
-        table.addAll(List.of("", "&7★10 이상은 실패하면 &c1성 하락&7합니다.", "&7파괴된 장비는 사라지지 않고, 돈을 내면 &e★12&7로 복구됩니다.", "&62번 연속 하락하면 다음 강화는 100% 성공합니다."));
+        table.addAll(List.of("", "&7★10 이상은 실패하면 &c1성 하락&7합니다.", "&7파괴된 장비는 사라지지 않고, 돈을 내면 &e★12&7로 복구됩니다.", "&62번 연속 하락하면 다음 강화는 100% 성공합니다.",
+                "&e실패할 때마다 다음 성공 확률이 올라가고, 성공 · 파괴 시 초기화됩니다.", "&6핫타임에는 성공 확률이 더 올라갑니다."));
         g.set(42, It.of(Material.BOOK).name("&f확률표").lore(table.toArray(new String[0])).build());
         g.open(p);
+    }
+
+    /** 연속 실패 횟수 (성공 · 파괴 시 0) */
+    public static int fails(ItemStack it) {
+        return It.isAir(it) || !it.hasItemMeta() ? 0 : it.getItemMeta().getPersistentDataContainer().getOrDefault(FAILS, PersistentDataType.INTEGER, 0);
+    }
+
+    private static void setFails(ItemStack it, int n) {
+        ItemMeta m = it.getItemMeta();
+        if (n > 0) m.getPersistentDataContainer().set(FAILS, PersistentDataType.INTEGER, n);
+        else m.getPersistentDataContainer().remove(FAILS);
+        it.setItemMeta(m);
+    }
+
+    /** 실패 누적 보너스 %p: 실패 1번마다 +starforce.fail-bonus (기본 2), 최대 starforce.fail-bonus-max (기본 20) */
+    int pity(ItemStack it) {
+        var c = plugin.getConfig();
+        return Math.min(c.getInt("starforce.fail-bonus-max", 20), fails(it) * c.getInt("starforce.fail-bonus", 2));
+    }
+
+    /** 핫타임 스타포스 보너스 %p (핫타임이 아니거나 꺼져 있으면 0) */
+    int hot() {
+        HotTimeModule ht = plugin.module(HotTimeModule.class);
+        return ht == null || !ht.active() || !plugin.getConfig().getBoolean("hot-time.boost.starforce", true) ? 0 : plugin.getConfig().getInt("hot-time.starforce-bonus", 10);
+    }
+
+    /** {성공 %, 파괴 %}: 기본 + 실패 누적 + 핫타임 (최대 100), 파괴는 남은 칸 안에서 */
+    public int[] odds(ItemStack it, int n) {
+        int succ = Math.min(100, TABLE[n][0] + pity(it) + hot());
+        return new int[]{succ, Math.min(TABLE[n][1], 100 - succ)};
     }
 
     private static int data(ItemStack it) {
@@ -383,7 +418,6 @@ public class StarforceModule extends Module {
             Msg.send(p, TAG + "&7이미 최대 단계입니다.");
             return;
         }
-        int[] r = TABLE[n];
         long cost = money(hand, n);
         int need = stoneCost(hand, n);
         if (stones(p) < need) {
@@ -397,23 +431,28 @@ public class StarforceModule extends Module {
             return;
         }
         takeStones(p, need);
-        int drops = data(hand);
+        int drops = data(hand), fails = fails(hand);
+        int[] o = odds(hand, n);
         double x = roll.getAsDouble() * 100;
-        if (drops >= 2 || x < r[0]) {
+        if (drops >= 2 || x < o[0]) {
+            setFails(hand, 0);
             write(hand, n + 1, false, 0);
             Msg.send(p, TAG + "&a강화 성공! &e★" + (n + 1) + (drops >= 2 ? " &6(찬스 타임)" : ""));
             Msg.sound(p, "block.anvil.use", 0.8f, 1.4f);
             Msg.sound(p, "entity.player.levelup", 0.6f, 1.6f);
-        } else if (x < r[0] + r[1]) {
+        } else if (x < o[0] + o[1]) {
+            setFails(hand, 0);
             write(hand, n, true, 0);
             Msg.send(p, TAG + "&4장비가 파괴되었습니다... &7(/강화 에서 ★12로 복구할 수 있습니다)");
             Msg.sound(p, "entity.item.break", 1f, 0.6f);
             if (n >= 12) Msg.broadcast(TAG + "&f" + p.getName() + "&7님의 &e★" + n + " &7장비가 파괴되었습니다.");
         } else if (n >= 10) {
+            setFails(hand, fails + 1);
             write(hand, n - 1, false, drops + 1);
             Msg.send(p, TAG + "&c강화 실패, 1성 하락 &e★" + (n - 1) + (drops + 1 >= 2 ? " &6다음 강화는 찬스 타임!" : ""));
             Msg.sound(p, "block.anvil.land", 0.6f, 0.8f);
         } else {
+            setFails(hand, fails + 1);
             write(hand, n, false, drops);
             Msg.send(p, TAG + "&7강화 실패, 단계가 유지됩니다. &e★" + n);
             Msg.sound(p, "block.anvil.land", 0.6f, 1f);

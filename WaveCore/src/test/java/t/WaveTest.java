@@ -1498,6 +1498,58 @@ public class WaveTest {
     }
 
     @Test
+    void starforcePityAndHotTime() throws Exception {
+        var SF = kr.wave.core.module.StarforceModule.class;
+        var sf = plugin.module(SF);
+        PlayerMock p = server.addPlayer("Pity");
+        server.getScheduler().performTicks(5);
+        plugin.store().get(p).money = 100_000_000;
+        var rollF = SF.getDeclaredField("roll");
+        rollF.setAccessible(true);
+        var enhance = SF.getDeclaredMethod("enhance", org.bukkit.entity.Player.class);
+        enhance.setAccessible(true);
+        var setFails = SF.getDeclaredMethod("setFails", ItemStack.class, int.class);
+        setFails.setAccessible(true);
+        var write = SF.getDeclaredMethod("write", ItemStack.class, int.class, boolean.class, int.class);
+        write.setAccessible(true);
+        p.getInventory().setItemInMainHand(new ItemStack(Material.DIAMOND_SWORD));
+        rollF.set(sf, (java.util.function.DoubleSupplier) () -> 0.99);
+        enhance.invoke(sf, p);
+        ItemStack h = p.getInventory().getItemInMainHand();
+        assertEquals(1, SF.getMethod("fails", ItemStack.class).invoke(null, h), "실패 1회");
+        assertEquals(72, sf.odds(h, 0)[0], "70 + 실패 누적 2");
+        var ht = plugin.module(kr.wave.core.module.HotTimeModule.class);
+        ht.start(60_000, 2);
+        assertEquals(82, sf.odds(h, 0)[0], "+ 핫타임 10");
+        ht.end(true);
+        setFails.invoke(null, h, 50);
+        assertEquals(90, sf.odds(h, 0)[0], "실패 누적은 최대 +20");
+        // 성공하면 초기화
+        rollF.set(sf, (java.util.function.DoubleSupplier) () -> 0.0);
+        enhance.invoke(sf, p);
+        h = p.getInventory().getItemInMainHand();
+        assertEquals(1, kr.wave.core.module.StarforceModule.stars(h));
+        assertEquals(0, SF.getMethod("fails", ItemStack.class).invoke(null, h));
+        // ★14 + 실패 누적 20: 성공 34%, 파괴 칸은 그 뒤 5% (34~39)
+        write.invoke(null, h, 14, false, 0);
+        setFails.invoke(null, h, 10);
+        assertArrayEquals(new int[]{34, 5}, sf.odds(h, 14));
+        p.getInventory().addItem(Items.enhanceStone().asQuantity(64));
+        rollF.set(sf, (java.util.function.DoubleSupplier) () -> 0.36);
+        enhance.invoke(sf, p);
+        h = p.getInventory().getItemInMainHand();
+        assertTrue(kr.wave.core.module.StarforceModule.broken(h), "파괴 칸이 성공 칸 뒤로 밀림");
+        assertEquals(0, SF.getMethod("fails", ItemStack.class).invoke(null, h), "파괴 시 초기화");
+        // 성공 100%면 파괴 없음
+        write.invoke(null, h, 14, false, 0);
+        ht.start(60_000, 2);
+        p.getInventory().setItemInMainHand(h);
+        assertTrue(sf.odds(h, 14)[0] + sf.odds(h, 14)[1] <= 100);
+        ht.end(true);
+        assertTrue(p.performCommand("강화"));
+    }
+
+    @Test
     void starforceEnhance() throws Exception {
         var SF = kr.wave.core.module.StarforceModule.class;
         // 대상: Epic · Legendary 무기 · 방어구, 바닐라 다이아 · 네더라이트

@@ -459,6 +459,8 @@ hot-time:
     pass-xp: true
     sell: true
     quiz: true
+    starforce: true          # 핫타임 동안 스타포스 성공 확률 + starforce-bonus
+  starforce-bonus: 10        # %p (배율과 상관없이 더함)
 
 # 스폰 경험치 구역 (20초 머물면 경험치 10~50)
 xp-zone:
@@ -545,3 +547,10 @@ raid:
 end-rush:
   reward-money: 20000   # 피해를 준 참가자 전원 (1위 포함)
   reward-stones: 2
+
+# 스타포스 (/강화). 아래는 기본값, 바꿀 때만 적으면 됨
+starforce:
+  restore-cost: 300000       # 파괴된 장비 ★12 복구 비용
+  stone-drop-chance: 0.03    # 몹 처치 시 강화석 드롭 확률
+  fail-bonus: 2              # 실패할 때마다 다음 성공 확률 +%p
+  fail-bonus-max: 20         # 실패 누적 보너스 최대 %p
