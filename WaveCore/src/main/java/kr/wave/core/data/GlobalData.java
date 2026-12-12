@@ -24,6 +24,8 @@ public class GlobalData {
         public String display;
         public final Map<UUID, String> members = new LinkedHashMap<>(); // uuid -> "마스터"/"팀원"
         public ItemStack[] storage = new ItemStack[54];
+        /** 팀 경험치 (팀원이 얻은 레벨 경험치가 쌓임, TeamModule.level) */
+        public long exp;
     }
 
     public static class Listing {
@@ -141,6 +143,7 @@ public class GlobalData {
             Team t = new Team();
             t.id = id;
             t.display = ts.getString("display", id);
+            t.exp = ts.getLong("exp");
             ConfigurationSection ms = ts.getConfigurationSection("members");
             if (ms != null) for (String u : ms.getKeys(false)) {
                 try {
@@ -235,6 +238,7 @@ public class GlobalData {
         for (Team t : teams.values()) {
             String b = "teams." + t.id;
             y.set(b + ".display", t.display);
+            if (t.exp > 0) y.set(b + ".exp", t.exp);
             t.members.forEach((u, r) -> y.set(b + ".members." + u, r));
             for (int i = 0; i < t.storage.length; i++) if (t.storage[i] != null) y.set(b + ".storage." + i, t.storage[i]);
         }

@@ -52,9 +52,13 @@ public class LevelModule extends Module {
     private void gain(Player p, long normal, long boosted, String what) {
         PlayerData d = data(p);
         long amount = HotTimeModule.boost(plugin, "level-exp", d.newbiePassActive() ? boosted : normal);
+        var team = global().teamOf(p.getUniqueId());
+        int tb = TeamModule.bonus(team);
+        TeamModule.addExp(plugin, team, amount);
+        amount += amount * tb / 100;
         d.exp += amount;
         checkLevelUp(p, d);
-        Msg.send(p, "<gradient:#CEFF74:#FFFFFF>[Level]</gradient> &f- " + what + " &7&o(+ " + amount + " EXP!)" + HotTimeModule.mark(plugin, "level-exp"));
+        Msg.send(p, "<gradient:#CEFF74:#FFFFFF>[Level]</gradient> &f- " + what + " &7&o(+ " + amount + " EXP!)" + HotTimeModule.mark(plugin, "level-exp") + (tb > 0 ? " &a팀+" + tb + "%" : ""));
         plugin.store().save(d);
     }
 

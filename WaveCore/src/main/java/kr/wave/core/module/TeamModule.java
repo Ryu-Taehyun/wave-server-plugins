@@ -230,6 +230,7 @@ public class TeamModule extends Module {
         Msg.send(p, "");
         Msg.send(p, "            " + TITLE);
         Msg.send(p, "&f팀 : " + Msg.esc(t.display) + " &7(" + t.members.size() + "명, 접속 중 &a" + onlineCount(t) + "&7)");
+        Msg.send(p, levelLine(t));
         for (String r : ROLES) {
             List<String> names = new ArrayList<>();
             for (Map.Entry<UUID, String> en : t.members.entrySet()) {
@@ -240,6 +241,56 @@ public class TeamModule extends Module {
             if (!names.isEmpty()) Msg.send(p, roleTag(r) + " &8: " + String.join("&8, ", names));
         }
         Msg.send(p, "");
+    }
+
+    /* ======================= 팀 레벨 ======================= */
+
+    public static final int MAX_LEVEL = 10;
+
+    /** 레벨 lv → lv+1 에 필요한 팀 경험치 */
+    public static long need(int lv) {
+        return 20_000L * lv;
+    }
+
+    /** 팀 경험치로 정한 팀 레벨 (1 ~ 10) */
+    public static int level(long exp) {
+        int lv = 1;
+        while (lv < MAX_LEVEL && exp >= need(lv)) exp -= need(lv++);
+        return lv;
+    }
+
+    /** 다음 레벨까지 {모은 경험치, 필요 경험치} (최대 레벨이면 {0, 0}) */
+    public static long[] progress(long exp) {
+        int lv = 1;
+        while (lv < MAX_LEVEL && exp >= need(lv)) exp -= need(lv++);
+        return lv >= MAX_LEVEL ? new long[]{0, 0} : new long[]{exp, need(lv)};
+    }
+
+    /** 팀 버프: 레벨 경험치 +팀 레벨% (Lv.1 = +1% … Lv.10 = +10%) */
+    public static int bonus(GlobalData.Team t) {
+        return t == null ? 0 : level(t.exp);
+    }
+
+    /** 팀원이 얻은 레벨 경험치를 팀에 더함. 팀 레벨이 오르면 팀원에게 알림 */
+    public static void addExp(kr.wave.core.WaveCore plugin, GlobalData.Team t, long amount) {
+        if (t == null || amount <= 0) return;
+        int before = level(t.exp);
+        t.exp += amount;
+        int after = level(t.exp);
+        if (after == before) return;   // shortcut: 경험치만 쌓일 땐 바로 저장하지 않음 (레벨업 · 서버 종료 · 다른 저장 때 같이 저장)
+        plugin.store().saveGlobal();
+        for (UUID id : t.members.keySet()) {
+            Player m = Bukkit.getPlayer(id);
+            if (m == null) continue;
+            Msg.send(m, TITLE + " &f팀 레벨이 &e" + after + "&f" + Msg.josa(String.valueOf(after), "이/가") + " 되었습니다! &7(레벨 경험치 &a+" + after + "%&7)");
+            Msg.sound(m, "ui.toast.challenge_complete", 0.6f, 1.2f);
+        }
+    }
+
+    static String levelLine(GlobalData.Team t) {
+        int lv = level(t.exp);
+        long[] pr = progress(t.exp);
+        return "&f팀 레벨 : &eLv." + lv + (lv >= MAX_LEVEL ? " &6(최대)" : " &8(" + Msg.num(pr[0]) + " / " + Msg.num(pr[1]) + ")") + " &7· 팀 버프 레벨 경험치 &a+" + lv + "%";
     }
 
     private static int onlineCount(GlobalData.Team t) {
@@ -313,7 +364,7 @@ public class TeamModule extends Module {
         g.set(4, It.of(Material.IRON_HELMET).name(Msg.esc(t.display)).lore("", "&f마스터 : &6" + masterName,
                 "&f팀원 : &e" + t.members.size() + "명 &7(접속 중 &a" + online + "&7)",
                 "&8 부마스터 " + counts[1] + " · 엘리트 " + counts[2] + " · 팀원 " + counts[3],
-                "&f내 역할 : " + roleTag(myRole), "", "&8팀원끼리는 서로 공격할 수 없습니다.", "&8명령어: /팀 도움말").hide().build());
+                "&f내 역할 : " + roleTag(myRole), "", levelLine(t), "&8팀원이 얻은 레벨 경험치만큼 팀 경험치가 쌓입니다.", "", "&8팀원끼리는 서로 공격할 수 없습니다.", "&8명령어: /팀 도움말").hide().build());
         g.set(10, It.of(Material.SPYGLASS).name("&a&l접속 중인 팀원 &7(" + online + "명)")
                 .lore("", "&7지금 접속한 팀원의 위치와 상태를 봅니다.", "&8━━━━━━━━━━━━━━", "&e» 좌클릭 &f열기").build(), e -> later(1, () -> onlineGui(p, t)));
         g.set(11, It.of(Material.CHEST).name("&6&l팀 창고").lore("", "&7팀원이 함께 쓰는 6줄 창고입니다.", "&8━━━━━━━━━━━━━━", "&e» 좌클릭 &f열기").build(), e -> later(1, () -> storage(p)));

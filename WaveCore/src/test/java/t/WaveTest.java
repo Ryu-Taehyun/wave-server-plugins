@@ -1595,6 +1595,39 @@ public class WaveTest {
     }
 
     @Test
+    void teamLevel() throws Exception {
+        var TM = kr.wave.core.module.TeamModule.class;
+        assertEquals(1, kr.wave.core.module.TeamModule.level(0));
+        assertEquals(2, kr.wave.core.module.TeamModule.level(20_000));
+        assertEquals(3, kr.wave.core.module.TeamModule.level(60_000));
+        assertEquals(10, kr.wave.core.module.TeamModule.level(10_000_000), "최대 10");
+        PlayerMock p = server.addPlayer("TeamLv");
+        server.getScheduler().performTicks(5);
+        var t = new kr.wave.core.data.GlobalData.Team();
+        t.id = "lvteam";
+        t.display = "레벨팀";
+        t.members.put(p.getUniqueId(), "마스터");
+        t.exp = 59_990;   // Lv.2, 10 모자람
+        plugin.store().global().teams.put(t.id, t);
+        var gain = kr.wave.core.module.LevelModule.class.getDeclaredMethod("gain", org.bukkit.entity.Player.class, long.class, long.class, String.class);
+        gain.setAccessible(true);
+        var d = plugin.store().get(p);
+        d.level = 30;   // 레벨업 없이 경험치만 보려고
+        d.exp = 0;
+        gain.invoke(plugin.module(kr.wave.core.module.LevelModule.class), p, 1000L, 1000L, "테스트");
+        assertEquals(60_990, t.exp, "팀 경험치는 보너스 전 값만큼");
+        assertEquals(3, kr.wave.core.module.TeamModule.level(t.exp), "Lv.3");
+        assertEquals(1020, d.exp, "Lv.2 보너스 +2% 적용 (오르기 전 레벨 기준)");
+        // 저장 · 불러오기
+        var y = new org.bukkit.configuration.file.YamlConfiguration();
+        y.loadFromString(plugin.store().global().toYaml());
+        var g2 = new kr.wave.core.data.GlobalData();
+        g2.load(y);
+        assertEquals(60_990, g2.teams.get("lvteam").exp);
+        assertTrue(p.performCommand("팀 정보"));
+    }
+
+    @Test
     void starforceEnhance() throws Exception {
         var SF = kr.wave.core.module.StarforceModule.class;
         // 대상: Epic · Legendary 무기 · 방어구, 바닐라 다이아 · 네더라이트
