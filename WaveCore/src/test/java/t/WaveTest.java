@@ -1550,6 +1550,51 @@ public class WaveTest {
     }
 
     @Test
+    void dismantle() throws Exception {
+        var SF = kr.wave.core.module.StarforceModule.class;
+        var sf = plugin.module(SF);
+        PlayerMock p = server.addPlayer("Dis");
+        server.getScheduler().performTicks(5);
+        var write = SF.getDeclaredMethod("write", ItemStack.class, int.class, boolean.class, int.class);
+        write.setAccessible(true);
+        assertEquals(1, sf.shards(new ItemStack(Material.DIAMOND_SWORD)));
+        assertEquals(2, sf.shards(new ItemStack(Material.NETHERITE_CHESTPLATE)));
+        assertEquals(4, sf.shards(Items.quantumSword()), "Epic");
+        assertEquals(9, sf.shards(Items.sealedSword()), "Legendary");
+        assertEquals(18, sf.shards(Items.chaosApocalypse()), "스페셜");
+        ItemStack s5 = new ItemStack(Material.NETHERITE_SWORD);
+        write.invoke(null, s5, 5, false, 0);
+        assertEquals(7, sf.shards(s5), "★5 → +5");
+        for (ItemStack no : new ItemStack[]{Items.endGateway(), Items.frostGrave(), Items.claymoreSd(), new ItemStack(Material.IRON_SWORD), new ItemStack(Material.DIRT)})
+            assertNotNull(SF.getMethod("dismantleDeny", ItemStack.class).invoke(null, no), "분해 불가: " + Msg.name(no) + " " + no.getType());
+        // 두 번 눌러야 분해
+        p.getInventory().setItemInMainHand(s5);
+        assertTrue(p.performCommand("분해"));
+        assertTrue(title(p).contains("장비 분해"), title(p));
+        click(p, 15, ClickType.LEFT);
+        server.getScheduler().performTicks(2);
+        assertEquals(Material.NETHERITE_SWORD, p.getInventory().getItemInMainHand().getType(), "한 번은 확인만");
+        assertEquals(Material.RED_CONCRETE, p.getOpenInventory().getTopInventory().getItem(15).getType(), "확인 버튼");
+        click(p, 15, ClickType.LEFT);
+        server.getScheduler().performTicks(2);
+        assertFalse(java.util.Arrays.stream(p.getInventory().getContents()).anyMatch(i -> i != null && i.getType() == Material.NETHERITE_SWORD), "분해됨");
+        int shards = 0;
+        for (ItemStack it : p.getInventory().getStorageContents()) if (Items.isStoneShard(it)) shards += it.getAmount();
+        assertEquals(7, shards);
+        // 교환 버튼: 9개 이상이면 강화석
+        p.getInventory().addItem(Items.stoneShard().asQuantity(2));
+        click(p, 22, ClickType.LEFT);
+        server.getScheduler().performTicks(2);
+        assertTrue(java.util.Arrays.stream(p.getInventory().getStorageContents()).anyMatch(Items::isEnhanceStone), "조각 9개 → 강화석");
+        // 강화 창의 분해 버튼
+        p.closeInventory();
+        assertTrue(p.performCommand("강화"));
+        click(p, 36, ClickType.LEFT);
+        server.getScheduler().performTicks(2);
+        assertTrue(title(p).contains("장비 분해"), title(p));
+    }
+
+    @Test
     void starforceEnhance() throws Exception {
         var SF = kr.wave.core.module.StarforceModule.class;
         // 대상: Epic · Legendary 무기 · 방어구, 바닐라 다이아 · 네더라이트

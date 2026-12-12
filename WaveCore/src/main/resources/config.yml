@@ -554,3 +554,12 @@ starforce:
   stone-drop-chance: 0.03    # 몹 처치 시 강화석 드롭 확률
   fail-bonus: 2              # 실패할 때마다 다음 성공 확률 +%p
   fail-bonus-max: 20         # 실패 누적 보너스 최대 %p
+
+# 장비 분해 (/분해) 강화석 조각 개수. 기본값, 바꿀 때만 적으면 됨
+dismantle:
+  diamond: 1
+  netherite: 2               # 철퇴 · 삼지창 포함
+  epic: 4
+  legendary: 9
+  special: 18                # 스페셜 테마 상자 장비
+  per-star: 1                # 강화 단계 ★1마다 추가

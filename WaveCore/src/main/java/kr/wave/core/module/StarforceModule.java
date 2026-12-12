@@ -77,6 +77,9 @@ public class StarforceModule extends Module {
         cmd("강화", null, (s, l, a) -> {
             if (s instanceof Player p) open(p);
         }, "스타포스");
+        cmd("분해", null, (s, l, a) -> {
+            if (s instanceof Player p) dismantleGui(p, false);
+        }, "dismantle");
     }
 
     /* ======================= 판별 ======================= */
@@ -346,6 +349,8 @@ public class StarforceModule extends Module {
                 later(1, () -> open(p));
             });
         }
+        g.set(36, It.of(Material.GRINDSTONE).name("&c&l장비 분해").lore("", "&7안 쓰는 장비를 &b강화석 조각&7으로 바꿉니다.", "&8━━━━━━━━━━━━━━", "&e» 좌클릭 &f분해 창 열기").build(),
+                e -> later(1, () -> dismantleGui(p, false)));
         g.set(38, It.of(Material.AMETHYST_SHARD).name("&d강화석").lore("", "&7보유 : &d" + stones(p) + "개", "&8몹 사냥으로 얻을 수 있습니다.").build());
         g.set(40, It.of(Material.EMERALD).name("&a보유 돈").lore("", "&f" + Msg.num(data(p).money) + "원").build());
         List<String> table = new ArrayList<>(List.of("", "&7단계 &8| &7성공 &8| &7파괴 &8| &7비용"));
@@ -459,6 +464,87 @@ public class StarforceModule extends Module {
         }
         p.getInventory().setItemInMainHand(hand);
         if (n + 1 >= 12 && stars(hand) == n + 1) Msg.broadcast(TAG + "&f" + p.getName() + "&7님이 &e★" + (n + 1) + " &7강화에 성공했습니다!");
+    }
+
+    /* ======================= 장비 분해 (/분해) ======================= */
+
+    /** 분해할 수 없으면 이유, 되면 null. 강화할 수 있는 장비 중 시즌 유지 · 드롭 방지 · 트로피는 제외 */
+    public static String dismantleDeny(ItemStack it) {
+        String why = deny(it);
+        if (why != null) return why.replace("강화", "분해");
+        if (Items.isSeasonKeep(it) || WeaponModule.isKeepOnDeath(it) || Items.isTrophy(it)) return "시즌 유지 · 드롭 방지 장비는 분해할 수 없습니다.";
+        return null;
+    }
+
+    /** 분해하면 얻는 강화석 조각 수 (config dismantle.*) */
+    public int shards(ItemStack it) {
+        var c = plugin.getConfig();
+        String g = grade(it);
+        String n = it.getType().name();
+        int base = g == null ? (n.startsWith("NETHERITE_") || it.getType() == Material.MACE || it.getType() == Material.TRIDENT ? c.getInt("dismantle.netherite", 2) : c.getInt("dismantle.diamond", 1))
+                : g.equals("Epic") ? c.getInt("dismantle.epic", 4) : g.equals("Legendary") ? c.getInt("dismantle.legendary", 9) : c.getInt("dismantle.special", 18);
+        return base + (broken(it) ? 0 : stars(it) * c.getInt("dismantle.per-star", 1));
+    }
+
+    /** armed: 한 번 누른 상태 (한 번 더 누르면 분해) */
+    void dismantleGui(Player p, boolean armed) {
+        ItemStack hand = p.getInventory().getItemInMainHand();
+        String why = dismantleDeny(hand);
+        Gui g = new Gui(3, "&8&l장비 분해");
+        g.border();
+        if (why != null) {
+            g.set(11, It.of(Material.BARRIER).name("&c분해할 수 없습니다").lore("", "&7" + why, "", "&8분해할 장비를 손에 들고 /분해").build());
+        } else {
+            int n = shards(hand);
+            ItemStack snap = hand.clone();
+            g.set(11, snap.clone());
+            g.set(13, It.of(Material.PRISMARINE_SHARD).name("&b&l얻는 재료").lore("", "&b강화석 조각 &f" + n + "개", "&89개 = 강화석 1개",
+                    "", "&7기본 : 다이아 1 · 네더라이트 2 · Epic 4 · Legendary 9 · 스페셜 18", "&7강화 단계 ★1마다 +1").build());
+            It btn = armed ? It.of(Material.RED_CONCRETE).name("&4&l정말 분해할까요?").lore("", "&c장비와 강화 단계가 사라지고 되돌릴 수 없습니다.", "&8━━━━━━━━━━━━━━", "&c» 좌클릭 &f분해하기")
+                    : It.of(Material.GRINDSTONE).name("&c&l분해하기").lore("", "&7손에 든 장비를 분해합니다.", "&8━━━━━━━━━━━━━━", "&e» 좌클릭 &f확인");
+            g.set(15, btn.build(), e -> {
+                if (!e.isLeftClick()) return;
+                if (!armed) {
+                    Msg.sound(p, "ui.button.click", 0.6f, 1f);
+                    later(1, () -> dismantleGui(p, true));
+                    return;
+                }
+                if (!snap.isSimilar(p.getInventory().getItemInMainHand())) {   // 창을 연 뒤 손 아이템이 바뀜
+                    Gui.denySound(p);
+                    later(1, () -> dismantleGui(p, false));
+                    return;
+                }
+                dismantle(p);
+                later(1, () -> dismantleGui(p, false));
+            });
+        }
+        int have = 0;
+        for (ItemStack it : p.getInventory().getStorageContents()) if (Items.isStoneShard(it)) have += it.getAmount();
+        JobModule job = plugin.module(JobModule.class);
+        g.set(22, It.of(Material.AMETHYST_SHARD).name("&d&l조각 → 강화석 교환").lore("", "&7보유 조각 : &b" + have + "개", "&7조각 9개마다 강화석 1개", "&8━━━━━━━━━━━━━━", "&e» 좌클릭 &f모두 교환").build(), e -> {
+            int got = job == null ? 0 : job.exchange(p);
+            Msg.send(p, got > 0 ? TAG + "&a강화석 &d" + got + "개&a로 바꿨습니다." : TAG + "&c조각이 9개 이상 있어야 합니다.");
+            if (got == 0) Gui.denySound(p);
+            later(1, () -> dismantleGui(p, false));
+        });
+        g.open(p);
+    }
+
+    /** 손에 든 장비 분해. 얻은 조각 수 (분해 못 하면 0) */
+    int dismantle(Player p) {
+        ItemStack hand = p.getInventory().getItemInMainHand();
+        String why = dismantleDeny(hand);
+        if (why != null) {
+            Msg.send(p, TAG + "&c" + why);
+            Gui.denySound(p);
+            return 0;
+        }
+        int n = shards(hand);
+        p.getInventory().setItemInMainHand(null);
+        It.give(p, Items.stoneShard(), n);
+        Msg.send(p, TAG + "&7장비를 분해해 &b강화석 조각 " + n + "개&7를 얻었습니다.");
+        Msg.sound(p, "block.grindstone.use", 0.8f, 1f);
+        return n;
     }
 
     /* ======================= 활 · 석궁 · 삼지창 투사체 ======================= */
