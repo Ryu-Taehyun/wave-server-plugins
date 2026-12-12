@@ -94,12 +94,13 @@ public class PotentialModule extends Module {
     }
 
     /** 설명에 붙일 잠재능력 줄 (없으면 빈 목록). 첫 줄 "잠재능력 [등급]" 으로 StarforceModule.strip 이 찾아 지움 */
-    public static List<Component> lore(ItemMeta m, ItemStack type) {
-        List<String> l = lines(m, type);
+    /** arrow: 특성 설명 첫 ">>" 와 같은 색 화살표 (StarforceModule.arrow) */
+    public static List<Component> lore(ItemMeta m, ItemStack type, String arrow) {
+        List<String> l = lines(m, type, arrow);
         return l.isEmpty() ? List.of() : Msg.lore(l.toArray(new String[0]));
     }
 
-    static List<String> lines(ItemMeta m, ItemStack type) {
+    static List<String> lines(ItemMeta m, ItemStack type, String arrow) {
         String r = raw(m.getPersistentDataContainer());
         if (r == null) return List.of();
         String[] p = r.split(";");
@@ -109,7 +110,7 @@ public class PotentialModule extends Module {
         lines.add(c + "<b>잠재능력</b> [" + TIERS[t] + "]</color>");
         for (int i = 1; i < p.length; i++) {
             Stat s = stat(armor(type), p[i]);
-            if (s != null) lines.add(c + "<b>>></b></color> &7" + s.name + " &f" + value(s, t));
+            if (s != null) lines.add(arrow + "&7" + s.name + " &f" + value(s, t));
         }
         return lines;
     }
@@ -180,7 +181,7 @@ public class PotentialModule extends Module {
             int t = tier(hand);
             List<String> info = new ArrayList<>(List.of("", t < 0 ? "&7아직 잠재능력이 없습니다." : "&7현재 등급 : <color:" + COLORS[t] + "><b>" + TIERS[t] + "</b></color>"));
             if (t >= 0) {
-                List<String> l = lines(hand.getItemMeta(), hand);
+                List<String> l = lines(hand.getItemMeta(), hand, StarforceModule.arrow(hand.getItemMeta().lore() == null ? List.of() : hand.getItemMeta().lore()));
                 info.addAll(l.subList(1, l.size()));
             }
             info.addAll(List.of("", "&7큐브를 쓰면 능력 줄을 &f새로 뽑습니다&7.", t < 0 ? "&7처음 쓰면 &b레어 &7등급 1줄이 붙습니다." : t < 3 ? "&7다음 등급으로 오를 확률 : &a" + pct(UP[t]) : "&a최고 등급입니다.",

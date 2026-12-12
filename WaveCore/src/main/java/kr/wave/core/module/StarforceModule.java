@@ -143,7 +143,7 @@ public class StarforceModule extends Module {
     public static List<Component> decorate(ItemMeta m, ItemStack type, List<Component> base) {
         PersistentDataContainer pdc = m.getPersistentDataContainer();
         List<Component> out = strip(base);
-        List<Component> pot = PotentialModule.lore(m, type);
+        List<Component> pot = PotentialModule.lore(m, type, arrow(out));
         if (!pdc.has(STAR) && pot.isEmpty()) return out;
         int n = pdc.getOrDefault(STAR, PersistentDataType.INTEGER, 0);
         boolean br = pdc.has(BROKEN);

@@ -1672,6 +1672,14 @@ public class WaveTest {
         assertTrue(lr.indexOf("스타포스 +3") < lr.indexOf("잠재능력 [에픽]"), "스타포스 아래에 잠재능력");
         assertTrue(lr.get(lr.size() - 1).contains("시즌이 지나도"));
         assertEquals(1, kr.wave.core.module.PotentialModule.tier(h));
+        // 잠재능력 화살표 = 특성 설명 화살표 색 (스타포스 줄과 같음)
+        var arrowM = kr.wave.core.module.StarforceModule.class.getDeclaredMethod("arrow", java.util.List.class);
+        arrowM.setAccessible(true);
+        var cl = h.getItemMeta().lore();
+        int pi = lr.indexOf("잠재능력 [에픽]");
+        String desc = (String) arrowM.invoke(null, Items.sealedSword().getItemMeta().lore());
+        assertTrue(desc.startsWith("<color:#"), desc);
+        assertEquals(desc, arrowM.invoke(null, java.util.List.of(cl.get(pi + 1))), "잠재능력 줄 화살표 색");
         assertTrue(h.getItemMeta().getAttributeModifiers(org.bukkit.attribute.Attribute.ATTACK_DAMAGE).stream().anyMatch(m -> m.getKey().getKey().equals("pot_0")), "속성도 유지");
         // 다시 뽑으면 이전 속성은 지워짐, 방어구는 방어구 능력만
         ItemStack chest = new ItemStack(Material.DIAMOND_CHESTPLATE);
