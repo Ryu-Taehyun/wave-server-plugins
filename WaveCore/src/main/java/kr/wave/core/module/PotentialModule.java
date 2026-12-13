@@ -58,6 +58,20 @@ public class PotentialModule extends Module {
         cmd("잠재능력", null, (s, l, a) -> {
             if (s instanceof Player p) open(p);
         }, "큐브", "potential");
+        cmd("잠재능력설정", ADMIN, (s, l, a) -> {
+            if (!(s instanceof Player p)) return;
+            ItemStack hand = p.getInventory().getItemInMainHand();
+            int t = a.length == 0 ? -2 : a[0].equals("없음") ? -1 : List.of(TIERS).indexOf(a[0]);
+            if (t < -1) { Msg.send(p, TAG + "&c/잠재능력설정 <레어|에픽|유니크|레전더리|없음>"); return; }
+            String why = StarforceModule.deny(hand);
+            if (why != null) { Msg.send(p, TAG + "&c" + why); return; }
+            List<String> ids = new ArrayList<>();
+            List<Stat> pool = armor(hand) ? ARMOR : WEAPON;
+            for (int i = 0; t >= 0 && i < Math.min(t + 1, pool.size()); i++) ids.add(pool.get(i).id);   // 등급 최대 줄 수만큼 위에서부터
+            write(hand, t, ids);
+            p.getInventory().setItemInMainHand(hand);
+            Msg.send(p, TAG + (t < 0 ? "&7잠재능력을 지웠습니다." : "&a잠재능력을 <color:" + COLORS[t] + "><b>" + TIERS[t] + "</b></color>&a로 설정했습니다."));
+        }, (s, a) -> a.length == 1 ? List.of("레어", "에픽", "유니크", "레전더리", "없음") : List.of(), "potset");
     }
 
     /* ======================= 데이터 ======================= */
@@ -128,7 +142,8 @@ public class PotentialModule extends Module {
             m.addAttributeModifier(s.attr, new AttributeModifier(new NamespacedKey("wavecore", "pot_" + i), s.v[tier],
                     s.pct ? AttributeModifier.Operation.ADD_SCALAR : AttributeModifier.Operation.ADD_NUMBER, g));
         }
-        m.getPersistentDataContainer().set(KEY, PersistentDataType.STRING, tier + ";" + String.join(";", ids));
+        if (tier < 0) m.getPersistentDataContainer().remove(KEY);
+        else m.getPersistentDataContainer().set(KEY, PersistentDataType.STRING, tier + ";" + String.join(";", ids));
         m.lore(StarforceModule.decorate(m, it, m.lore()));
         it.setItemMeta(m);
     }

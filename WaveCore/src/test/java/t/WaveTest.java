@@ -1839,7 +1839,17 @@ public class WaveTest {
         var cl = chest.getItemMeta().lore();
         assertTrue(Msg.plain(cl.get(0)).isBlank(), String.valueOf(cl));
         assertEquals("스타포스 +4", Msg.plain(cl.get(1)));
-        assertEquals(3, cl.size());
+        assertEquals(4, cl.size(), "방어 · 방어 강도는 화살표 두 줄");
+        assertTrue(Msg.plain(cl.get(3)).startsWith(">> 방어 강도"), String.valueOf(cl));
+        // 관리자 명령어
+        p.setOp(true);
+        p.getInventory().setItemInMainHand(chest);
+        assertTrue(p.performCommand("스타포스설정 15"));
+        assertEquals(15, kr.wave.core.module.StarforceModule.stars(p.getInventory().getItemInMainHand()));
+        assertTrue(p.performCommand("잠재능력설정 레전더리"));
+        assertEquals(3, kr.wave.core.module.PotentialModule.tier(p.getInventory().getItemInMainHand()));
+        assertTrue(p.performCommand("잠재능력설정 없음"));
+        assertEquals(-1, kr.wave.core.module.PotentialModule.tier(p.getInventory().getItemInMainHand()));
         assertTrue(p.performCommand("강화"));
     }
 

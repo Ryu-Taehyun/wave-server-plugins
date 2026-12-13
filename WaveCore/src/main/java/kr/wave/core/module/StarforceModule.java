@@ -80,6 +80,19 @@ public class StarforceModule extends Module {
         cmd("분해", null, (s, l, a) -> {
             if (s instanceof Player p) dismantleGui(p, false);
         }, "dismantle");
+        cmd("스타포스설정", ADMIN, (s, l, a) -> {
+            if (!(s instanceof Player p)) return;
+            ItemStack hand = p.getInventory().getItemInMainHand();
+            int n;
+            try { n = Integer.parseInt(a[0]); } catch (Exception e) { n = -1; }
+            if (n < 0 || n > MAX) { Msg.send(p, TAG + "&c/스타포스설정 <0~" + MAX + ">"); return; }
+            String why = deny(hand);
+            if (why != null) { Msg.send(p, TAG + "&c" + why); return; }
+            setFails(hand, 0);
+            write(hand, n, false, 0);
+            p.getInventory().setItemInMainHand(hand);
+            Msg.send(p, TAG + "&a손에 든 장비를 &e★" + n + "&a로 설정했습니다.");
+        }, (s, a) -> a.length == 1 ? java.util.stream.IntStream.rangeClosed(0, MAX).mapToObj(String::valueOf).toList() : List.of(), "sfset");
     }
 
     /* ======================= 판별 ======================= */
@@ -150,10 +163,12 @@ public class StarforceModule extends Module {
         List<Component> head = br ? Msg.lore("&8&l[파괴된 장비] &7/강화 에서 &e★12&7로 복구할 수 있습니다") : new ArrayList<>();
         head.addAll(out);
         boolean weapon = !armorType(type.getType(), true);
-        String stat = arrow(out) + (br ? "&8파괴되어 보너스가 적용되지 않습니다"
-                : weapon ? "&7공격력 &f+" + fmt(n * ATK) : "&7방어 &f+" + fmt(n * DEF) + "&7, 방어 강도 &f+" + fmt(n * DEF));
+        String a = arrow(out);
+        String[] stat = br ? new String[]{tier(n, br), a + "&8파괴되어 보너스가 적용되지 않습니다"}
+                : weapon ? new String[]{tier(n, br), a + "&7공격력 &f+" + fmt(n * ATK)}
+                : new String[]{tier(n, br), a + "&7방어 &f+" + fmt(n * DEF), a + "&7방어 강도 &f+" + fmt(n * DEF)};
         List<Component> keep = pullKeep(head);
-        List<Component> res = pdc.has(STAR) ? Msg.append(head, tier(n, br), stat) : Msg.append(head);
+        List<Component> res = pdc.has(STAR) ? Msg.append(head, stat) : Msg.append(head);
         if (!pot.isEmpty()) {   // 잠재능력은 스타포스 블록 아래
             if (!res.isEmpty()) res.add(Msg.item(""));
             res.addAll(pot);
