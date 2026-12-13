@@ -488,6 +488,12 @@ mvn package
 - 우편 · 친구 선물로 보낼 수 없음 (셜커 상자 · 번들 안에 넣어도 막힘). 엔드 러시 보상 지급은 그대로 우편함으로
 - 수치: config `weapons.end-gateway.*` (breath-chance, breath-damage, breath-radius, breath-seconds, breath-cooldown-seconds, guard-seconds, guard-cooldown-seconds, dash-power, dash-cooldown-seconds, push-radius, darkness-seconds, push-cooldown-seconds)
 
+## Legendary 특성 이름
+- 예전 `[Lv.Unknown 특성]` 제목을 아이템마다 고유 이름으로 바꿈 (접속 시 이미 가진 아이템도 갱신)
+  - 공허의 속삭임 `[공허의 메아리]` · 뒤틀린 차원의 갑옷 `[차원 왜곡]` · 러셀의 패러독스 `[역설의 증명]` · 아리스토텔레스의 이데아 `[이데아의 형상]`
+  - 파괴의 낫 `[파멸의 수확]` · 재앙의 서막 바지 `[재앙의 전조]` · 얼어붙은 제왕의 날개 `[빙결된 비상]` · 얼어붙은 제왕의 검 `[빙결된 왕권]`
+  - 색 그라데이션은 그대로
+
 ## 스타포스 강화 (`/강화`)
 - 능력치 줄의 `>>` 화살표는 아이템 특성란 첫 `>>` 와 같은 색 (특성란 없는 장비는 회색)
 
