@@ -30,7 +30,7 @@ public class PotentialModule extends Module {
 
     public static final NamespacedKey KEY = new NamespacedKey("wavecore", "potential");
     static final String[] TIERS = {"레어", "에픽", "유니크", "레전더리"};
-    static final String[] COLORS = {"#55FFFF", "#D17BFF", "#FFC23D", "#7CFF5B"};
+    static final String[] COLORS = {"#55FFFF", "#7CFF5B", "#D17BFF", "#FFC23D"};
     /** 큐브 1개당 다음 등급으로 오를 확률 (레어→에픽, 에픽→유니크, 유니크→레전더리) */
     static final double[] UP = {0.10, 0.04, 0.015};
     static final String TAG = "<gradient:#C77DFF:#7B2CBF><b>[◆ 잠재능력]</b></gradient> ";
