@@ -1526,8 +1526,10 @@ public class WaveTest {
         for (String m; (m = p.nextMessage()) != null; ) if (m.contains("적용")) applied = Msg.plainOf(m);
         assertEquals(1, applied.split("스타포스 성공", -1).length - 1, "공지에 한 번만: " + applied);
         ht.end(true);
-        setFails.invoke(null, h, 50);
+        setFails.invoke(null, h, 14);
         assertEquals(90, sf.odds(h, 0)[0], "실패 누적은 최대 +20");
+        setFails.invoke(null, h, 15);
+        assertArrayEquals(new int[]{100, 0}, sf.odds(h, 14), "천장 15회: 100%, 파괴 없음");
         // 성공하면 초기화
         rollF.set(sf, (java.util.function.DoubleSupplier) () -> 0.0);
         enhance.invoke(sf, p);
@@ -1543,7 +1545,14 @@ public class WaveTest {
         enhance.invoke(sf, p);
         h = p.getInventory().getItemInMainHand();
         assertTrue(kr.wave.core.module.StarforceModule.broken(h), "파괴 칸이 성공 칸 뒤로 밀림");
-        assertEquals(0, SF.getMethod("fails", ItemStack.class).invoke(null, h), "파괴 시 초기화");
+        assertEquals(11, SF.getMethod("fails", ItemStack.class).invoke(null, h), "파괴도 실패 누적 +1");
+        // 찬스 타임 성공은 누적 유지
+        write.invoke(null, h, 11, false, 2);
+        rollF.set(sf, (java.util.function.DoubleSupplier) () -> 0.99);
+        enhance.invoke(sf, p);
+        h = p.getInventory().getItemInMainHand();
+        assertEquals(12, kr.wave.core.module.StarforceModule.stars(h));
+        assertEquals(11, SF.getMethod("fails", ItemStack.class).invoke(null, h), "찬스 타임 성공은 누적 유지");
         // 성공 100%면 파괴 없음
         write.invoke(null, h, 14, false, 0);
         ht.start(60_000, 2);
@@ -1804,10 +1813,11 @@ public class WaveTest {
         enhance.invoke(sf, p);   // 찬스 타임: 굴림이 실패여도 성공
         assertEquals(10, kr.wave.core.module.StarforceModule.stars(p.getInventory().getItemInMainHand()));
 
-        // 파괴 (★14: 성공 14%, 파괴 5% → 0.16) 후 ★12 복구
+        // 파괴 (★14: 실패 누적 2회라 성공 14+4=18%, 파괴 5% → 0.20) 후 ★12 복구. 찬스 타임 성공은 누적 유지
         h = p.getInventory().getItemInMainHand();
+        assertEquals(2, kr.wave.core.module.StarforceModule.fails(h));
         write.invoke(null, h, 14, false, 0);
-        setRoll.accept(0.16);
+        setRoll.accept(0.20);
         enhance.invoke(sf, p);
         h = p.getInventory().getItemInMainHand();
         assertTrue(kr.wave.core.module.StarforceModule.broken(h), "파괴");
