@@ -31,6 +31,12 @@ public class PotentialModule extends Module {
     public static final NamespacedKey KEY = new NamespacedKey("wavecore", "potential");
     static final String[] TIERS = {"레어", "에픽", "유니크", "레전더리"};
     static final String[] COLORS = {"#55FFFF", "#7CFF5B", "#D17BFF", "#FFC23D"};
+    /** 레전더리는 스타포스 ★15 와 같은 금빛 그라데이션 */
+    static final String LEGEND = "#FFE259:#FF7A00:#FF2D55";
+
+    static String tierName(int t) {
+        return t == 3 ? "<gradient:" + LEGEND + "><bold:true>" + TIERS[t] + "</gradient>" : "<color:" + COLORS[t] + "><b>" + TIERS[t] + "</b></color>";
+    }
     /** 큐브 1개당 다음 등급으로 오를 확률 (레어→에픽, 에픽→유니크, 유니크→레전더리) */
     static final double[] UP = {0.10, 0.04, 0.015};
     static final String TAG = "<gradient:#C77DFF:#7B2CBF><b>[◆ 잠재능력]</b></gradient> ";
@@ -70,7 +76,7 @@ public class PotentialModule extends Module {
             for (int i = 0; t >= 0 && i < Math.min(t + 1, pool.size()); i++) ids.add(pool.get(i).id);   // 등급 최대 줄 수만큼 위에서부터
             write(hand, t, ids);
             p.getInventory().setItemInMainHand(hand);
-            Msg.send(p, TAG + (t < 0 ? "&7잠재능력을 지웠습니다." : "&a잠재능력을 <color:" + COLORS[t] + "><b>" + TIERS[t] + "</b></color>&a로 설정했습니다."));
+            Msg.send(p, TAG + (t < 0 ? "&7잠재능력을 지웠습니다." : "&a잠재능력을 " + tierName(t) + "&a로 설정했습니다."));
         }, (s, a) -> a.length == 1 ? List.of("레어", "에픽", "유니크", "레전더리", "없음") : List.of(), "potset");
     }
 
@@ -115,9 +121,8 @@ public class PotentialModule extends Module {
         if (r == null) return List.of();
         String[] p = r.split(";");
         int t = Integer.parseInt(p[0]);
-        String c = "<color:" + COLORS[t] + ">";
         List<String> lines = new ArrayList<>();
-        lines.add(c + "<b>잠재능력</b> [" + TIERS[t] + "]</color>");
+        lines.add(t == 3 ? "<gradient:" + LEGEND + "><bold:true>잠재능력 [" + TIERS[t] + "]</gradient>" : "<color:" + COLORS[t] + "><b>잠재능력</b> [" + TIERS[t] + "]</color>");
         for (int i = 1; i < p.length; i++) {
             Stat s = stat(armor(type), p[i]);
             if (s != null) lines.add(arrow + "&7" + s.name + " &f" + value(s, t));
@@ -190,7 +195,7 @@ public class PotentialModule extends Module {
         } else {
             g.set(11, hand.clone());
             int t = tier(hand);
-            List<String> info = new ArrayList<>(List.of("", t < 0 ? "&7아직 잠재능력이 없습니다." : "&7현재 등급 : <color:" + COLORS[t] + "><b>" + TIERS[t] + "</b></color>"));
+            List<String> info = new ArrayList<>(List.of("", t < 0 ? "&7아직 잠재능력이 없습니다." : "&7현재 등급 : " + tierName(t)));
             if (t >= 0) {
                 List<String> l = lines(hand.getItemMeta(), hand, StarforceModule.arrow(hand.getItemMeta().lore() == null ? List.of() : hand.getItemMeta().lore()));
                 info.addAll(l.subList(1, l.size()));
@@ -228,7 +233,7 @@ public class PotentialModule extends Module {
         takeCube(p);
         int[] r = reroll(hand);
         p.getInventory().setItemInMainHand(hand);
-        String tn = "<color:" + COLORS[r[1]] + "><b>" + TIERS[r[1]] + "</b></color>";
+        String tn = tierName(r[1]);
         boolean up = r[0] >= 0 && r[1] > r[0];
         Msg.send(p, TAG + (up ? "&6&l등급 상승! " + tn : r[0] < 0 ? "&f잠재능력이 생겼습니다. " + tn : "&7능력을 다시 뽑았습니다. " + tn));
         Msg.sound(p, up ? "ui.toast.challenge_complete" : "block.enchantment_table.use", 0.7f, up ? 1.2f : 1f);
