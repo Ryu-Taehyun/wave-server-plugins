@@ -257,13 +257,13 @@ export default function App() {
                   {group && <><span className="font-normal text-muted-foreground">{group}</span><span className="text-muted-foreground">›</span></>}<span>{current?.label ?? "더보기"}</span></>}
           </div>
         </header>
-        <main className="main w-full">
+        <div className="main w-full">
           <AnimatePresence mode="wait">
             <motion.div key={page} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.22 }}>
               {content}
             </motion.div>
           </AnimatePresence>
-        </main>
+        </div>
       </SidebarInset>
 
       {mobile && (

@@ -85,7 +85,7 @@ export function Update({ me, progress, toast }: { me: Me; progress: UpdateProgre
       {latest && chk?.available && (
         <Glass className="card" {...fadeUp} style={{ marginBottom: 16 }}>
           <div className="card-t" style={{ marginBottom: 8 }}>#{latest.build} 바뀐 점</div>
-          <ul style={{ margin: "0 0 14px", paddingLeft: 18, fontSize: 14, lineHeight: 1.6 }}>
+          <ul style={{ margin: "0 0 14px", paddingLeft: 18, listStyle: "disc", fontSize: 14, lineHeight: 1.6 }}>
             {latest.changes.length ? latest.changes.map((c, i) => <li key={i}>{c}</li>) : <li className="faint">내용 없음</li>}
           </ul>
           <div className="faint" style={{ fontSize: 12.5, marginBottom: 12 }}>
