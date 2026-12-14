@@ -3,7 +3,7 @@ import { useState } from "react";
 import { api, type Me } from "../lib/api";
 import { Glass } from "../components/Glass";
 import { Button } from "../components/Controls";
-import { I } from "../components/Icons";
+import logo from "../assets/logo.png";
 
 export function Login({ onLogin }: { onLogin: (me: Me) => void }) {
   const [u, setU] = useState("");
@@ -31,9 +31,9 @@ export function Login({ onLogin }: { onLogin: (me: Me) => void }) {
       <motion.div animate={shake} className="k-auth-panel">
         <Glass className="card" strong initial={{ opacity: 0, y: 24, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: "spring", stiffness: 220, damping: 26 }}
           style={{ padding: "34px 28px 28px" }}>
-          <div className="k-brand-mark k-auth-icon"><I.cube size={27} /></div>
-          <h1 className="page-title" style={{ fontSize: 28 }}>서버 관리</h1>
-          <div className="page-sub">마인크래프트 서버에 로그인하세요</div>
+          <img src={logo} alt="" className="k-auth-icon" style={{ display: "block", border: "1px solid var(--stroke)" }} />
+          <h1 className="page-title" style={{ fontSize: 28 }}>Wave Online</h1>
+          <div className="page-sub">서버 관리 대시보드에 로그인하세요</div>
           <form onSubmit={submit} style={{ display: "grid", gap: 12 }}>
             <input className="field" aria-label="아이디" placeholder="아이디" autoComplete="username" autoCapitalize="none" value={u} onChange={(e) => setU(e.target.value)} required />
             <input className="field" aria-label="비밀번호" placeholder="비밀번호" type="password" autoComplete="current-password" value={p} onChange={(e) => setP(e.target.value)} required />

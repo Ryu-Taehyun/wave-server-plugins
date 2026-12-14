@@ -29,6 +29,14 @@ iOS **Liquid Glass** 디자인 (SF Pro / Pretendard 글꼴), 홈 화면에 앱�
 - **보안**: 비밀번호 scrypt 해시 · 기기별 로그인(다른 기기 원격 로그아웃) · 로그인 시도 제한(10분 8번) · 권한 3단계 · 모든 조작 감사 기록 · 다른 사이트가 몰래 보내는 요청 차단
 - **실시간**: WebSocket 으로 상태 · 로그 · 알림 (끊기면 자동 다시 연결)
 
+## 화면 (Wave Online 리뉴얼)
+- **shadcn/ui + Tailwind v4 + Motion + Lucide React**. 바깥 틀(사이드바 · 상단 바)만 shadcn 으로 바꿨고, 각 페이지 본문은 예전 `kokonut.css` 를 그대로 씀
+- 색은 `src/styles/kokonut.css` 토큰 한 곳에서: 로고 파랑 `--accent: #2b5ca8` (다크 `#9bb8ee`), 다크 배경은 로고 남색 계열. shadcn 색 이름은 `src/styles/app.css` 에서 이 토큰으로 연결 (다크 모드는 `<html data-theme="dark">`)
+- **사이드바** (PC, 861px 이상): 맨 위 서버 상태 카드(로고 · 실행 상태 · 접속자 · TPS, 누르면 서버 페이지), 메뉴 5묶음(모니터링 · 플레이어 · 운영 · 관리 · 시스템), 배지(처리 안 한 신고 수 · 새 서버 빌드 `N`), 맨 아래 사용자 메뉴(테마 · 설정 · 로그아웃). `Ctrl+B` 또는 왼쪽 위 버튼으로 아이콘만 남게 접기. 파일 메뉴는 관리자에게만
+- **폰** (860px 이하): 예전처럼 아래 탭 4개 + 더보기
+- 로고: `frontend/public/icon-192.png` · `icon-512.png` · `icon-maskable-512.png`(안드로이드용 여백) · `favicon-64.png` · `apple-touch-icon.png`, 사이드바 · 로그인은 `src/assets/logo.png`
+- **게임 서버 아이콘**: `server-manager/server-icon/server-icon.png` (64×64) 를 마인크래프트 서버 폴더(`server.properties` 옆)에 복사하고 서버를 다시 켜면 서버 목록에 같은 로고가 뜸
+
 ## 1. 서버 준비 (server.properties)
 ```properties
 enable-rcon=true

@@ -1,0 +1,42 @@
+/* Tailwind v4 + shadcn/ui. 색은 kokonut.css 토큰을 그대로 씀 (한 곳에서만 바꾸면 됨) */
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* 이 앱은 .dark 클래스가 아니라 <html data-theme="dark"> 로 다크 모드를 켬 */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+@theme inline {
+  --font-sans: var(--font);
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--text);
+  --color-popover: var(--surface-strong);
+  --color-popover-foreground: var(--text);
+  --color-primary: var(--accent);
+  --color-primary-foreground: var(--accent-ink);
+  --color-secondary: var(--surface-muted);
+  --color-secondary-foreground: var(--text);
+  --color-muted: var(--surface-muted);
+  --color-muted-foreground: var(--text-3);
+  /* shadcn 의 accent(= 호버 배경)는 이 앱의 --accent(브랜드 색)와 이름만 같고 다른 것 */
+  --color-accent: var(--surface-hover);
+  --color-accent-foreground: var(--text);
+  --color-destructive: var(--red);
+  --color-border: var(--stroke);
+  --color-input: var(--stroke);
+  --color-ring: var(--accent);
+  --color-sidebar: var(--rail);
+  --color-sidebar-foreground: var(--text-2);
+  --color-sidebar-primary: var(--accent);
+  --color-sidebar-primary-foreground: var(--accent-ink);
+  --color-sidebar-accent: var(--surface-muted);
+  --color-sidebar-accent-foreground: var(--text);
+  --color-sidebar-border: var(--stroke);
+  --color-sidebar-ring: var(--accent);
+  --color-brand: var(--brand);
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+}

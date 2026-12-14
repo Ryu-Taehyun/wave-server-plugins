@@ -15,7 +15,8 @@
   --text-2: #454545;
   --text-3: #595959;
   --accent-ink: #fff;
-  --accent: #191919;
+  --accent: #2b5ca8;       /* Wave Online 로고 물결 파랑 */
+  --brand: #00030e;        /* 로고 배경 남색 */
   --icon-background: #000;
   --icon-foreground: #fff;
   --green: #07704f;
@@ -34,19 +35,19 @@
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #101010;
-  --rail: #131313;
-  --surface: #171717;
-  --surface-strong: #1d1d1d;
-  --surface-muted: #232323;
-  --surface-hover: #2b2b2b;
-  --stroke: #363636;
+  --bg: #050913;
+  --rail: #03060e;
+  --surface: #0b1222;
+  --surface-strong: #101a2e;
+  --surface-muted: #141f36;
+  --surface-hover: #1b2843;
+  --stroke: #24314f;
   --shine: #ffffff12;
   --text: #f5f5f5;
   --text-2: #bbbbbb;
   --text-3: #a7a7a7;
-  --accent-ink: #141414;
-  --accent: #ffffff;
+  --accent-ink: #00030e;
+  --accent: #9bb8ee;
   --icon-background: #fff;
   --icon-foreground: #000;
   --green: #64d9ab;

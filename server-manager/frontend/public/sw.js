@@ -1,6 +1,6 @@
 // 서비스 워커 (JavaScript): 화면 파일은 캐시해서 빨리 열고, /api 는 항상 서버에서 (꺼진 상태 정보를 보여 주지 않게)
-const CACHE = "mcm-shell-v2";
-const SHELL = ["/", "/index.html", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png"];
+const CACHE = "mcm-shell-v3";
+const SHELL = ["/", "/index.html", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/favicon-64.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
