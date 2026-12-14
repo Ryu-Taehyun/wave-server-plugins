@@ -31,9 +31,10 @@ iOS **Liquid Glass** 디자인 (SF Pro / Pretendard 글꼴), 홈 화면에 앱�
 
 ## 화면 (Wave Online 리뉴얼)
 - **shadcn/ui + Tailwind v4 + Motion + Lucide React**. 바깥 틀(사이드바 · 상단 바)만 shadcn 으로 바꿨고, 각 페이지 본문은 예전 `kokonut.css` 를 그대로 씀
-- 색은 `src/styles/kokonut.css` 토큰 한 곳에서: 로고 파랑 `--accent: #2b5ca8` (다크 `#9bb8ee`), 다크 배경은 로고 남색 계열. shadcn 색 이름은 `src/styles/app.css` 에서 이 토큰으로 연결 (다크 모드는 `<html data-theme="dark">`)
+- 색은 `src/styles/kokonut.css` 토큰 한 곳에서: 로고 파랑 `--accent: #2b5ca8`. 다크 모드는 라이트의 검정 · 흰색만 뒤집은 무채색(배경 `#101010`, 강조 흰색). shadcn 색 이름은 `src/styles/app.css` 에서 이 토큰으로 연결 (다크 모드는 `<html data-theme="dark">`)
 - **사이드바** (PC, 861px 이상): 맨 위 서버 상태 카드(로고 · 실행 상태 · 접속자 · TPS, 누르면 서버 페이지), 메뉴 5묶음(모니터링 · 플레이어 · 운영 · 관리 · 시스템), 배지(처리 안 한 신고 수 · 새 서버 빌드 `N`), 맨 아래 사용자 메뉴(테마 · 설정 · 로그아웃). `Ctrl+B` 또는 왼쪽 위 버튼으로 아이콘만 남게 접기. 파일 메뉴는 관리자에게만
 - **폰** (860px 이하): 예전처럼 아래 탭 4개 + 더보기
+- **예약 작업 캘린더**: 예약 페이지 위 `캘린더 | 목록` 전환. 달력(월요일 시작)에 매일 작업은 오늘부터, 한 번 작업은 그 날짜에 시간 · 이름으로 표시(꺼진 작업은 흐리게, 하루 3개 넘으면 `+n`). N분마다 반복은 달력 위 "계속 반복" 줄에. 일정을 누르면 편집, 빈 날짜를 누르면 그날 05:00(지났으면 다음 정시+1시간) "한 번" 작업 만들기(운영자 이상). 계산은 `src/lib/calendar.ts`, 확인은 `npm test`
 - 로고: `frontend/public/icon-192.png` · `icon-512.png` · `icon-maskable-512.png`(안드로이드용 여백) · `favicon-64.png` · `apple-touch-icon.png`, 사이드바 · 로그인은 `src/assets/logo.png`
 - **게임 서버 아이콘**: `server-manager/server-icon/server-icon.png` (64×64) 를 마인크래프트 서버 폴더(`server.properties` 옆)에 복사하고 서버를 다시 켜면 서버 목록에 같은 로고가 뜸
 

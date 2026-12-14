@@ -1,10 +1,12 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { api, canOperate, type Me, type Task, type TaskInput, type TaskKind, type TaskSchedule } from "../lib/api";
 import { ago, clock, until } from "../lib/format";
 import { Glass, fadeUp } from "../components/Glass";
 import { Button, Segmented, Sheet, Toggle } from "../components/Controls";
 import { I } from "../components/Icons";
+import { monthGrid, occurrences } from "../lib/calendar";
 
 const KINDS: { value: TaskKind; label: string; icon: React.ReactNode; c: string }[] = [
   { value: "restart", label: "재시작", icon: <I.restart size={18} />, c: "var(--orange)" },
@@ -25,10 +27,69 @@ function describe(t: Task): string {
 
 const blank = (): TaskInput => ({ name: "", kind: "restart", payload: "", schedule: "daily", at_time: "05:00", days: 127, every_min: 60, run_at: null, warn_minutes: 5, enabled: true });
 
+const hm = (ts: number) => new Date(ts * 1000).toTimeString().slice(0, 5);
+
+function Calendar({ tasks, ops, onPick, onNew }: { tasks: Task[]; ops: boolean; onPick: (t: Task) => void; onNew: (day: Date) => void }) {
+  const [month, setMonth] = useState(() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); });
+  const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const shift = (n: number) => setMonth(new Date(month.getFullYear(), month.getMonth() + n, 1));
+  const reps = tasks.filter((t) => t.schedule === "interval");
+  return (
+    <Glass className="card">
+      <div className="row" style={{ marginBottom: 12 }}>
+        <b className="grow tnum" style={{ fontSize: 18 }}>{month.getFullYear()}년 {month.getMonth() + 1}월</b>
+        <Button className="sm" aria-label="이전 달" onClick={() => shift(-1)}><ChevronLeft size={16} /></Button>
+        <Button className="sm" onClick={() => setMonth(new Date(today.getFullYear(), today.getMonth(), 1))}>오늘</Button>
+        <Button className="sm" aria-label="다음 달" onClick={() => shift(1)}><ChevronRight size={16} /></Button>
+      </div>
+      {reps.length > 0 && (
+        <div className="row wrap muted" style={{ gap: 8, fontSize: 13, marginBottom: 10 }}>
+          <span>계속 반복:</span>
+          {reps.map((t) => (
+            <button key={t.id} className="pill" style={{ ["--c" as string]: KINDS.find((k) => k.value === t.kind)!.c, opacity: t.enabled ? 1 : 0.5 }} onClick={() => onPick(t)}>{t.name} · {t.every_min}분마다</button>
+          ))}
+        </div>
+      )}
+      <div className="grid grid-cols-7 gap-1 text-center text-xs" style={{ color: "var(--text-3)", marginBottom: 4 }}>
+        {DAYS.map((d, i) => <div key={d} style={{ color: i === 6 ? "var(--red)" : i === 5 ? "var(--blue)" : undefined }}>{d}</div>)}
+      </div>
+      <div className="grid grid-cols-7 gap-1">
+        {monthGrid(month).map((day) => {
+          const ev = tasks.flatMap((t) => occurrences(t, day, today).map((ts) => ({ t, ts }))).sort((a, b) => a.ts - b.ts);
+          const isToday = day.getTime() === today.getTime();
+          return (
+            <div key={day.getTime()} role={ops ? "button" : undefined} title={ops ? "이 날짜에 한 번 실행 예약" : undefined}
+              onClick={() => ops && onNew(day)}
+              className="flex min-h-[64px] min-w-0 flex-col gap-0.5 rounded-lg p-1 sm:min-h-[96px]"
+              style={{ border: "1px solid var(--stroke)", opacity: day.getMonth() === month.getMonth() ? 1 : 0.4, cursor: ops ? "pointer" : undefined }}>
+              <span className="grid size-6 place-items-center rounded-full text-xs tnum"
+                style={isToday ? { background: "var(--accent)", color: "var(--accent-ink)", fontWeight: 700 } : undefined}>{day.getDate()}</span>
+              {ev.slice(0, 3).map(({ t, ts }) => {
+                const k = KINDS.find((k) => k.value === t.kind)!;
+                return (
+                  <button key={t.id} onClick={(e) => { e.stopPropagation(); onPick(t); }} title={`${hm(ts)} ${t.name} (${k.label})`}
+                    className="flex min-w-0 items-center gap-1 rounded px-1 text-left text-[11px] leading-5"
+                    style={{ background: `color-mix(in srgb, ${k.c} 16%, transparent)`, opacity: t.enabled ? 1 : 0.5 }}>
+                    <span className="size-1.5 flex-none rounded-full" style={{ background: k.c }} />
+                    <span className="hidden tnum sm:inline">{hm(ts)}</span>
+                    <span className="hidden truncate md:inline">{t.name}</span>
+                  </button>
+                );
+              })}
+              {ev.length > 3 && <span className="px-1 text-[11px]" style={{ color: "var(--text-3)" }}>+{ev.length - 3}</span>}
+            </div>
+          );
+        })}
+      </div>
+    </Glass>
+  );
+}
+
 export function Tasks({ me, toast }: { me: Me; toast: (ok: boolean, t: string) => void }) {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [edit, setEdit] = useState<{ id?: number; t: TaskInput } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [view, setView] = useState<"cal" | "list">("cal");
   const [, tick] = useState(0);
   const ops = canOperate(me);
 
@@ -66,6 +127,13 @@ export function Tasks({ me, toast }: { me: Me; toast: (ok: boolean, t: string) =
     }
   };
 
+  const openEdit = (x: Task) => { const { id, next_run, last_run, running, last, enabled, ...rest } = x; void next_run; void last_run; void running; void last; setEdit({ id, t: { ...rest, enabled: !!enabled } }); };
+  const newOn = (day: Date) => {
+    const at = new Date(day.getFullYear(), day.getMonth(), day.getDate(), 5).getTime() / 1000;
+    const soon = Math.ceil(Date.now() / 3600000 + 1) * 3600; // next full hour + 1h when 05:00 already passed
+    setEdit({ t: { ...blank(), schedule: "once", run_at: at > Date.now() / 1000 ? at : soon } });
+  };
+
   const set = (p: Partial<TaskInput>) => setEdit((e) => (e ? { ...e, t: { ...e.t, ...p } } : e));
   const t = edit?.t;
 
@@ -76,10 +144,14 @@ export function Tasks({ me, toast }: { me: Me; toast: (ok: boolean, t: string) =
           <motion.h1 className="page-title" {...fadeUp}>예약 작업</motion.h1>
           <motion.p className="page-sub" {...fadeUp}>정해진 시간에 재시작 · 공지 · 명령어 실행</motion.p>
         </div>
-        {ops && <Button tint="var(--accent)" onClick={() => setEdit({ t: blank() })}><I.plus size={18} />새 작업</Button>}
+        <div className="row" style={{ gap: 8 }}>
+          <Segmented size="sm" value={view} onChange={(v: "cal" | "list") => setView(v)} options={[{ value: "cal", label: "캘린더" }, { value: "list", label: "목록" }]} />
+          {ops && <Button tint="var(--accent)" onClick={() => setEdit({ t: blank() })}><I.plus size={18} />새 작업</Button>}
+        </div>
       </div>
 
-      <div className="grid cols-2">
+      {view === "cal" && <Calendar tasks={tasks} ops={ops} onPick={(x) => (ops ? openEdit(x) : undefined)} onNew={newOn} />}
+      {view === "list" && <div className="grid cols-2">
         <AnimatePresence initial={false}>
           {tasks.map((x) => {
             const k = KINDS.find((k) => k.value === x.kind)!;
@@ -105,7 +177,7 @@ export function Tasks({ me, toast }: { me: Me; toast: (ok: boolean, t: string) =
                   {ops && (
                     <div className="row" style={{ gap: 6 }}>
                       <Button className="sm" onClick={async () => { const r = await api.runTask(x.id).catch((e) => ({ ok: false, output: e.message })); toast(r.ok, r.ok ? `실행했습니다: ${x.name}` : r.output); load(); }}>지금 실행</Button>
-                      <Button className="sm" onClick={() => { const { id, next_run, last_run, running, last, enabled, ...rest } = x; void next_run; void last_run; void running; void last; setEdit({ id, t: { ...rest, enabled: !!enabled } }); }}>편집</Button>
+                      <Button className="sm" onClick={() => openEdit(x)}>편집</Button>
                     </div>
                   )}
                 </div>
@@ -113,8 +185,8 @@ export function Tasks({ me, toast }: { me: Me; toast: (ok: boolean, t: string) =
             );
           })}
         </AnimatePresence>
-      </div>
-      {!tasks.length && <Glass className="card"><div className="empty">예약 작업이 없습니다. 매일 새벽 재시작 같은 작업을 만들어 보세요.</div></Glass>}
+      </div>}
+      {view === "list" && !tasks.length && <Glass className="card"><div className="empty">예약 작업이 없습니다. 매일 새벽 재시작 같은 작업을 만들어 보세요.</div></Glass>}
 
       <Sheet open={!!edit} onClose={() => setEdit(null)} title={edit?.id ? "작업 편집" : "새 작업"}
         footer={t && (

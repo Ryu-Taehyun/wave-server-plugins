@@ -94,7 +94,7 @@ export default function App() {
     const apply = () => {
       const resolved = theme === "auto" ? (system.matches ? "dark" : "light") : theme;
       document.documentElement.dataset.theme = resolved;
-      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", resolved === "dark" ? "#050913" : "#ffffff");
+      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", resolved === "dark" ? "#101010" : "#ffffff");
     };
     apply();
     if (theme !== "auto") return;
