@@ -29,7 +29,7 @@ public class InfoModule extends Module {
     @Override
     public void enable() {
         cmd("도움말", null, (s, l, a) -> {
-            Msg.send(s, "%nl%<gradient:#00FF7C:#FFDCE8><bold:true>서버 명령어 목록</gradient></reset>%nl%%nl%&a/back &7- &f죽은 마지막 장소로 이동합니다%nl%&a/backpack &7- &f개인 아이템 창고를 오픈합니다%nl%&a/report [플레이어] [사유] &7- &f플레이어를 신고합니다%nl%&a/cash , /돈 &7- &f돈이 얼마나 있는지 확인합니다 %nl%&a/귓 , /귓속말 &7- &f플레이어에게 개인 메시지를 보냅니다%nl%");
+            Msg.send(s, "%nl%<gradient:#00FF7C:#FFDCE8><bold:true>서버 명령어 목록</gradient></reset>%nl%%nl%&a/가이드 &7- &f처음 접속 때 나온 안내 책을 다시 봅니다%nl%&a/back &7- &f죽은 마지막 장소로 이동합니다%nl%&a/backpack &7- &f개인 아이템 창고를 오픈합니다%nl%&a/report [플레이어] [사유] &7- &f플레이어를 신고합니다%nl%&a/cash , /돈 &7- &f돈이 얼마나 있는지 확인합니다 %nl%&a/귓 , /귓속말 &7- &f플레이어에게 개인 메시지를 보냅니다%nl%");
             s.sendMessage(Msg.c("&6>> 다음 페이지로 이동하기%nl%").clickEvent(ClickEvent.runCommand("/도움말2"))
                     .hoverEvent(HoverEvent.showText(Msg.c("&a다음 페이지 열기"))));
         }, "help", "h");

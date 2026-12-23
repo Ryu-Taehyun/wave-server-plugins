@@ -9,6 +9,8 @@ import kr.wave.core.util.Gui;
 import kr.wave.core.util.It;
 import kr.wave.core.util.Msg;
 import net.kyori.adventure.bossbar.BossBar;
+import net.kyori.adventure.inventory.Book;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.Particle;
@@ -58,6 +60,9 @@ public class TutorialModule extends Module {
         cmd("튜토리얼", null, (s, l, a) -> {
             if (Cmd.isPlayer(s)) open((Player) s);
         }, "tutorial");
+        cmd("가이드", null, (s, l, a) -> {
+            if (Cmd.isPlayer(s)) openGuide((Player) s);
+        }, "guide");
         for (Player p : Bukkit.getOnlinePlayers()) updateBar(p);
     }
 
@@ -183,12 +188,91 @@ public class TutorialModule extends Module {
         g.nav(p, () -> plugin.module(MenuModule.class).menu(p)).fill().open(p);
     }
 
+    /* ======================= 안내 책 ======================= */
+
+    private void openGuide(Player p) {
+        p.closeInventory();   // 열린 창이 서버에 남지 않게
+        p.openBook(guide(p));
+    }
+
+    /** 메뉴를 열어 둔 채면 닫을 때까지 1초마다 기다림 */
+    private void firstGuide(Player p) {
+        if (!p.isOnline()) return;
+        var top = p.getOpenInventory().getTopInventory();
+        if (p.isDead() || top != null && top.getHolder() instanceof Gui) later(20, () -> firstGuide(p));
+        else openGuide(p);
+    }
+
+    /** 안내 책 (첫 접속 때 자동, /가이드). 한 쪽은 14줄, 한 줄은 114px 까지 */
+    public Book guide(Player p) {
+        var cfg = plugin.getConfig();
+        String line = mid("&6- - - - - - - -");
+        String discord = cfg.getString("links.discord", "");
+        List<String> start = new java.util.ArrayList<>(List.of(head("바로 시작하기"), line,
+                "&1&l1. 서버 메뉴", "&0Shift + F 를 누르면", "&0어디서나 열려요.", "",
+                "&1&l2. 튜토리얼", "&0" + STEPS.size() + "단계를 마치면",
+                "<color:#B35A00><b>" + Msg.num(cfg.getLong("tutorial.reward-cash", 30_000)) + " 캐시</b></color>"));
+        if (cfg.getBoolean("tutorial.reward-newbie-package", true)) start.add("&2&l+ 뉴비 지원 패키지");
+        start.addAll(List.of("", mid(run("/튜토리얼", "&2&l", "[ 튜토리얼 열기 ]")), mid(run("/메뉴", "&1&l", "[ 메뉴 열기 ]"))));
+
+        List<String> play = new java.util.ArrayList<>(List.of(head("즐길 거리"), line));
+        if (cfg.getBoolean("raid.enabled", true)) play.addAll(List.of("&1&l레이드 &0파티로 보스", "  " + run("/레이드", "&2", "▶ /레이드")));
+        play.addAll(List.of("&1&l직업 &0낚시·채광·농사", "  " + run("/직업", "&2", "▶ /직업"),
+                "&1&l스타포스 &0장비 강화", "  " + run("/강화", "&2", "▶ /강화"),
+                "&1&l팀 &0함께 성장하기", "  " + run("/팀", "&2", "▶ /팀")));
+        if (cfg.getBoolean("attendance.enabled", true)) play.addAll(List.of("&1&l출석 &0매일 받는 보상", "  " + run("/출석", "&2", "▶ /출석")));
+
+        // 책에서는 명령어를 채팅창에 적어 주는 클릭이 안 되므로 /report 는 글자로만
+        List<String> rules = new java.util.ArrayList<>(List.of(head("서버 규칙"), line,
+                "&4&l✖ 핵 사용 금지", "&4&l✖ 비매너 행위 금지", "&0어기면 바로 처벌돼요.", "",
+                "&0규칙을 어긴 사람을", "&0보면 신고해 주세요.", "&1&l/report 이름 사유", ""));
+        if (discord != null && !discord.isBlank()) rules.add(mid(run("/디스코드", "&9&l", "[ 디스코드 ]")));
+        rules.add(mid("&2&l즐거운 모험 되세요!"));
+
+        return Book.book(Component.text("Wave Online"), Component.text("Wave Online"),
+                page(List.of("", head("Wave Online"), mid("&8반야생 약탈 서버"), line,
+                        mid("&1&l" + Msg.esc(p.getName()) + " &0님,"), mid("&0환영합니다!"), "",
+                        mid("&0처음이라면 이 책만"), mid("&0읽어도 충분해요."), "",
+                        mid(jump(2, "&2&l", "▶ 바로 시작하기")), mid(jump(3, "&1&l", "▶ 즐길 거리")), mid(jump(4, "&4&l", "▶ 서버 규칙")))),
+                page(start), page(play), page(rules));
+    }
+
+    private static Component page(List<String> lines) {
+        // 기본 색은 종이 위에서 튀어서 같은 계열의 차분한 색으로
+        return Msg.c(String.join("&r%nl%", lines).replace("&1", "&r<color:#0B4F8A>").replace("&2", "&r<color:#1E7B34>")
+                .replace("&6", "&r<color:#A08A63>").replace("&8", "&r<color:#4A4A4A>").replace("&9", "&r<color:#4752C4>"));
+    }
+
+    private static String head(String t) {
+        return mid("<b><gradient:#00589A:#0096C7>" + t + "</gradient></b>");
+    }
+
+    private static String run(String command, String style, String t) {
+        return style + "&n<click:run_command:'" + command + "'>" + t + "</click>&r";   // & 색 코드는 앞의 태그를 모두 지우므로 click 을 뒤에
+    }
+
+    private static String jump(int page, String style, String t) {
+        return style + "&n<click:change_page:" + page + ">" + t + "</click>&r";
+    }
+
+    /** 가운데 맞춤 (책에는 정렬이 없어 4px 공백을 앞에 붙임) */
+    private static String mid(String s) {
+        return " ".repeat(Math.max(0, (114 - width(Msg.plainOf(s), s.contains("&l") || s.contains("<b>"))) / 8)) + s;
+    }
+
+    /** 기본 글꼴의 대략적인 너비(px) */
+    public static int width(String s, boolean bold) {
+        return s.chars().map(c -> ("i.,!:'|".indexOf(c) >= 0 ? 2 : c == 'l' ? 3 : " tI[]".indexOf(c) >= 0 ? 4 : c < 128 ? 6 : c >= 0xAC00 && c <= 0xD7A3 ? 8 : 9) + (bold ? 1 : 0)).sum();
+    }
+
     /* ======================= 이벤트 ======================= */
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onJoin(PlayerJoinEvent e) {
         Player p = e.getPlayer();
         PlayerData d = data(p);
+        // 맵 초기화로 월드 기록만 사라진 기존 플레이어(튜토리얼 기록 있음)는 제외. 80틱 = 접속 타이틀이 끝난 뒤
+        if (!p.hasPlayedBefore() && !d.tutorialStarted && !d.tutorialFinished) later(80, () -> firstGuide(p));
         if (!p.hasPlayedBefore() && !d.tutorialStarted && plugin.getConfig().getBoolean("tutorial.enabled", true)) {
             d.tutorialStarted = true;
             plugin.store().save(d);

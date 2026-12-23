@@ -3201,6 +3201,56 @@ public class WaveTest {
     }
 
     @Test
+    void guideBookOnFirstJoin() {
+        plugin.getConfig().set("attendance.enabled", true);
+        plugin.getConfig().set("links.discord", "https://discord.gg/x");
+        java.util.List<net.kyori.adventure.inventory.Book> opened = new java.util.ArrayList<>();
+        PlayerMock p = new PlayerMock(server, "Newbie2") {
+            @Override
+            public void openBook(net.kyori.adventure.inventory.Book b) {
+                opened.add(b);
+            }
+        };
+        server.addPlayer(p);
+        server.getScheduler().performTicks(70);
+        assertEquals(0, opened.size(), "접속 타이틀이 끝나기 전에는 열지 않음");
+        assertTrue(p.performCommand("메뉴"));
+        server.getScheduler().performTicks(40);
+        assertEquals(0, opened.size(), "메뉴를 보는 동안에는 기다림");
+        assertTrue(guiOpen(p), "열어 둔 메뉴를 닫지 않음");
+        p.closeInventory();
+        server.getScheduler().performTicks(20);
+        assertEquals(1, opened.size(), "첫 접속 안내 책");
+        assertTrue(p.performCommand("가이드"));
+        assertEquals(2, opened.size());
+
+        var pages = opened.get(0).pages();
+        assertEquals(4, pages.size());
+        assertTrue(Msg.plain(pages.get(0)).contains("Newbie2 님,"));
+        assertTrue(Msg.plain(pages.get(1)).contains("30,000 캐시"));
+        java.util.List<String> clicks = new java.util.ArrayList<>();
+        for (var page : pages) {
+            String text = Msg.plain(page);
+            assertFalse(text.contains("<") || text.contains("&"), text);
+            String[] lines = text.split("\n", -1);
+            assertTrue(lines.length <= 14, text);
+            for (String l : lines) assertTrue(kr.wave.core.module.TutorialModule.width(l, true) <= 114 || kr.wave.core.module.TutorialModule.width(l, false) <= 108, l);
+            for (var c : page.iterable(net.kyori.adventure.text.ComponentIteratorType.DEPTH_FIRST))
+                if (c.clickEvent() != null) clicks.add(c.clickEvent().toString());
+        }
+        String all = String.join(" ", clicks);
+        for (String want : new String[]{"/튜토리얼", "/메뉴", "/레이드", "/직업", "/강화", "/팀", "/출석", "/디스코드", "change_page"}) assertTrue(all.contains(want), want + " / " + all);
+
+        // 다시 접속하면 뜨지 않음
+        p.disconnect();
+        p.reconnect();
+        server.getScheduler().performTicks(100);
+        assertEquals(2, opened.size(), "두 번째 접속에는 안 뜸");
+        plugin.getConfig().set("links.discord", "");
+        assertFalse(Msg.plain(plugin.module(kr.wave.core.module.TutorialModule.class).guide(p).pages().get(3)).contains("디스코드"), "주소가 없으면 버튼 숨김");
+    }
+
+    @Test
     void tutorialFlowAndReward() {
         PlayerMock p = server.addPlayer("Newbie1");
         server.getScheduler().performTicks(30);
