@@ -3246,6 +3246,23 @@ public class WaveTest {
         p.reconnect();
         server.getScheduler().performTicks(100);
         assertEquals(2, opened.size(), "두 번째 접속에는 안 뜸");
+
+        // 관리자 테스트: 권한 있는 사람만, 책만 다시 뜨고 데이터 · 가방은 그대로
+        p.performCommand("첫접속테스트");
+        server.getScheduler().performTicks(100);
+        assertEquals(2, opened.size(), "일반 플레이어는 사용 불가");
+        p.setOp(true);
+        PlayerData d = plugin.store().get(p);
+        long newbie = d.newbieStart, money = d.money;
+        int level = d.level = 7;
+        ItemStack[] inv = p.getInventory().getContents();
+        assertTrue(p.performCommand("첫접속테스트"));
+        server.getScheduler().performTicks(100);
+        assertEquals(3, opened.size(), "관리자 테스트로 책이 다시 뜸");
+        assertArrayEquals(inv, p.getInventory().getContents());
+        assertEquals(level, d.level);
+        assertEquals(newbie, d.newbieStart);
+        assertEquals(money, d.money);
         plugin.getConfig().set("links.discord", "");
         assertFalse(Msg.plain(plugin.module(kr.wave.core.module.TutorialModule.class).guide(p).pages().get(3)).contains("디스코드"), "주소가 없으면 버튼 숨김");
     }

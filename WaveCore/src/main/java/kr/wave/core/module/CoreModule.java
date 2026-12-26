@@ -120,6 +120,15 @@ public class CoreModule extends Module {
             if (!Cmd.isPlayer(s)) return;
             startTeleport((Player) s, "미지의 구역", "unknown");   // 랭크 제한 없음
         }, "unknownzone");
+        // 첫 접속 화면만 다시 보기: 지급품 · 스폰 이동 · 전체 알림 · 튜토리얼 시작 등 기록은 건드리지 않음
+        cmd("첫접속테스트", ADMIN, (s, l, a) -> {
+            if (!Cmd.isPlayer(s)) return;
+            Player p = (Player) s;
+            joinTitle(p, true, 0);
+            later(31, () -> arrivalFx(p));
+            later(80, () -> plugin.module(TutorialModule.class).firstGuide(p));
+            Msg.send(p, "&a첫 접속 화면을 보여 드립니다. &7(약 4초 뒤 안내 책, 데이터는 바뀌지 않음)");
+        }, "firstjointest");
         cmd("title", ADMIN, this::titleCmd);
         cmd("serverban", ADMIN, this::banCmd);
         cmd("unserverban", ADMIN, this::unbanCmd);
@@ -205,7 +214,14 @@ public class CoreModule extends Module {
         // 탭 이름
         p.playerListName(Msg.c(plugin.hooks().prefix(p) + " &7- " + nickName(d.nickColor, p.getName(), "&f")));
 
-        // 타이틀 애니메이션 "Wave Online" + 물결 파티클
+        joinTitle(p, first, away);
+        later(Math.round("Wave Online".length() * 2.5) + 20, () -> {
+            if (p.isOnline()) welcomePanel(p, first, away);
+        });
+    }
+
+    /** 타이틀 애니메이션 "Wave Online" + 물결 파티클 */
+    private void joinTitle(Player p, boolean first, long away) {
         String text = "Wave Online";
         for (int i = 1; i <= text.length(); i++) {
             String part = text.substring(0, i);
@@ -225,9 +241,6 @@ public class CoreModule extends Module {
             Msg.sound(p, "block.amethyst_block.resonate", 1f, 1.2f);
             Fx.helix(p, Fx.rgb(0x0077B6), Fx.rgb(0xCAF0F8), 0.8, 2.4, 24);
             Fx.ring(p.getLocation().add(0, 0.1, 0), 1.2, 28, Fx.rgb(0x90E0EF), 1.2f);
-        });
-        later(Math.round(text.length() * 2.5) + 20, () -> {
-            if (p.isOnline()) welcomePanel(p, first, away);
         });
     }
 
@@ -263,6 +276,17 @@ public class CoreModule extends Module {
         return ProfileModule.rankLabel(d);
     }
 
+    /** 스폰 도착 축하 연출 (폭죽 모양 파티클, 실제 폭죽은 피해가 있어 사용하지 않음) */
+    private void arrivalFx(Player p) {
+        if (!p.isOnline()) return;
+        Location l = p.getLocation();
+        Fx.burst(l.clone().add(0, 2.5, 0), Particle.FIREWORK, 60, 0.15);
+        Fx.burst(l.clone().add(0, 1.2, 0), Particle.TOTEM_OF_UNDYING, 50, 0.4);
+        Fx.shockwave(l.clone().add(0, 0.1, 0), Fx.rgb(0x45FFF6), 3.0, 10);
+        Msg.sound(p, "entity.firework_rocket.blast", 1, 1);
+        Msg.sound(p, "entity.firework_rocket.twinkle", 1, 1.2f);
+    }
+
     private void firstJoin(Player p, PlayerData d, PlayerJoinEvent e) {
         e.joinMessage(null);
         d.level = 1;
@@ -285,16 +309,7 @@ public class CoreModule extends Module {
                     new ItemStack(Material.CHAINMAIL_LEGGINGS), new ItemStack(Material.CHAINMAIL_BOOTS),
                     new ItemStack(Material.IRON_SWORD), new ItemStack(Material.IRON_PICKAXE), new ItemStack(Material.IRON_AXE),
                     new ItemStack(Material.COOKED_BEEF, 32));
-            // 스폰 도착 축하 연출 (폭죽 모양 파티클, 실제 폭죽은 피해가 있어 사용하지 않음)
-            later(30, () -> {
-                if (!p.isOnline()) return;
-                Location l = p.getLocation();
-                Fx.burst(l.clone().add(0, 2.5, 0), Particle.FIREWORK, 60, 0.15);
-                Fx.burst(l.clone().add(0, 1.2, 0), Particle.TOTEM_OF_UNDYING, 50, 0.4);
-                Fx.shockwave(l.clone().add(0, 0.1, 0), Fx.rgb(0x45FFF6), 3.0, 10);
-                Msg.sound(p, "entity.firework_rocket.blast", 1, 1);
-                Msg.sound(p, "entity.firework_rocket.twinkle", 1, 1.2f);
-            });
+            later(30, () -> arrivalFx(p));
         });
         plugin.store().save(d);
     }

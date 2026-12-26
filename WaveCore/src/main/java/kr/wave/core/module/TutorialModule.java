@@ -196,7 +196,7 @@ public class TutorialModule extends Module {
     }
 
     /** 메뉴를 열어 둔 채면 닫을 때까지 1초마다 기다림 */
-    private void firstGuide(Player p) {
+    void firstGuide(Player p) {
         if (!p.isOnline()) return;
         var top = p.getOpenInventory().getTopInventory();
         if (p.isDead() || top != null && top.getHolder() instanceof Gui) later(20, () -> firstGuide(p));
