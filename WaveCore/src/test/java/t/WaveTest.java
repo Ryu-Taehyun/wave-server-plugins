@@ -5644,13 +5644,26 @@ public class WaveTest {
         assertEquals(java.time.LocalDate.of(2026, 11, 28).atTime(14, 0), hot.next(fri));
     }
 
+    /** 부제목을 기록하는 플레이어 (MockBukkit 은 Adventure 타이틀을 기록하지 않음) */
+    private PlayerMock titled(String name, java.util.List<String> subs) {
+        PlayerMock p = new PlayerMock(server, name) {
+            @Override
+            public void showTitle(net.kyori.adventure.title.Title t) {
+                subs.add(Msg.plain(t.subtitle()));
+            }
+        };
+        server.addPlayer(p);
+        return p;
+    }
+
     @Test
     void spawnAndProtectTeleport() throws Exception {
         World spawnW = server.getWorld("spawn-world"), wild = server.getWorld("world");
         PlayerMock admin = server.addPlayer("WarpOp");
         admin.setOp(true);
-        PlayerMock p = server.addPlayer("Walker");
-        server.getScheduler().performTicks(5);
+        java.util.List<String> subs = new java.util.ArrayList<>();
+        PlayerMock p = titled("Walker", subs);
+        server.getScheduler().performTicks(100);
         // 스폰 위치 지정
         admin.teleport(new org.bukkit.Location(spawnW, 10.5, 70, -3.5, 180, 0));
         assertTrue(admin.performCommand("wave setwarp spawn"));
@@ -5659,11 +5672,19 @@ public class WaveTest {
         // /spawn: 3초 뒤 지정한 위치로
         p.teleport(new org.bukkit.Location(wild, 100, 64, 100));
         drain(p);
+        subs.clear();
         assertTrue(p.performCommand("spawn"));
         server.getScheduler().performTicks(61);
         assertEquals(spawnW, p.getWorld());
         assertEquals(10.5, p.getLocation().getX(), 0.01);
-        assertTrue(drain(p).contains("스폰으로 이동되었습니다"));
+        assertEquals(java.util.List.of("●●●  3초 뒤 이동", "●●●  2초 뒤 이동", "●●●  1초 뒤 이동", "도착했습니다."), subs);
+        assertFalse(drain(p).contains("[🌍]"), "채팅은 쓰지 않음");
+        // 움직이면 취소
+        assertTrue(p.performCommand("보호구역"));
+        server.getPluginManager().callEvent(new org.bukkit.event.player.PlayerMoveEvent(p, p.getLocation(), p.getLocation().add(2, 0, 0)));
+        assertEquals("움직여서 이동이 취소되었습니다", subs.getLast());
+        server.getScheduler().performTicks(80);
+        assertEquals(spawnW, p.getWorld(), "취소되면 이동하지 않음");
         // /보호구역
         assertTrue(p.performCommand("보호구역"));
         server.getScheduler().performTicks(61);
@@ -5692,13 +5713,95 @@ public class WaveTest {
         assertEquals(10.5, fresh.getLocation().getX(), 0.01, "처음 접속하면 지정한 스폰 위치로");
     }
 
+    private static void putSign(World w, int x, int y, int z, org.bukkit.Material type, String... lines) {
+        w.getBlockAt(x, y, z).setType(type);
+        var s = (org.bukkit.block.Sign) w.getBlockAt(x, y, z).getState();
+        for (int i = 0; i < lines.length; i++) s.getSide(org.bukkit.block.sign.Side.FRONT).line(i, net.kyori.adventure.text.Component.text(lines[i]));
+        s.update(true);
+    }
+
+    @Test
+    void spawnIslandPortalsSignsAndBoard() {
+        World w = server.getWorld("spawn-world"), wild = server.getWorld("world");
+        plugin.store().global().setWarp("spawn", new org.bukkit.Location(w, 0.5, 70, 0.5, 180, 0));
+        plugin.store().global().setWarp("protect", new org.bukkit.Location(wild, 40.5, 80, 0.5));
+        java.util.List<String> ran = new java.util.ArrayList<>();
+        PlayerMock p = new PlayerMock(server, "Islander") {
+            @Override
+            public boolean performCommand(String c) {
+                ran.add(c);
+                return super.performCommand(c);
+            }
+        };
+        server.addPlayer(p);
+        plugin.store().get(p).money = 987_654;
+        p.teleport(new org.bukkit.Location(w, 0.5, 70, 0.5));
+        for (int x = -2; x <= 2; x++) for (int z = -6; z <= 3; z++) w.loadChunk(x, z);
+        // 표지판이 없는 (다른) 스폰 맵: 아무것도 만들지 않음
+        var island = plugin.module(kr.wave.core.module.SpawnIslandModule.class);
+        island.secondTick();
+        assertEquals(0, w.getEntitiesByClass(org.bukkit.entity.TextDisplay.class).size());
+        // 스폰 지점에서 한 칸 어긋나게 붙인 경우도 찾음: 섬 기준점 (1, 70, 0)
+        putSign(w, 1, 73, 29, org.bukkit.Material.SPRUCE_WALL_SIGN, "랭킹", "/순위", "시즌 TOP 10 보상");
+        putSign(w, 16, 70, -45, org.bukkit.Material.SPRUCE_SIGN, "보호구역", "/보호구역", "안전 지대");
+        plugin.module(kr.wave.core.module.RankingModule.class).refreshOnline();
+        island.secondTick();
+        var texts = w.getEntitiesByClass(org.bukkit.entity.TextDisplay.class);
+        assertEquals(6, texts.size(), "글자판 3 + 이름 3");
+        assertEquals(3, w.getEntitiesByClass(org.bukkit.entity.ArmorStand.class).size());
+        String all = texts.stream().map(t -> Msg.plain(t.text())).collect(java.util.stream.Collectors.joining("\n"));
+        assertTrue(all.contains("1. Islander 987,654원"), all);
+        assertTrue(texts.stream().noneMatch(org.bukkit.entity.Entity::isPersistent), "저장하지 않음");
+        // 지워지면 다시 만들고 겹치지 않음
+        texts.iterator().next().remove();
+        island.secondTick();
+        assertEquals(6, w.getEntitiesByClass(org.bukkit.entity.TextDisplay.class).size());
+        // 포탈: 지나가기만 하면 그대로, 멈춰 서면 실행 (같은 칸에서 한 번만)
+        ran.clear();
+        p.teleport(new org.bukkit.Location(w, 16.5, 70, -46.5));
+        server.getScheduler().performTicks(10);
+        p.teleport(new org.bukkit.Location(w, 16.5, 70, -40.5));
+        server.getScheduler().performTicks(20);
+        assertEquals(java.util.List.of(), ran, "지나감");
+        p.teleport(new org.bukkit.Location(w, 16.5, 70, -46.5));
+        server.getScheduler().performTicks(100);
+        assertEquals(java.util.List.of("보호구역"), ran);
+        assertEquals(wild, p.getWorld(), "포탈로 이동");
+        // 표지판 우클릭: 정해진 명령어만, 스폰 월드에서만
+        p.teleport(new org.bukkit.Location(w, 0.5, 70, 0.5));
+        ran.clear();
+        putSign(w, 3, 70, 3, org.bukkit.Material.SPRUCE_WALL_SIGN, "업적 · 출석", "/업적", "/출석");
+        putSign(w, 4, 70, 3, org.bukkit.Material.SPRUCE_WALL_SIGN, "공짜", "/송금 나쁜놈 10000");
+        putSign(wild, 3, 70, 3, org.bukkit.Material.SPRUCE_WALL_SIGN, "상점", "/상점");
+        java.util.function.Consumer<org.bukkit.block.Block> click = b -> {
+            server.getPluginManager().callEvent(new org.bukkit.event.player.PlayerInteractEvent(p, org.bukkit.event.block.Action.RIGHT_CLICK_BLOCK,
+                    null, b, org.bukkit.block.BlockFace.NORTH, org.bukkit.inventory.EquipmentSlot.HAND));
+            server.getScheduler().performTicks(2);
+        };
+        click.accept(w.getBlockAt(4, 70, 3));
+        assertEquals(java.util.List.of(), ran, "목록에 없는 명령어는 실행 안 함");
+        click.accept(w.getBlockAt(3, 70, 3));
+        p.setSneaking(true);
+        click.accept(w.getBlockAt(3, 70, 3));
+        assertEquals(java.util.List.of("업적", "출석"), ran);
+        p.teleport(new org.bukkit.Location(wild, 0.5, 70, 0.5));
+        click.accept(wild.getBlockAt(3, 70, 3));
+        assertEquals(2, ran.size(), "다른 월드의 표지판은 실행 안 함");
+        // 맵 표지판의 명령어가 모두 실제로 있는지
+        for (String c : java.util.List.of("랜덤스폰", "천공의제단", "보호구역", "상점", "yurocash", "일일상점", "장터", "상자", "pass", "순위", "메뉴", "튜토리얼", "핫타임", "업적", "출석"))
+            assertNotNull(server.getCommandMap().getCommand(c), c);
+        island.disable();
+        assertEquals(0, w.getEntitiesByClass(org.bukkit.entity.TextDisplay.class).size());
+    }
+
     @Test
     void randomSpawnFindsSafeSpot() {
         World wild = server.getWorld("world");
         plugin.getConfig().set("random-spawn.min-radius", 50);
         plugin.getConfig().set("random-spawn.max-radius", 400);
-        PlayerMock p = server.addPlayer("Rtp");
-        server.getScheduler().performTicks(5);
+        java.util.List<String> subs = new java.util.ArrayList<>();
+        PlayerMock p = titled("Rtp", subs);
+        server.getScheduler().performTicks(100);
         p.teleport(server.getWorld("spawn-world").getSpawnLocation());
         drain(p);
         assertTrue(p.performCommand("랜덤스폰"));
@@ -5708,7 +5811,8 @@ public class WaveTest {
         double d = Math.hypot(p.getLocation().getX(), p.getLocation().getZ());
         assertTrue(d >= 49 && d <= 401, "범위 안: " + d);
         assertTrue(p.getLocation().clone().add(0, -1, 0).getBlock().getType().isSolid(), "발밑이 단단한 블록");
-        assertTrue(msg.contains("랜덤 위치로 이동했습니다"), msg);
+        String sub = subs.getLast();
+        assertTrue(sub.startsWith("도착했습니다. " + p.getLocation().getBlockX() + ", "), sub);
         // 야생에서는 쓸 수 없음 · 쿨타임
         assertTrue(p.performCommand("랜덤스폰"));
         assertTrue(drain(p).contains("스폰에서만"));

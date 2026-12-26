@@ -47,7 +47,7 @@ public class MenuModule extends Module {
     }
 
     /** 메뉴 버튼으로 명령어 실행 (performCommand 는 명령어 차단 이벤트를 거치지 않으므로 여기서 직접 확인) */
-    private void run(Player p, String command) {
+    void run(Player p, String command) {
         if (blocked(p)) return;   // 전투 중 / 천공의 제단 (performCommand 는 명령어 차단 이벤트를 거치지 않음)
         later(1, () -> p.performCommand(command));
     }

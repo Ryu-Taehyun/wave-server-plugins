@@ -855,15 +855,19 @@ public class CoreModule extends Module {
             Msg.send(p, "&a[🌍] &c이미 텔레포트 대기 중입니다!");
             return;
         }
-        Msg.send(p, "&a[🌍] &73초 뒤 " + label + "으로 이동합니다... 움직이면 이동이 취소됩니다");
-        Msg.title(p, "<gradient:#FE4E4E:#00FFD9>✦ " + label + " 이동 중 ✦</gradient>", "&73초 뒤 이동됩니다..", 10, 20, 10);
-        Msg.sound(p, "block.note_block.chime", 0.5f, 1);
-        BukkitTask task = Bukkit.getScheduler().runTaskLater(plugin, () -> {
-            teleporting.remove(p.getUniqueId());
+        countdown(p, label, 3);
+        int[] left = {3};
+        BukkitTask task = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+            if (--left[0] > 0) {
+                if (p.isOnline()) countdown(p, label, left[0]);
+                return;
+            }
+            teleporting.remove(p.getUniqueId()).cancel();
             if (!p.isOnline()) return;
             Location dest = warp.equals("spawn") ? spawnPoint() : global().warp(warp);
             if (dest == null && !warp.equals("unknown")) dest = spawnOf("wild");   // 미지의 구역은 다른 곳으로 대신 보내지 않음
             if (dest == null) {
+                Msg.title(p, "", "", 0, 1, 0);
                 Msg.send(p, "&c[🌍] " + label + " 위치를 찾을 수 없습니다. 관리자에게 알려 주세요.");
                 plugin.getLogger().warning("[이동] " + label + " 위치가 없습니다. '/wave setwarp " + warp + "' 로 지정"
                         + (warp.equals("unknown") ? "하세요." : "하거나 config worlds." + (warp.equals("spawn") ? "spawn" : "wild") + " 월드 이름을 확인하세요."));
@@ -877,14 +881,32 @@ public class CoreModule extends Module {
                 ok = false;
             }
             if (!ok) {   // 다른 기능(전투 · 천공의 제단 등)이 막은 경우
+                Msg.title(p, "", "", 0, 1, 0);
                 Msg.send(p, "&c[🌍] 지금은 " + label + "으로 이동할 수 없습니다.");
                 Msg.sound(p, "block.note_block.bass", 1, 1);
                 return;
             }
-            Msg.send(p, "&a[🌍] &a" + label + "으로 이동되었습니다!");
+            Msg.title(p, place(label), "&f도착했습니다.", 0, 20, 10);
             Msg.sound(p, "entity.enderman.teleport", 0.5f, 1);
-        }, 60L);
+        }, 20L, 20L);
         teleporting.put(p.getUniqueId(), task);
+    }
+
+    private static void countdown(Player p, String label, int left) {
+        Msg.title(p, place(label), "&f" + "●".repeat(left) + "&8" + "●".repeat(3 - left) + "  &f" + left + "초 뒤 이동", left == 3 ? 5 : 0, 30, 0);
+        Msg.actionBar(p, left > 1 ? "<color:#FFD166>움직이면 취소됩니다</color>" : "");   // 핫바 위 글자는 2초쯤 남아서 마지막에는 미리 지움
+        Msg.sound(p, "block.note_block.chime", 0.5f, 1.6f - left * 0.2f);
+    }
+
+    /** 장소 이름 (서버 메뉴의 장소 색) */
+    private static String place(String label) {
+        String c = switch (label) {
+            case "보호구역" -> "#FF6B6B:#FFC3A0";
+            case "야생" -> "#56E39F:#D4FC79";
+            case "미지의 구역" -> "#A26BFF:#E7B8FF";
+            default -> "#4FC3F7:#CAF0F8";
+        };
+        return "<b><gradient:" + c + ">" + label + "</gradient></b>";
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -895,7 +917,8 @@ public class CoreModule extends Module {
                 && e.getFrom().getBlockY() == e.getTo().getBlockY() && e.getFrom().getBlockZ() == e.getTo().getBlockZ()) return;
         BukkitTask t = teleporting.remove(e.getPlayer().getUniqueId());
         if (t != null) t.cancel();
-        Msg.send(e.getPlayer(), "&a[🌍] &c대기 중 이동하여 워프에 실패했습니다.");
+        Msg.title(e.getPlayer(), "<b><gradient:#FF4D4D:#FF9A8B>이동 취소</gradient></b>", "&f움직여서 이동이 취소되었습니다", 0, 20, 10);
+        Msg.actionBar(e.getPlayer(), "");
         Msg.sound(e.getPlayer(), "block.note_block.bass", 1, 1);
     }
 
@@ -931,13 +954,13 @@ public class CoreModule extends Module {
             return;
         }
         searching.add(p.getUniqueId());
-        Msg.send(p, "&a[🌍] &7야생에서 안전한 위치를 찾는 중입니다...");
-        Msg.actionBar(p, "&7안전한 위치를 찾는 중...");
+        Msg.title(p, place("야생"), "&f안전한 위치를 찾는 중...", 5, 400, 0);   // 도착하거나 실패하면 바뀜
         findSafe(w, plugin.getConfig().getInt("random-spawn.attempts", 40), loc -> {
             searching.remove(p.getUniqueId());
             if (!p.isOnline()) return;
             if (loc == null) {
                 randomSpawnCooldown.remove(p.getUniqueId());   // 실패하면 바로 다시 시도할 수 있게
+                Msg.title(p, "", "", 0, 1, 0);
                 Msg.send(p, "&c[🌍] 안전한 위치를 찾지 못했습니다. 잠시 후 다시 시도해 주세요.");
                 Msg.sound(p, "block.note_block.bass", 1, 1);
                 plugin.getLogger().warning("[랜덤스폰] " + p.getName() + ": 안전한 위치를 찾지 못함 (config random-spawn 의 범위를 확인하세요)");
@@ -951,10 +974,11 @@ public class CoreModule extends Module {
             }
             tp.thenAccept(ok -> {
                 if (!ok) {
+                    Msg.title(p, "", "", 0, 1, 0);
                     Msg.send(p, "&c[🌍] 지금은 이동할 수 없습니다.");
                     return;
                 }
-                Msg.send(p, "&a[🌍] &a야생의 랜덤 위치로 이동했습니다! &7(" + loc.getBlockX() + ", " + loc.getBlockY() + ", " + loc.getBlockZ() + ")");
+                Msg.title(p, place("야생"), "&f도착했습니다. &7" + loc.getBlockX() + ", " + loc.getBlockY() + ", " + loc.getBlockZ(), 0, 30, 10);
                 Msg.sound(p, "entity.enderman.teleport", 0.6f, 1);
             });
         });

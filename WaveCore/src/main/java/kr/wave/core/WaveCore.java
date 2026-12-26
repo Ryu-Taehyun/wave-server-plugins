@@ -95,6 +95,7 @@ public class WaveCore extends JavaPlugin {
         modules.add(new HotTimeModule(this));        // 핫타임 (보상 배율)
         modules.add(new JobModule(this));            // 전문 직업 (/직업)
         modules.add(new EndRushModule(this));        // 엔드 러시 (/엔드러시)
+        modules.add(new SpawnIslandModule(this));    // 스폰 섬 포탈 · 표지판 · 랭킹보드
         modules.add(new RaidModule(this));           // 레이드 던전 '심연의 균열' (/레이드)
 
         for (Module m : modules) {
