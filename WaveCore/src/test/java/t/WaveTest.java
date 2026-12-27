@@ -2052,8 +2052,9 @@ public class WaveTest {
 
     /** 러시안 룰렛 한 판을 시작해 첫 차례까지 진행 */
     private kr.wave.core.module.RouletteModule startRoulette(PlayerMock a, PlayerMock b) {
+        plugin.store().get(a).newbieStart = plugin.store().get(b).newbieStart = 0;
         assertTrue(a.performCommand("러시안룰렛 " + b.getName()));
-        assertTrue(drain(b).contains("전부 잃습니다"), "신청에 경고");
+        assertTrue(drain(b).contains("아이템을 잃습니다"), "신청에 경고");
         assertTrue(b.performCommand("러시안룰렛 수락 " + a.getName()));
         server.getScheduler().performTicks(61);
         var r = plugin.module(kr.wave.core.module.RouletteModule.class);
@@ -2082,6 +2083,8 @@ public class WaveTest {
         assertTrue(a.performCommand("러시안룰렛 RrB"));
         assertTrue(drain(a).contains("장소가 아직"), "장소 미설정");
         plugin.store().global().setWarp("roulette", new org.bukkit.Location(room, 100.5, 50, 100.5));
+        assertTrue(a.performCommand("러시안룰렛 RrB"));
+        assertTrue(drain(a).contains("뉴비 보호 중"));
         var r = startRoulette(a, b);
         assertEquals(room, a.getWorld());
         assertEquals(98.5, a.getLocation().getX());
@@ -2128,11 +2131,10 @@ public class WaveTest {
         server.getScheduler().performTicks(61);
         assertEquals(second, r.shooter());
 
-        // 발사: 뉴비 보호 · 드롭 방지 아이템까지 전부 이긴 사람 몫
+        // 발사: 드롭 방지 아이템만 남기고 이긴 사람 몫
         PlayerMock loser = second, win = first;
         loser.getInventory().clear();
         win.getInventory().clear();
-        plugin.store().get(loser).newbieStart = System.currentTimeMillis();
         ItemStack clay = Items.claymoreSd();
         assertTrue(kr.wave.core.module.WeaponModule.isKeepOnDeath(clay));
         loser.getInventory().addItem(clay, new ItemStack(Material.EMERALD, 40));
@@ -2143,9 +2145,8 @@ public class WaveTest {
         assertTrue(loser.isDead(), "진 사람은 죽음");
         assertNull(r.shooter());
         assertEquals(0, owned(loser, Material.EMERALD));
-        assertEquals(0, owned(loser, clay.getType()));
         var drops = room.getEntitiesByClass(org.bukkit.entity.Item.class);
-        assertEquals(4, drops.size());
+        assertEquals(3, drops.size());
         // 부활한 진 사람은 못 줍고 이긴 사람은 주움
         org.bukkit.entity.Item em = drops.stream().filter(i -> i.getItemStack().getType() == Material.EMERALD).findFirst().orElseThrow();
         loser.respawn();
@@ -2165,10 +2166,12 @@ public class WaveTest {
         assertEquals(-31, b.getLocation().getBlockX());
         assertEquals(w, a.getWorld());
         assertEquals(40, owned(win, Material.EMERALD));
-        for (Material m : java.util.List.of(clay.getType(), Material.NETHERITE_HELMET, Material.SHIELD)) {
+        for (Material m : java.util.List.of(Material.NETHERITE_HELMET, Material.SHIELD)) {
             assertEquals(1, owned(win, m), m + " 은 우편으로");
             assertEquals(0, owned(loser, m));
         }
+        assertEquals(1, owned(loser, clay.getType()), "드롭 방지는 지킴");
+        assertEquals(0, owned(win, clay.getType()));
         assertEquals(0, room.getEntitiesByClass(org.bukkit.entity.Item.class).size());
         assertFalse(r.inGame(a) || r.inGame(b));
     }
@@ -2206,8 +2209,9 @@ public class WaveTest {
         a.getInventory().clear();
         b.getInventory().clear();
         plugin.store().get(b).mailbox.clear();
-        a.getInventory().addItem(new ItemStack(Material.EMERALD, 9));
+        a.getInventory().addItem(new ItemStack(Material.EMERALD, 9), Items.claymoreSd());
         a.disconnect();
+        assertEquals(1, owned(a, Items.claymoreSd().getType()), "나가도 드롭 방지는 지킴");
         assertEquals(0, owned(a, Material.EMERALD));
         assertTrue(r.inGame(b));
         b.disconnect();

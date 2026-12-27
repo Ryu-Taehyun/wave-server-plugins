@@ -85,7 +85,7 @@ for x in (C - 2, C + 2):
 put(C, FLOOR, C + 4, "gilded_blackstone")
 
 # 북쪽 벽 규칙 표지판
-signs = [(C, FLOOR + 3, C - R, ["러시안 룰렛", "확률은 1/6", "지면 전부", "잃습니다"], 0, "red")]
+signs = [(C, FLOOR + 3, C - R, ["러시안 룰렛", "확률은 1/6", "지면 아이템을", "잃습니다"], 0, "red")]
 put(C, FLOOR + 3, C - R, "dark_oak_wall_sign[facing=south]")
 
 # 자체 검사: 자리 · 기준점은 단단한 바닥 + 빈 두 칸, 방은 빈틈없이 막힘

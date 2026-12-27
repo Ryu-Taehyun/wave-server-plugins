@@ -724,6 +724,10 @@ public class CoreModule extends Module {
         } else Msg.broadcastFill("%killer% &8» %victim% &7( %item% &7) &7(" + pos + ")", "%killer%", k, "%victim%", Msg.c(victimText), "%item%", item);
     }
 
+    static boolean newbieProtected(PlayerData d) {
+        return d.newbieStart > 0 && System.currentTimeMillis() - d.newbieStart < NEWBIE_PROTECT_MS;
+    }
+
     @EventHandler(priority = EventPriority.HIGH)
     public void onDeath(PlayerDeathEvent e) {
         Player victim = e.getEntity();
@@ -733,7 +737,7 @@ public class CoreModule extends Module {
         // 드롭 방지 아이템 / 뉴비 보호
         boolean newbie = false;
         if (vd.newbieStart > 0) {
-            if (System.currentTimeMillis() - vd.newbieStart < NEWBIE_PROTECT_MS) newbie = true;
+            if (newbieProtected(vd)) newbie = true;
             else if (!e.getDrops().isEmpty()) {
                 vd.newbieStart = 0;
                 Msg.send(victim, "&a[Newbie] &c뉴비 보호가 해제되었습니다.");

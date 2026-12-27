@@ -41,7 +41,7 @@ import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.IntSupplier;
 
-/** 러시안 룰렛 (/러시안룰렛): 번갈아 방아쇠를 당겨 1/6 확률로 죽고, 진 사람의 아이템은 모두 이긴 사람 몫 */
+/** 러시안 룰렛 (/러시안룰렛): 번갈아 방아쇠를 당겨 1/6 확률로 죽고, 진 사람의 아이템은 이긴 사람 몫 (드롭 방지 아이템 제외) */
 public class RouletteModule extends Module {
 
     private static final String TAG = "&4[러시안 룰렛] ";
@@ -125,7 +125,7 @@ public class RouletteModule extends Module {
     }
 
     private void warn(Player p) {
-        Msg.send(p, "   &c&l진 사람은 가진 아이템을 전부 잃습니다. &7(장비 · 드롭 방지 아이템 · 뉴비 보호 포함)");
+        Msg.send(p, "   &c&l진 사람은 장비와 가방의 아이템을 잃습니다. &7(드롭 방지 무기 · 트로피는 지킴)");
     }
 
     /** 참가할 수 없는 이유 (없으면 null) */
@@ -133,6 +133,7 @@ public class RouletteModule extends Module {
         String n = p.getName() + "님은 ";
         if (inGame(p)) return n + "이미 게임 중입니다.";
         if (p.isDead()) return n + "지금 참가할 수 없습니다.";
+        if (CoreModule.newbieProtected(data(p))) return n + "뉴비 보호 중이라 참가할 수 없습니다. (첫 접속 후 2시간)";   // 잃을 것 없이 따기만 하지 못하게
         DuelModule duel = plugin.module(DuelModule.class);
         if (duel != null && duel.inDuel(p)) return n + "대전 중입니다.";
         RaidModule raid = plugin.module(RaidModule.class);
@@ -173,7 +174,7 @@ public class RouletteModule extends Module {
         Msg.send(t, "   &7번갈아 방아쇠를 당깁니다. 당길 때마다 &c6분의 1&7 확률로 죽습니다.");
         warn(t);
         t.sendMessage(Msg.c("   &a[수락]").clickEvent(ClickEvent.runCommand("/러시안룰렛 수락 " + p.getName()))
-                .hoverEvent(HoverEvent.showText(Msg.c("&c지면 아이템을 전부 잃습니다")))
+                .hoverEvent(HoverEvent.showText(Msg.c("&c지면 장비와 가방의 아이템을 잃습니다")))
                 .append(Msg.c("     &c[거절]").clickEvent(ClickEvent.runCommand("/러시안룰렛 거절 " + p.getName()))
                         .hoverEvent(HoverEvent.showText(Msg.c("&7클릭하여 거절하기")))));
         Msg.send(t, " ");
@@ -246,7 +247,7 @@ public class RouletteModule extends Module {
         }
         for (int i = 3; i >= 1; i--) {
             int sec = i;
-            step(g, (3 - i) * 20L, () -> both(g, "&4&l" + sec, "&7지면 아이템을 전부 잃습니다", "block.note_block.hat", 0.7f));
+            step(g, (3 - i) * 20L, () -> both(g, "&4&l" + sec, "&7지면 아이템을 잃습니다", "block.note_block.hat", 0.7f));
         }
         step(g, 60, () -> next(g, ThreadLocalRandom.current().nextInt(2)));   // 먼저 당기는 쪽이 조금 불리해서 무작위
     }
@@ -301,7 +302,7 @@ public class RouletteModule extends Module {
     /* ======================= 끝 ======================= */
 
     /**
-     * 죽기 전에 아이템을 모두 꺼내 떨어뜨린다. 사망 이벤트의 드롭에 맡기면 뉴비 보호 · 드롭 방지 · keepInventory 가 되돌려 주기 때문.
+     * 죽기 전에 아이템을 직접 꺼내 떨어뜨린다. 사망 이벤트의 드롭에 맡기면 keepInventory 월드에서 떨어지지 않고, 이긴 사람 몫으로 추적할 수 없기 때문.
      * quit: 도중에 나간 사람은 죽이지 않고 이전 위치로만 보냄
      */
     private void lose(Game g, Player loser, boolean quit) {
@@ -330,7 +331,7 @@ public class RouletteModule extends Module {
             Msg.title(loser, "&4&l탕!", "&c" + RETURN + "초 뒤 이전 위치로 돌아갑니다", 0, 60, 10);
             loser.setHealth(0);
         }
-        Msg.broadcast(TAG + "&f" + g.winner.getName() + "&7님이 &f" + loser.getName() + "&7님을 이기고 아이템을 모두 차지했습니다! &8(" + g.pulls + "번째 방아쇠)");
+        Msg.broadcast(TAG + "&f" + g.winner.getName() + "&7님이 &f" + loser.getName() + "&7님을 이기고 아이템을 차지했습니다! &8(" + g.pulls + "번째 방아쇠)");
         Msg.title(g.winner, "&6&l승리!", quit ? "&7상대가 나갔습니다" : "&7떨어진 아이템을 주우세요", 0, 60, 10);
         Msg.sound(g.winner, "ui.toast.challenge_complete", 0.7f, 1f);
         Msg.send(g.winner, TAG + "&a승리! &7떨어진 아이템은 모두 당신 것입니다. 다 줍지 못해도 &e우편함&7으로 보내 드립니다.");
@@ -345,7 +346,7 @@ public class RouletteModule extends Module {
         });
     }
 
-    /** 인벤토리 · 장비 · 커서 · 2x2 조합칸을 모두 비우고 돌려줌 */
+    /** 인벤토리 · 장비 · 커서 · 2x2 조합칸을 비우고 돌려줌. 드롭 방지 아이템은 남겨 둠 (죽으면 CoreModule 이 부활 때 돌려줌) */
     private static List<ItemStack> takeAll(Player p) {
         List<ItemStack> all = new ArrayList<>();
         all.add(p.getItemOnCursor());
@@ -354,9 +355,16 @@ public class RouletteModule extends Module {
             all.addAll(java.util.Arrays.asList(c.getMatrix()));
             c.setMatrix(new ItemStack[c.getMatrix().length]);
         }
-        all.addAll(java.util.Arrays.asList(p.getInventory().getContents()));   // 갑옷 · 왼손 포함
-        p.getInventory().clear();
         all.removeIf(It::isAir);
+        List<ItemStack> keep = all.stream().filter(WeaponModule::isKeepOnDeath).toList();
+        all.removeAll(keep);
+        ItemStack[] inv = p.getInventory().getContents();   // 갑옷 · 왼손 포함
+        for (int i = 0; i < inv.length; i++) {
+            if (It.isAir(inv[i]) || WeaponModule.isKeepOnDeath(inv[i])) continue;
+            all.add(inv[i]);
+            p.getInventory().setItem(i, null);
+        }
+        It.give(p, keep);   // 들고 있던 드롭 방지 아이템은 가방으로
         return all;
     }
 
