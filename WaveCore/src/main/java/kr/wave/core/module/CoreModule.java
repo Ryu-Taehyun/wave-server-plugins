@@ -749,6 +749,9 @@ public class CoreModule extends Module {
             }
         }
 
+        RouletteModule roulette = plugin.module(RouletteModule.class);
+        if (roulette != null && roulette.isLoser(victim)) return;   // 러시안 룰렛은 결과를 따로 알림
+
         Location l = victim.getLocation();
         String pos = l.getBlockX() + " " + l.getBlockY() + " " + l.getBlockZ();
         if (killer != null && killer != victim) {
@@ -838,6 +841,8 @@ public class CoreModule extends Module {
         }
         BossModule boss = plugin.module(BossModule.class);
         if (boss != null && boss.consumeRespawn(p)) return;   // 천공의 제단 사망: 보스 모듈이 위치를 정함
+        RouletteModule roulette = plugin.module(RouletteModule.class);
+        if (roulette != null && roulette.respawn(p, e)) return;
         if (e.isBedSpawn() || e.isAnchorSpawn()) {
             Msg.title(p, "", "", 0, 20, 0);
         } else {

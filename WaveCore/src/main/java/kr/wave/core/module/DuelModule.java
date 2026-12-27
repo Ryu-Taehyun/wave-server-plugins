@@ -282,6 +282,8 @@ public class DuelModule extends Module {
     private boolean canDuel(Player p) {
         CombatTagModule ct = plugin.module(CombatTagModule.class);
         if (ct != null && ct.tagged(p)) return false;
+        RouletteModule r = plugin.module(RouletteModule.class);
+        if (r != null && r.inGame(p)) return false;
         BossModule b = plugin.module(BossModule.class);
         return b == null || !b.restricted(p);
     }

@@ -211,8 +211,11 @@ public class SpawnIslandModule extends Module {
     private TextDisplay text(double x, double y, double z, Display.Billboard billboard) {
         return anchor.getWorld().spawn(pos(x, y, z), TextDisplay.class, t -> {
             t.setPersistent(false);
-            t.setBillboard(billboard);
-            t.setLineWidth(400);
+            try {   // shortcut: 목 서버에서 없는 기능은 건너뜀
+                t.setBillboard(billboard);
+                t.setLineWidth(400);
+            } catch (RuntimeException ignored) {
+            }
         });
     }
 

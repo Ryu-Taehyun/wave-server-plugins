@@ -2050,6 +2050,156 @@ public class WaveTest {
         assertTrue(others.contains("Fresh1"), others);
     }
 
+    /** 러시안 룰렛 한 판을 시작해 첫 차례까지 진행 */
+    private kr.wave.core.module.RouletteModule startRoulette(PlayerMock a, PlayerMock b) {
+        assertTrue(a.performCommand("러시안룰렛 " + b.getName()));
+        assertTrue(drain(b).contains("전부 잃습니다"), "신청에 경고");
+        assertTrue(b.performCommand("러시안룰렛 수락 " + a.getName()));
+        server.getScheduler().performTicks(61);
+        var r = plugin.module(kr.wave.core.module.RouletteModule.class);
+        assertNotNull(r.shooter());
+        return r;
+    }
+
+    /** 가방 + 우편 + 리스폰 보관에 있는 개수 */
+    private int owned(PlayerMock p, Material m) {
+        PlayerData d = plugin.store().get(p);
+        int n = 0;
+        java.util.List<ItemStack> all = new java.util.ArrayList<>(d.mailbox);
+        all.addAll(d.respawnItems);
+        all.addAll(java.util.Arrays.asList(p.getInventory().getContents()));
+        for (ItemStack it : all) if (it != null && it.getType() == m) n += it.getAmount();
+        return n;
+    }
+
+    @Test
+    void rouletteWinLoseReturn() {
+        PlayerMock a = server.addPlayer("RrA"), b = server.addPlayer("RrB");
+        server.getScheduler().performTicks(100);
+        World w = server.getWorld("world"), room = server.addSimpleWorld("roulette");
+        a.teleport(new org.bukkit.Location(w, 10.5, 70, 10.5));
+        b.teleport(new org.bukkit.Location(w, -30.5, 71, 5.5));
+        assertTrue(a.performCommand("러시안룰렛 RrB"));
+        assertTrue(drain(a).contains("장소가 아직"), "장소 미설정");
+        plugin.store().global().setWarp("roulette", new org.bukkit.Location(room, 100.5, 50, 100.5));
+        var r = startRoulette(a, b);
+        assertEquals(room, a.getWorld());
+        assertEquals(98.5, a.getLocation().getX());
+        assertEquals(102.5, b.getLocation().getX());
+        assertEquals(96.5, b.getLocation().getZ());
+
+        // 게임 중 잠금: 메뉴 · 이동 · 버리기 · 피해
+        var box = server.createInventory(null, 9);
+        a.openInventory(box);
+        assertNotSame(box, a.getOpenInventory().getTopInventory(), "창 열기 막힘");
+        assertFalse(a.teleport(new org.bukkit.Location(w, 0, 70, 0)), "다른 이동 막힘");
+        var cmd = new org.bukkit.event.player.PlayerCommandPreprocessEvent(a, "/spawn", new java.util.HashSet<>());
+        server.getPluginManager().callEvent(cmd);
+        assertTrue(cmd.isCancelled());
+        double hp = b.getHealth();
+        assertTrue(b.simulateDamage(5, a).isCancelled(), "피해 없음");
+        assertEquals(hp, b.getHealth());
+        assertFalse(plugin.module(kr.wave.core.module.CombatTagModule.class).tagged(b));
+
+        // 빈 방: 상대 차례로. 차례가 아닌 사람의 웅크리기는 무시
+        r.roll = () -> 1;
+        PlayerMock first = (PlayerMock) r.shooter(), second = first == a ? b : a;
+        server.getPluginManager().callEvent(new org.bukkit.event.player.PlayerToggleSneakEvent(second, true));
+        assertEquals(first, r.shooter());
+        server.getPluginManager().callEvent(new org.bukkit.event.player.PlayerToggleSneakEvent(first, true));
+        assertNull(r.shooter());
+        server.getScheduler().performTicks(61);
+        assertEquals(second, r.shooter());
+
+        // 발사: 뉴비 보호 · 드롭 방지 아이템까지 전부 이긴 사람 몫
+        PlayerMock loser = second, win = first;
+        loser.getInventory().clear();
+        win.getInventory().clear();
+        plugin.store().get(loser).newbieStart = System.currentTimeMillis();
+        ItemStack clay = Items.claymoreSd();
+        assertTrue(kr.wave.core.module.WeaponModule.isKeepOnDeath(clay));
+        loser.getInventory().addItem(clay, new ItemStack(Material.EMERALD, 40));
+        loser.getInventory().setHelmet(new ItemStack(Material.NETHERITE_HELMET));
+        loser.getInventory().setItemInOffHand(new ItemStack(Material.SHIELD));
+        r.roll = () -> 0;
+        server.getScheduler().performTicks(205 + 31);   // 가만히 있으면 10초 뒤 자동으로 당김
+        assertTrue(loser.isDead(), "진 사람은 죽음");
+        assertNull(r.shooter());
+        assertEquals(0, owned(loser, Material.EMERALD));
+        assertEquals(0, owned(loser, clay.getType()));
+        var drops = room.getEntitiesByClass(org.bukkit.entity.Item.class);
+        assertEquals(4, drops.size());
+        // 부활한 진 사람은 못 줍고 이긴 사람은 주움
+        org.bukkit.entity.Item em = drops.stream().filter(i -> i.getItemStack().getType() == Material.EMERALD).findFirst().orElseThrow();
+        loser.respawn();
+        assertEquals(room, loser.getWorld(), "15초 전에는 경기장에서 부활");
+        var steal = new org.bukkit.event.entity.EntityPickupItemEvent(loser, em, 0);
+        server.getPluginManager().callEvent(steal);
+        assertTrue(steal.isCancelled());
+        var take = new org.bukkit.event.entity.EntityPickupItemEvent(win, em, 0);
+        server.getPluginManager().callEvent(take);
+        assertFalse(take.isCancelled());
+        win.getInventory().addItem(em.getItemStack());
+        em.remove();
+        assertEquals(room, win.getWorld());
+        server.getScheduler().performTicks(300);
+        // 15초 뒤: 둘 다 이전 위치로, 남은 것은 우편
+        assertEquals(10, a.getLocation().getBlockX());
+        assertEquals(-31, b.getLocation().getBlockX());
+        assertEquals(w, a.getWorld());
+        assertEquals(40, owned(win, Material.EMERALD));
+        for (Material m : java.util.List.of(clay.getType(), Material.NETHERITE_HELMET, Material.SHIELD)) {
+            assertEquals(1, owned(win, m), m + " 은 우편으로");
+            assertEquals(0, owned(loser, m));
+        }
+        assertEquals(0, room.getEntitiesByClass(org.bukkit.entity.Item.class).size());
+        assertFalse(r.inGame(a) || r.inGame(b));
+    }
+
+    @Test
+    void rouletteQuitStillDeadAndShutdown() {
+        PlayerMock a = server.addPlayer("RqA"), b = server.addPlayer("RqB");
+        server.getScheduler().performTicks(100);
+        World w = server.getWorld("world"), room = server.addSimpleWorld("roulette");
+        plugin.store().global().setWarp("roulette", new org.bukkit.Location(room, 0.5, 50, 0.5));
+        org.bukkit.Location la = new org.bukkit.Location(w, 10.5, 70, 10.5), lb = new org.bukkit.Location(w, -30.5, 71, 5.5);
+        a.teleport(la);
+        b.teleport(lb);
+        // 서버 종료: 승패 없이 취소, 아이템 그대로, 이전 위치
+        var r = startRoulette(a, b);
+        a.getInventory().addItem(new ItemStack(Material.EMERALD, 7));
+        r.disable();
+        assertEquals(7, owned(a, Material.EMERALD));
+        assertEquals(w, a.getWorld());
+        assertEquals(w, b.getWorld());
+        assertFalse(r.inGame(a));
+        // 죽은 채로 15초가 지나면 부활할 때 이전 위치로
+        r = startRoulette(a, b);
+        r.roll = () -> 0;
+        PlayerMock loser = (PlayerMock) r.shooter();
+        server.getPluginManager().callEvent(new org.bukkit.event.player.PlayerToggleSneakEvent(loser, true));
+        server.getScheduler().performTicks(31 + 300);
+        assertFalse(r.inGame(a) || r.inGame(b));
+        if (loser.isDead()) loser.respawn();
+        server.getScheduler().performTicks(5);
+        assertEquals((loser == a ? la : lb).getBlockX(), loser.getLocation().getBlockX());
+        assertEquals(w, loser.getWorld());
+        // 도중에 나가면 진 것: 이긴 사람이 못 줍고 나가도 우편으로
+        r = startRoulette(a, b);
+        a.getInventory().clear();
+        b.getInventory().clear();
+        plugin.store().get(b).mailbox.clear();
+        a.getInventory().addItem(new ItemStack(Material.EMERALD, 9));
+        a.disconnect();
+        assertEquals(0, owned(a, Material.EMERALD));
+        assertTrue(r.inGame(b));
+        b.disconnect();
+        assertEquals(9, owned(b, Material.EMERALD));
+        assertEquals(w, b.getWorld());
+        server.getScheduler().performTicks(305);
+        assertEquals(9, owned(b, Material.EMERALD), "두 번 받지 않음");
+    }
+
     @Test
     void duelAcceptBlockedWhenBusy() {
         PlayerMock a = server.addPlayer("DuA");
@@ -5787,8 +5937,8 @@ public class WaveTest {
         p.teleport(new org.bukkit.Location(wild, 0.5, 70, 0.5));
         click.accept(wild.getBlockAt(3, 70, 3));
         assertEquals(2, ran.size(), "다른 월드의 표지판은 실행 안 함");
-        // 맵 표지판의 명령어가 모두 실제로 있는지
-        for (String c : java.util.List.of("랜덤스폰", "천공의제단", "보호구역", "상점", "yurocash", "일일상점", "장터", "상자", "pass", "순위", "메뉴", "튜토리얼", "핫타임", "업적", "출석"))
+        // 맵 표지판의 명령어가 모두 실제로 있는지 (/일일상점 은 DailyShop, /pass 는 PremiumPass 플러그인)
+        for (String c : java.util.List.of("랜덤스폰", "천공의제단", "보호구역", "상점", "yurocash", "장터", "상자", "순위", "메뉴", "튜토리얼", "핫타임", "업적", "출석"))
             assertNotNull(server.getCommandMap().getCommand(c), c);
         island.disable();
         assertEquals(0, w.getEntitiesByClass(org.bukkit.entity.TextDisplay.class).size());
