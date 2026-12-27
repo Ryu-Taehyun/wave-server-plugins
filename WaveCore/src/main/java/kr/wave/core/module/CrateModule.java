@@ -387,7 +387,7 @@ public class CrateModule extends Module {
     /** 키를 손에 들고 우클릭 -> 상자 메뉴 */
     @EventHandler(priority = EventPriority.HIGH)
     public void onKeyUse(PlayerInteractEvent e) {
-        if (e.getHand() != EquipmentSlot.HAND) return;
+        if (e.getHand() != EquipmentSlot.HAND || inRoulette(e.getPlayer())) return;
         if (e.getAction() != Action.RIGHT_CLICK_AIR && e.getAction() != Action.RIGHT_CLICK_BLOCK) return;
         Crate c = keyOf(e.getPlayer().getInventory().getItemInMainHand());
         if (c == null) return;

@@ -137,9 +137,8 @@ public class RaidModule extends Module {
         if (party.size() < min) return "반경 15칸 안에 팀원이 " + (min - 1) + "명 이상 있어야 합니다. (지금 " + (party.size() - 1) + "명)";
         CombatTagModule ct = plugin.module(CombatTagModule.class);
         int limit = cfgInt("daily-limit", 2);
-        RouletteModule rl = plugin.module(RouletteModule.class);
         for (Player m : party) {
-            if (rl != null && rl.inGame(m)) return m.getName() + " 님이 러시안 룰렛 중입니다.";
+            if (inRoulette(m)) return m.getName() + " 님이 러시안 룰렛 중입니다.";
             if (ct != null && ct.tagged(m)) return m.getName() + " 님이 전투 중입니다.";
             if (used(data(m)) >= limit) return m.getName() + " 님은 오늘 입장 횟수(" + limit + "회)를 다 썼습니다.";
         }

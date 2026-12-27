@@ -681,7 +681,7 @@ public class BossModule extends Module {
 
     @EventHandler(priority = EventPriority.HIGH)
     public void onTicketUse(PlayerInteractEvent e) {
-        if (e.getHand() != EquipmentSlot.HAND) return;
+        if (e.getHand() != EquipmentSlot.HAND || inRoulette(e.getPlayer())) return;
         if (e.getAction() != Action.RIGHT_CLICK_AIR && e.getAction() != Action.RIGHT_CLICK_BLOCK) return;
         if (!Msg.nameIs(e.getPlayer().getInventory().getItemInMainHand(), Items.N_ALTAR_TICKET)) return;
         e.setCancelled(true);

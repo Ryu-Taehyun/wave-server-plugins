@@ -923,7 +923,7 @@ public class TeamModule extends Module {
 
     @EventHandler(priority = EventPriority.HIGH)
     public void onBook(PlayerInteractEvent e) {
-        if (e.getHand() != EquipmentSlot.HAND) return;
+        if (e.getHand() != EquipmentSlot.HAND || inRoulette(e.getPlayer())) return;
         if (e.getAction() != Action.RIGHT_CLICK_AIR && e.getAction() != Action.RIGHT_CLICK_BLOCK) return;
         Player p = e.getPlayer();
         String n = Msg.name(p.getInventory().getItemInMainHand());

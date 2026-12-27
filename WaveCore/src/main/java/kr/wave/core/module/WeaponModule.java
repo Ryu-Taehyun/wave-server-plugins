@@ -1022,7 +1022,7 @@ public class WeaponModule extends Module {
 
     @EventHandler(priority = EventPriority.HIGH)
     public void onSkill(PlayerInteractEvent e) {
-        if (e.getHand() != EquipmentSlot.HAND) return;
+        if (e.getHand() != EquipmentSlot.HAND || inRoulette(e.getPlayer())) return;
         if (e.getAction() != Action.RIGHT_CLICK_AIR && e.getAction() != Action.RIGHT_CLICK_BLOCK) return;
         Player p = e.getPlayer();
         // 문 · 상자 · 레버 등을 누른 것: 스킬 대신 블록 사용 (웅크리면 바닐라처럼 아이템 우선)

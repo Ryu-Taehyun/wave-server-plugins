@@ -90,6 +90,12 @@ public abstract class Module implements Listener {
         return w == null ? null : w.getSpawnLocation().add(0.5, 0, 0.5);
     }
 
+    /** 러시안 룰렛 중: 우클릭 아이템(수표 · 열쇠 · 스킬 등)을 쓸 수 없음. 허공 우클릭은 원래 취소 상태로 와서 ignoreCancelled 로는 못 거름 */
+    protected boolean inRoulette(Player p) {
+        RouletteModule r = plugin.module(RouletteModule.class);
+        return r != null && r.inGame(p);
+    }
+
     /** 튜토리얼 단계 완료 알림 */
     protected void tutorial(Player p, String step) {
         TutorialModule t = plugin.module(TutorialModule.class);

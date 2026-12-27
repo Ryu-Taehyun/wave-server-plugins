@@ -524,7 +524,7 @@ public class CoreModule extends Module {
 
     @EventHandler(priority = EventPriority.HIGH)
     public void onRightClickItems(PlayerInteractEvent e) {
-        if (e.getHand() != EquipmentSlot.HAND) return;
+        if (e.getHand() != EquipmentSlot.HAND || inRoulette(e.getPlayer())) return;
         if (e.getAction() != Action.RIGHT_CLICK_AIR && e.getAction() != Action.RIGHT_CLICK_BLOCK) return;
         Player p = e.getPlayer();
         String n = Msg.name(p.getInventory().getItemInMainHand());
@@ -750,7 +750,10 @@ public class CoreModule extends Module {
         }
 
         RouletteModule roulette = plugin.module(RouletteModule.class);
-        if (roulette != null && roulette.isLoser(victim)) return;   // 러시안 룰렛은 결과를 따로 알림
+        if (roulette != null && roulette.isLoser(victim)) {   // 러시안 룰렛은 결과를 따로 알림
+            e.deathMessage(null);
+            return;
+        }
 
         Location l = victim.getLocation();
         String pos = l.getBlockX() + " " + l.getBlockY() + " " + l.getBlockZ();

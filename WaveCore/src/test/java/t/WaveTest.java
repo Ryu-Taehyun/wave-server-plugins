@@ -2093,6 +2093,23 @@ public class WaveTest {
         a.openInventory(box);
         assertNotSame(box, a.getOpenInventory().getTopInventory(), "창 열기 막힘");
         assertFalse(a.teleport(new org.bukkit.Location(w, 0, 70, 0)), "다른 이동 막힘");
+        org.bukkit.Location seat = a.getLocation(), look = seat.clone();
+        look.setYaw(33);
+        var walk = new org.bukkit.event.player.PlayerMoveEvent(a, seat.clone(), look.clone().add(0.3, 0, 0));
+        server.getPluginManager().callEvent(walk);
+        assertEquals(look, walk.getTo(), "걷기는 막고 시선만");
+        var snap = new org.bukkit.event.player.PlayerTeleportEvent(a, seat.clone().add(0.05, 0, 0), look);
+        server.getPluginManager().callEvent(snap);
+        assertFalse(snap.isCancelled(), "서버가 자리 고정을 적용하는 순간이동은 허용");
+        // 수표를 돈으로 바꿔 빼돌릴 수 없음
+        ItemStack held = a.getInventory().getItemInMainHand();
+        a.getInventory().setItemInMainHand(Items.check(5000, "RrA"));
+        long cash = plugin.store().get(a).money;
+        server.getPluginManager().callEvent(new org.bukkit.event.player.PlayerInteractEvent(a, org.bukkit.event.block.Action.RIGHT_CLICK_AIR,
+                a.getInventory().getItemInMainHand(), null, org.bukkit.block.BlockFace.SELF, org.bukkit.inventory.EquipmentSlot.HAND));
+        assertEquals(cash, plugin.store().get(a).money);
+        assertEquals(Material.PAPER, a.getInventory().getItemInMainHand().getType());
+        a.getInventory().setItemInMainHand(held);
         var cmd = new org.bukkit.event.player.PlayerCommandPreprocessEvent(a, "/spawn", new java.util.HashSet<>());
         server.getPluginManager().callEvent(cmd);
         assertTrue(cmd.isCancelled());

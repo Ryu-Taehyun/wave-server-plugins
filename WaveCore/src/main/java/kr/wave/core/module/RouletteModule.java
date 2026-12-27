@@ -312,6 +312,7 @@ public class RouletteModule extends Module {
         for (ItemStack it : takeAll(loser)) {
             Item drop = at.getWorld().dropItemNaturally(at, it);
             if (!drop.isValid()) {   // 다른 플러그인이 아이템 생성을 막은 월드: 사라지지 않게 우편으로
+                drop.remove();
                 plugin.module(MailModule.class).send(g.winner.getUniqueId(), it);
                 continue;
             }
@@ -485,7 +486,9 @@ public class RouletteModule extends Module {
 
     @EventHandler(priority = EventPriority.LOWEST)
     public void onTeleport(PlayerTeleportEvent e) {
-        if (!moving) lock(e.getPlayer(), e);
+        // 제자리 이동은 허용: onMove 의 자리 고정을 서버가 순간이동으로 적용함
+        if (moving || e.getFrom().getWorld() == e.getTo().getWorld() && e.getFrom().distanceSquared(e.getTo()) < 1) return;
+        lock(e.getPlayer(), e);
     }
 
     /** 가방 · 메뉴 · 상자로 아이템을 빼돌리지 못하게 */
