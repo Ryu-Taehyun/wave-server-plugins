@@ -118,14 +118,14 @@ public class RouletteModule extends Module {
     private void info(Player p) {
         Msg.send(p, " ");
         Msg.send(p, TAG + "&f/러시안룰렛 [플레이어]");
-        Msg.send(p, "   &7번갈아 방아쇠를 당깁니다. 당길 때마다 &c6분의 1&7 확률로 죽습니다.");
+        Msg.send(p, "   &7번갈아 방아쇠를 당깁니다. &c(확률 1/6)");
         warn(p);
-        Msg.send(p, "   &7끝나고 " + RETURN + "초 뒤 이전 위치로 돌아갑니다.");
+        Msg.send(p, "   &7끝나면 " + RETURN + "초 뒤 돌아갑니다.");
         Msg.send(p, " ");
     }
 
     private void warn(Player p) {
-        Msg.send(p, "   &c&l진 사람은 장비와 가방의 아이템을 잃습니다. &7(드롭 방지 무기 · 트로피는 지킴)");
+        Msg.send(p, "   &c지면 아이템을 잃습니다.");
     }
 
     /** 참가할 수 없는 이유 (없으면 null) */
@@ -133,7 +133,7 @@ public class RouletteModule extends Module {
         String n = p.getName() + "님은 ";
         if (inGame(p)) return n + "이미 게임 중입니다.";
         if (p.isDead()) return n + "지금 참가할 수 없습니다.";
-        if (CoreModule.newbieProtected(data(p))) return n + "뉴비 보호 중이라 참가할 수 없습니다. (첫 접속 후 2시간)";   // 잃을 것 없이 따기만 하지 못하게
+        if (CoreModule.newbieProtected(data(p))) return n + "뉴비 보호 중입니다.";   // 잃을 것 없이 따기만 하지 못하게
         DuelModule duel = plugin.module(DuelModule.class);
         if (duel != null && duel.inDuel(p)) return n + "대전 중입니다.";
         RaidModule raid = plugin.module(RaidModule.class);
@@ -167,14 +167,14 @@ public class RouletteModule extends Module {
         Request r = new Request(t.getUniqueId());
         UUID pid = p.getUniqueId();
         requests.put(pid, r);
-        Msg.send(p, TAG + "&a" + t.getName() + "님에게 신청을 보냈습니다. &7(30초 후 만료)");
+        Msg.send(p, TAG + "&a" + t.getName() + "님에게 신청했습니다. &7(30초)");
         warn(p);
         Msg.send(t, " ");
-        Msg.send(t, TAG + "&f" + p.getName() + "님이 러시안 룰렛을 신청했습니다! &7(30초 후 만료)");
-        Msg.send(t, "   &7번갈아 방아쇠를 당깁니다. 당길 때마다 &c6분의 1&7 확률로 죽습니다.");
+        Msg.send(t, TAG + "&f" + p.getName() + "님의 신청! &7(30초)");
+        Msg.send(t, "   &7번갈아 방아쇠를 당깁니다. &c(확률 1/6)");
         warn(t);
         t.sendMessage(Msg.c("   &a[수락]").clickEvent(ClickEvent.runCommand("/러시안룰렛 수락 " + p.getName()))
-                .hoverEvent(HoverEvent.showText(Msg.c("&c지면 장비와 가방의 아이템을 잃습니다")))
+                .hoverEvent(HoverEvent.showText(Msg.c("&7클릭하여 수락하기")))
                 .append(Msg.c("     &c[거절]").clickEvent(ClickEvent.runCommand("/러시안룰렛 거절 " + p.getName()))
                         .hoverEvent(HoverEvent.showText(Msg.c("&7클릭하여 거절하기")))));
         Msg.send(t, " ");
@@ -247,7 +247,7 @@ public class RouletteModule extends Module {
         }
         for (int i = 3; i >= 1; i--) {
             int sec = i;
-            step(g, (3 - i) * 20L, () -> both(g, "&4&l" + sec, "&7지면 아이템을 잃습니다", "block.note_block.hat", 0.7f));
+            step(g, (3 - i) * 20L, () -> both(g, "&4&l" + sec, "&7준비하세요!", "block.note_block.hat", 0.7f));
         }
         step(g, 60, () -> next(g, ThreadLocalRandom.current().nextInt(2)));   // 먼저 당기는 쪽이 조금 불리해서 무작위
     }
@@ -272,15 +272,15 @@ public class RouletteModule extends Module {
         g.ready = true;
         int no = ++g.pulls;
         Player me = g.players[turn], other = g.players[1 - turn];
-        Msg.title(me, "&c&l당신의 차례", "&f웅크리기(Shift)&7로 방아쇠를 당기세요", 0, AUTO_PULL * 20, 5);
-        Msg.title(other, "&7" + me.getName() + "님의 차례", "&8숨죽여 지켜보세요...", 0, AUTO_PULL * 20, 5);
+        Msg.title(me, "&c&l당신의 차례", "&fShift&7로 당기세요", 0, AUTO_PULL * 20, 5);
+        Msg.title(other, "&7" + me.getName() + "님의 차례", "", 0, AUTO_PULL * 20, 5);
         Msg.sound(me, "block.note_block.bell", 1f, 0.6f);
         for (int i = 0; i <= AUTO_PULL; i++) {
             int left = AUTO_PULL - i;
             step(g, i * 20L, () -> {
                 if (!g.ready || g.pulls != no) return;
                 if (left == 0) pull(g);
-                else for (Player p : g.players) Msg.actionBar(p, "&7" + left + "초 뒤 자동으로 당겨집니다 &8· &7" + no + "번째 방아쇠");
+                else for (Player p : g.players) Msg.actionBar(p, "&7" + left + "초 뒤 자동 발사");
             });
         }
     }
@@ -288,7 +288,7 @@ public class RouletteModule extends Module {
     private void pull(Game g) {
         g.ready = false;
         Player me = g.players[g.turn];
-        both(g, "&8. . .", "&7" + me.getName() + "님이 방아쇠를 당깁니다", "item.crossbow.loading_middle", 0.6f);
+        both(g, "&8. . .", "&7" + me.getName() + "님이 당깁니다", "item.crossbow.loading_middle", 0.6f);
         step(g, 30, () -> {
             if (roll.getAsInt() == 0) {
                 lose(g, me, false);
@@ -328,17 +328,17 @@ public class RouletteModule extends Module {
         Fx.p(at.clone().add(0, 1.5, 0), Particle.LARGE_SMOKE, 20, 0.2, 0.05);
         if (quit) home(g, loser);
         else {
-            Msg.title(loser, "&4&l탕!", "&c" + RETURN + "초 뒤 이전 위치로 돌아갑니다", 0, 60, 10);
+            Msg.title(loser, "&4&l탕!", "&c" + RETURN + "초 뒤 돌아갑니다", 0, 60, 10);
             loser.setHealth(0);
         }
-        Msg.broadcast(TAG + "&f" + g.winner.getName() + "&7님이 &f" + loser.getName() + "&7님을 이기고 아이템을 차지했습니다! &8(" + g.pulls + "번째 방아쇠)");
-        Msg.title(g.winner, "&6&l승리!", quit ? "&7상대가 나갔습니다" : "&7떨어진 아이템을 주우세요", 0, 60, 10);
+        Msg.broadcast(TAG + "&f" + g.winner.getName() + "&7님이 &f" + loser.getName() + "&7님을 이겼습니다!");
+        Msg.title(g.winner, "&6&l승리!", quit ? "&7상대가 나갔습니다" : "&7아이템을 주우세요", 0, 60, 10);
         Msg.sound(g.winner, "ui.toast.challenge_complete", 0.7f, 1f);
-        Msg.send(g.winner, TAG + "&a승리! &7떨어진 아이템은 모두 당신 것입니다. 다 줍지 못해도 &e우편함&7으로 보내 드립니다.");
+        Msg.send(g.winner, TAG + "&7못 주운 아이템은 &e우편함&7으로 갑니다.");
         for (int i = 0; i < RETURN; i++) {
             int left = RETURN - i;
             later(i * 20L, () -> {
-                if (game == g) for (Player p : g.players) if (inGame(p) && p.isOnline()) Msg.actionBar(p, "&e" + left + "초 뒤 이전 위치로 돌아갑니다");
+                if (game == g) for (Player p : g.players) if (inGame(p) && p.isOnline()) Msg.actionBar(p, "&e" + left + "초 뒤 돌아갑니다");
             });
         }
         later(RETURN * 20L, () -> {
@@ -378,7 +378,7 @@ public class RouletteModule extends Module {
             n++;
         }
         g.drops.clear();
-        if (n > 0 && g.winner.isOnline()) Msg.send(g.winner, TAG + "&7줍지 못한 아이템 &e" + n + "칸&7을 우편함으로 보냈습니다. &8(/우편함)");
+        if (n > 0 && g.winner.isOnline()) Msg.send(g.winner, TAG + "&7아이템 &e" + n + "칸&7을 우편함으로 보냈습니다.");
     }
 
     /** 이전 위치로 돌려보냄. 죽어 있거나 나가 있으면 부활할 때 */
